@@ -9,7 +9,7 @@ COPY prisma.config.ts ./
 COPY backend ./backend
 RUN npx prisma generate
 USER node
-CMD ["sh","-c","node_modules/.bin/prisma migrate deploy && node --watch --import tsx backend/src/index.ts"]
+CMD ["sh","-c","node_modules/.bin/prisma migrate deploy && exec node --watch --import tsx backend/src/index.ts"]
 FROM dev AS build
 USER root
 COPY tsconfig.json ./

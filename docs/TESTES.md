@@ -44,22 +44,47 @@ npm run test:persistence -- --local
 - Para o teste local de persistência, reinicie **somente o PostgreSQL de teste** durante a espera de 15 segundos indicada no terminal. Em uma instalação com `pg_ctl`, use `pg_ctl -D "$PGDATA_TESTE" restart -m fast` com a pasta do cluster isolado. Confirme a troca de processo no log do PostgreSQL. Sem o reinício, a execução só confirma a releitura dos dados e a sessão.
 - Encerre o servidor com Ctrl+C e feche os terminais de teste.
 
-## Validação pendente em Docker
+## Validação em Docker
 
-Use uma instalação de teste separada com Docker Compose. O projeto `hera-test` mantém seu próprio volume. A pilha de desenvolvimento publica as portas somente no loopback. Não rode as duas pilhas ao mesmo tempo.
+Use um terminal dedicado na raiz do projeto. O projeto `hera-test` mantém seu próprio volume `hera-test_pgdata`. Se a pilha de desenvolvimento estiver ativa, pare-a com `docker compose -p hera stop` para liberar as portas locais. A porta do PostgreSQL permanece interna.
 
 ```sh
-export HERA_TEST=1
+export HERA_TEST=1 APP_ORIGIN=http://localhost:3000
+export SMTP_URL='' MAIL_FROM=''
 docker compose -p hera-test config --quiet
 docker compose -p hera-test up -d --build --wait
 docker compose -p hera-test ps
+curl -fsS http://localhost:3000/healthz
+curl -fsS http://localhost:3000/api/health/db
+```
+
+Confira se os três serviços estão saudáveis e se a API retorna `{"ok":true,"test":true}`. O navegador e o teste de persistência usam o banco `hera` do projeto `hera-test`. Para rodar também as integrações do Vitest no Docker, use um segundo banco, `hera_test`, dentro desse mesmo projeto. Crie-o apenas na primeira execução no volume de testes.
+
+```sh
+docker compose -p hera-test exec -T postgres createdb -U postgres -O hera hera_test
+```
+
+O comando abaixo monta os testes em modo de leitura e troca o nome do banco somente no contêiner temporário. Use uma shell compatível com POSIX.
+
+```sh
+docker compose -p hera-test run --rm --no-deps -T \
+  -v "$PWD/backend/tests:/app/backend/tests:ro" backend sh -ec '
+    test "$HERA_TEST" = 1 && test -z "$SMTP_URL" || exit 1
+    export DATABASE_URL="${DATABASE_URL%/*}/hera_test"
+    npm run migrate && npm run test:integration'
+```
+
+Com a pilha de teste ativa, confira a interface e a persistência.
+
+```sh
 npm run verificar
 npm run test:e2e
 npm run test:persistence
+docker compose -p hera-test exec -T backend node_modules/.bin/prisma migrate status
 docker compose -p hera-test stop
 ```
 
-Sem `--local`, o teste reinicia e recria os serviços de `hera-test`, preserva o volume e confirma o resultado salvo na sessão original e após novo login. Não remova os volumes. A integração com Vitest usa o banco local descrito acima. A porta do PostgreSQL do Compose é interna.
+Sem `--local`, o teste reinicia e recria os serviços de `hera-test`, preserva o volume e confirma o resultado salvo na sessão original e após novo login. Mesmo se um teste falhar, pare a pilha antes de voltar ao desenvolvimento. Preserve os volumes e feche o terminal de teste para não reutilizar `HERA_TEST=1`.
 
 ## Roteiro de conferência visual e funcional
 

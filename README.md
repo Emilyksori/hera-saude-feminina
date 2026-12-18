@@ -21,7 +21,7 @@ O setup cria um arquivo local `.env` com senhas aleatórias e preserva um arquiv
 
 ### Com Docker Compose
 
-Para desenvolvimento, `docker compose up -d --build --wait` combina `compose.yaml` e `compose.override.yaml`. O PostgreSQL 17 fica na rede interna com volume persistente. O backend aplica as migrations na inicialização. Use `docker compose ps` para conferir os serviços e `docker compose stop` para pará-los. Veja o [roteiro de testes](docs/TESTES.md) para a pilha isolada. A execução em contêineres ainda aguarda validação.
+Para desenvolvimento, `docker compose up -d --build --wait` combina `compose.yaml` e `compose.override.yaml`. O PostgreSQL 17 fica na rede interna com volume persistente. O backend aplica as migrations na inicialização. Use `docker compose ps` para conferir os serviços e `docker compose stop` para pará-los. Veja o [roteiro da pilha isolada](docs/TESTES.md#validação-em-docker) e os [resultados no Arch Linux](docs/DOCKER-ARCH.md).
 
 ### Com PostgreSQL local
 

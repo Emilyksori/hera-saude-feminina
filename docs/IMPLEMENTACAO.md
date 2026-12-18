@@ -4,7 +4,7 @@ Branch local `feature/fullstack-implementation`. Sem deploy, push ou commit. Ref
 
 ## Etapa 1 · Fundação
 
-Fastify em TypeScript, proxy no servidor estático, Prisma e PostgreSQL. Migration inicial aplicada com PostgreSQL 17 local. Cadastro, sessões, segurança de conta e integração por API implementados. Compose separado em base, desenvolvimento e produção. Docker ausente no Arch Linux, validação dos contêineres pendente. Credenciais geradas localmente em arquivo ignorado.
+Fastify em TypeScript, proxy no servidor estático, Prisma e PostgreSQL. Migration inicial aplicada com PostgreSQL 17 local. Cadastro, sessões, segurança de conta e integração por API implementados. Compose separado em base, desenvolvimento e produção. Credenciais geradas localmente em arquivo ignorado.
 
 ## Etapa 2 · Dados principais
 
@@ -29,9 +29,9 @@ Validação local em 18/12/2026 com Node 24.19.0, PostgreSQL 17.10 temporário e
 
 A cidade opcional pode ser corrigida no perfil. O OpenAPI identifica o parâmetro do anexo e os meses válidos. Os testes de integração verificam o sufixo `_test` do banco. Cypress e persistência conferem o modo de teste da API antes de criar contas. A recriação de serviços pelo teste de persistência usa o projeto Compose separado `hera-test`.
 
-### Próxima pendência
+### Validação em Docker
 
-Validar a composição e o ciclo de vida dos contêineres em uma máquina com Docker Compose, conforme [Validação pendente em Docker](TESTES.md#validação-pendente-em-docker). Aqui foram conferidos o YAML, os caminhos montados, as redes e as portas declaradas. Docker e Podman estão ausentes. O build local não cobre o ambiente das imagens, o processo de inicialização do volume ou o Caddy.
+Após reiniciar o Arch Linux, a pilha `hera-test` passou pelo [roteiro de Docker](TESTES.md#validação-em-docker) com PostgreSQL 17.12. As três migrations, as nove integrações, os dois cenários Cypress e a persistência após recriação dos contêineres foram confirmados. A imagem final do backend e o Caddy também foram testados em uma rede local isolada. Consulte o [diagnóstico e os resultados](DOCKER-ARCH.md).
 
 ### Limites da evidência
 

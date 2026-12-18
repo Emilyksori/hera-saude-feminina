@@ -1,6 +1,6 @@
 # Preparação da HERA para a VPS NVMe 2 da HostGator
 
-A entrega é futura. Ainda falta validar a pilha em Docker e identificar o painel, o sistema operacional, os serviços e as portas disponíveis na VPS. Nenhuma mudança de DNS ou de servidor faz parte da validação local.
+A entrega é futura. A [validação local em Docker](../docs/DOCKER-ARCH.md) incluiu a imagem final do backend e o Caddy com certificado local. Ainda falta identificar o painel, o sistema operacional, os serviços e as portas disponíveis na VPS e homologar o HTTPS do domínio. Nenhuma mudança de DNS ou de servidor faz parte da validação local.
 
 ## Arquitetura da entrega
 
