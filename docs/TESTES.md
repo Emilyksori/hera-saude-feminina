@@ -103,6 +103,8 @@ Compare a interface com as [referências](referencias/) em 360 e 390 px. Os cont
 
 ## QA do HERA Vision
 
+A porta 3000 pertence ao desenvolvimento atualizado com o Vision. Para testes com gravações use a pilha isolada descrita abaixo. Após a hospedagem na VPS, execute em homologação os [casos manuais de câmera, iPhone e Safari](../qa/docs/casos_de_teste_ocr.md#homologação-manual-após-a-hospedagem-na-vps), incluindo o CT-OCR-020. Registre os resultados por dispositivo no [controle de execução](../qa/docs/controle_de_execucao.md). Os quatro casos estão pendentes.
+
 Consulte os [casos CT-OCR](../qa/docs/casos_de_teste_ocr.md), o [controle de execução](../qa/docs/controle_de_execucao.md) e o [registro de bugs](../qa/docs/bugs_encontrados.md). Use exclusivamente as [massas sintéticas](../qa/fixtures/). Rode as verificações sem banco e o roteiro Docker acima. O `npm test` inclui o parser e os filtros. O Vitest de integração exige `hera_test`. O Cypress usa a API de testes e aceita `npm run test:e2e -- --spec cypress/e2e/vision.cy.js` para executar só o Vision.
 
 ### Quando as portas de desenvolvimento já estiverem ocupadas

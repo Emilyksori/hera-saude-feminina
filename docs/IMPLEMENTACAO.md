@@ -44,6 +44,12 @@ Após reiniciar o Arch Linux, a pilha `hera-test` passou pelo [roteiro de Docker
 
 Em 18/12/2026, o [HERA Vision](HERA_VISION.md) passou a importar fotos e PDFs de várias páginas localmente. A tela permite revisar metadados e linhas, guardar a leitura inicial dos itens escolhidos, corrigir e excluir resultados e consultar sua evolução por marcador e unidade. O texto integral e a imagem têm controles próprios. O passaporte usa a seleção individual dos resultados.
 
-As migrations incrementais `202612180004_vision` e `202612180005_vision_reading` acrescentam colunas opcionais em `Result`. O backend continua usando a transação de estado com controle de revisão e verificação dos vínculos na conta. Não há alteração das migrations anteriores. O banco de desenvolvimento não foi alvo dos testes nem das migrations desta etapa.
+As migrations incrementais `202612180004_vision` e `202612180005_vision_reading` acrescentam colunas opcionais em `Result`. O backend continua usando a transação de estado com controle de revisão e verificação dos vínculos na conta. As migrations anteriores foram preservadas. A primeira validação do Vision ocorreu somente na pilha de testes.
 
 A validação atual substitui as contagens da etapa 4 para esta versão. Passaram build, lint, typecheck, 3 testes do servidor, 11 unitários, 10 integrações e 7 cenários Cypress. O teste adicional de persistência confirmou a sessão, o documento, o valor de leitura e sua correção após recriação dos serviços da pilha de teste e novo login. Foram conferidos 20 arquivos servidos. Consulte o [controle de QA](../qa/docs/controle_de_execucao.md) para as evidências e os limites. A infraestrutura e o Caddy permanecem conforme a etapa anterior.
+
+## Etapa 6 · Consolidação local em 18/12/2026
+
+O Vision está disponível no [ambiente de desenvolvimento](http://localhost:3000), com `HERA_TEST=0`. Após o backup do banco `hera` e a conferência dos checksums, `prisma migrate deploy` aplicou somente as migrations 004 e 005. As cinco migrations estão concluídas. O Prisma Client 7.10.1 foi regenerado localmente e na imagem de desenvolvimento. A consulta aos campos `documentId`, `origin`, `readValue` e `readUnit` funcionou no backend atualizado.
+
+Somente o frontend e o backend foram reconstruídos e recriados. O PostgreSQL 17.12 manteve o contêiner e o volume originais. As comparações de contagens e conteúdo confirmaram a preservação dos registros. Os serviços de teste da porta 3300 foram parados, mantendo `hera-test_pgdata`. O [controle de execução](../qa/docs/controle_de_execucao.md) registra as verificações e as pendências para a futura homologação na VPS.

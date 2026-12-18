@@ -36,3 +36,31 @@ Os 31 testes automatizados não incluem o ensaio adicional de persistência. Os 
 Não foram usados laudos reais. Os casos sintéticos não medem a precisão do OCR em populações ou laboratórios. Câmera física, dispositivos iOS e Android reais, luz variável e leitores de tela continuam pendentes. Veja [bugs e observações](bugs_encontrados.md).
 
 </details>
+
+<details open>
+<summary>⏳ Homologação manual na VPS · 4 casos pendentes</summary>
+
+| Caso | Execução necessária | Status |
+| --- | --- | --- |
+| [CT-OCR-020](casos_de_teste_ocr.md#ct-ocr-020) | Câmera física, orientação, permissões e cancelamento | ⏳ Pendente |
+| [CT-OCR-023](casos_de_teste_ocr.md#ct-ocr-023) | Upload no iPhone por Fotos e Arquivos | ⏳ Pendente |
+| [CT-OCR-024](casos_de_teste_ocr.md#ct-ocr-024) | PDF.js e OCR no Safari para iOS e macOS | ⏳ Pendente |
+| [CT-OCR-025](casos_de_teste_ocr.md#ct-ocr-025) | Revisão, sessão e privacidade do passaporte no Safari | ⏳ Pendente |
+
+Executar após a hospedagem, em homologação isolada com HTTPS e massa sintética. Nenhum dos quatro casos foi executado. Os resultados automatizados do Electron não validam os seletores, a câmera ou o Safari em dispositivo real.
+
+</details>
+
+<details>
+<summary>🗄️ Consolidação local de desenvolvimento · 18/12/2026</summary>
+
+| Verificação | Resultado observado |
+| --- | --- |
+| Backup | Antes das migrations, foi criado um arquivo PostgreSQL em formato custom fora do repositório, com acesso restrito ao proprietário. SHA-256 conferido, leitura completa pelo pg_restore e restauração apenas do esquema em PostgreSQL 17 temporário sem rede. |
+| Banco | Os checksums das três migrations anteriores coincidiram com os arquivos locais. A aplicação das duas migrations do Vision deixou cinco concluídas e nenhuma pendente. |
+| Preservação | As contagens e os hashes SHA-256 dos campos preexistentes coincidiram nas 13 tabelas da aplicação antes e depois da atualização, inclusive após a subida. O histórico de migrations foi verificado separadamente. |
+| Aplicação | Prisma Client 7.10.1 validado nas quatro colunas novas. Três serviços saudáveis, rotas de saúde com HTTP 200 e 20 arquivos conferidos na porta 3000. |
+| Verificações locais | Build, 3 testes de servidor, 11 unitários, lint e typecheck passaram. Integrações e Cypress pertencem à rodada isolada acima. |
+| Encerramento | Os três serviços de hera-test saíram com código zero. Porta 3300 livre. Os volumes de teste e desenvolvimento foram mantidos. |
+
+</details>

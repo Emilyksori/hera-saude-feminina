@@ -363,19 +363,20 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 
 </details>
 
+<a id="ct-ocr-020"></a>
 <details>
-<summary>📱 CT-OCR-020 · Captura em celular físico</summary>
+<summary>📱 CT-OCR-020 · Captura em celular físico após a hospedagem</summary>
 
 | Campo | Descrição |
 | --- | --- |
 | Objetivo | Conferir permissões e orientação de câmera traseira. |
 | Prioridade | Alta |
 | Técnica de teste | Exploração em dispositivo |
-| Pré-condições | Aparelho físico, navegador com câmera e instalação de teste acessível em contexto seguro. |
-| Massa de teste | Folha impressa do laudo sintético |
-| Passos | Abrir a câmera em celular, fotografar a folha e repetir com a permissão negada. |
-| Resultado esperado | Permitir conferir a foto ou escolher outra entrada quando a câmera estiver indisponível. |
-| Resultado obtido | Sem execução em aparelho físico nesta rodada. |
+| Pré-condições | Após hospedagem na VPS, ambiente de homologação isolado com HTTPS válido, conta sintética e aparelhos físicos Android e iPhone. |
+| Massa de teste | Primeira página impressa do [laudo sintético](../fixtures/laudo.pdf). |
+| Passos | Em cada aparelho, abrir Exames → Escanear documento → Usar câmera. Fotografar em retrato e paisagem. Repetir com sombra e leve inclinação. Cancelar uma captura e repetir com permissão negada quando disponível. |
+| Resultado esperado | Prévia legível ou indicação de incerteza, com opção de girar e corrigir. Após recusa ou cancelamento, o seletor de arquivos e o cadastro manual continuam acessíveis. Nenhuma gravação antes da revisão. |
+| Resultado obtido | Não executado. Aguardando homologação na VPS e aparelhos físicos. |
 | Status | ⏳ Pendente |
 | Evidências | Nenhuma captura física disponível. |
 | Referência ao teste automatizado | Sem automação do sensor. O [cenário de imagem](../../cypress/e2e/vision.cy.js#L150) cobre apenas o arquivo. |
@@ -417,5 +418,69 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Status | ✅ Aprovado |
 | Evidências | [Cypress](../evidencias/ocr/cypress.txt) |
 | Referência ao teste automatizado | [vision.cy.js L223](../../cypress/e2e/vision.cy.js#L223) |
+
+</details>
+
+## Homologação manual após a hospedagem na VPS
+
+Estes casos e o [CT-OCR-020](#ct-ocr-020) dependem de um ambiente isolado com HTTPS válido e contas de teste vazias. Usar somente material sintético. Registrar por execução a data, o modelo do aparelho, a versão do sistema, o navegador, o formato recebido e as evidências sem dados pessoais ou credenciais.
+
+<a id="ct-ocr-023"></a>
+<details>
+<summary>📱 CT-OCR-023 · Upload pelo iPhone a partir de Fotos e Arquivos</summary>
+
+| Campo | Descrição |
+| --- | --- |
+| Objetivo | Verificar a importação pelos seletores nativos e a escolha de guardar a cópia da imagem. |
+| Prioridade | Alta |
+| Técnica de teste | Compatibilidade em dispositivo e particionamento por formato |
+| Pré-condições | iPhone físico, Safari e homologação da VPS acessível por HTTPS. |
+| Massa de teste | Imagens JPEG e PNG do [laudo sintético](../fixtures/laudo.pdf) e uma foto HEIC da folha impressa. |
+| Passos | Abrir Exames → Escanear documento → Galeria ou arquivos. Selecionar a imagem em Fotos e repetir em Arquivos. Cancelar uma seleção. Conferir orientação, texto e unidade. Salvar uma vez sem cópia visual e outra com a opção marcada. Reabrir os documentos. |
+| Resultado esperado | JPEG e PNG abrem para revisão. Se o seletor entregar HEIC sem conversão, o formato é recusado sem gravação. Se entregar JPEG, a imagem segue para revisão. A cópia visual só aparece quando autorizada. |
+| Resultado obtido | Não executado após a hospedagem. |
+| Status | ⏳ Pendente |
+| Evidências | Nenhuma. Registrar separadamente a origem e o formato efetivamente recebido. |
+| Referência ao teste automatizado | [Vision com imagens](../../cypress/e2e/vision.cy.js#L150) cobre a leitura em Electron. O seletor nativo exige teste manual. |
+
+</details>
+
+<a id="ct-ocr-024"></a>
+<details>
+<summary>🧭 CT-OCR-024 · PDF e OCR no Safari do iPhone e do Mac</summary>
+
+| Campo | Descrição |
+| --- | --- |
+| Objetivo | Verificar o carregamento local dos módulos, do WebAssembly e dos modelos no Safari pelo domínio hospedado. |
+| Prioridade | Alta |
+| Técnica de teste | Compatibilidade entre navegadores e inspeção de rede |
+| Pré-condições | Safari em iPhone e macOS, HTTPS válido na homologação da VPS e cache limpo na primeira execução. |
+| Massa de teste | [Laudo de duas páginas](../fixtures/laudo.pdf) e uma cópia digitalizada sem camada textual. |
+| Passos | Em cada aparelho, selecionar os dois PDFs separadamente. Conferir páginas, progresso, origens e unidades. Inspecionar a rede com as ferramentas do Safari. Fechar antes da confirmação, reabrir e repetir após recarregar. |
+| Resultado esperado | O PDF textual oferece nove candidatos. O digitalizado usa OCR com revisão. Os recursos do leitor vêm da própria origem, sem envio do laudo a terceiros ou gravação antes do aceite. O cancelamento mantém a conta vazia. |
+| Resultado obtido | Não executado no Safari. |
+| Status | ⏳ Pendente |
+| Evidências | Nenhuma. Registrar versões e capturas sem cookies ou conteúdo das requisições privadas. |
+| Referência ao teste automatizado | [PDF textual](../../cypress/e2e/vision.cy.js#L65) e [PDF misto](../../cypress/e2e/vision.cy.js#L223) foram exercitados em Electron. |
+
+</details>
+
+<a id="ct-ocr-025"></a>
+<details>
+<summary>🔒 CT-OCR-025 · Revisão, novo login e passaporte seletivo no Safari</summary>
+
+| Campo | Descrição |
+| --- | --- |
+| Objetivo | Conferir sessão HTTPS, edição por toque e privacidade do PDF aberto no visualizador do iPhone. |
+| Prioridade | Alta |
+| Técnica de teste | Fluxo completo em aparelho físico |
+| Pré-condições | Safari no iPhone, conta sintética e homologação isolada na VPS. |
+| Massa de teste | [Laudo sintético](../fixtures/laudo.pdf) com resultados em mmol/L e mg/dL. |
+| Passos | Corrigir 4,20 para 4,23, selecionar também o colesterol de 123.45 e confirmar. Sair e entrar. Conferir as séries por unidade. No passaporte selecionar apenas a glicose corrigida, baixar o PDF e abri-lo em Arquivos. Comparar com a prévia. |
+| Resultado esperado | A conta preserva a leitura original e a correção. O PDF mostra 4,23 mmol/L sem o valor anterior, o colesterol, a imagem ou o texto integral não selecionados. |
+| Resultado obtido | Não executado no Safari. |
+| Status | ⏳ Pendente |
+| Evidências | Nenhuma. Guardar somente evidências sintéticas após a execução. |
+| Referência ao teste automatizado | [Passaporte em Electron](../../cypress/e2e/vision.cy.js#L65). A abertura no visualizador nativo continua manual. |
 
 </details>
