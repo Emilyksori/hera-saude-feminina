@@ -28,3 +28,26 @@ body[data-theme="0"] .hero,body[data-theme="0"] .hero .mut{color:white}
 .auth{max-width:490px;margin:4vh auto}.auth img{justify-self:center}#syncError{position:fixed;inset:0 0 auto;z-index:15}body[data-theme="3"]{--original-mint:#80ADA4}.auth input[type=radio]{vertical-align:middle}
 .coverage .br g{cursor:default}.auth label.row{cursor:pointer}.auth .card{gap:18px}dialog label.row{white-space:normal}.foot .link{display:inline-flex;margin:4px}.manager .br g{cursor:default}
 @media(max-width:540px){main .btn{white-space:normal}.auth .device{max-width:100%}.manager .bar .pill{padding:8px;font-size:12px}}
+
+/* HERA Vision */
+dialog:has(.vision){width:min(680px,95%)}
+.vision,.vChart,.vResult,.vOriginal{overflow-wrap:anywhere;min-width:0}
+.vision .between{flex-wrap:wrap}
+.vPages details{border:1px solid var(--line);padding:12px;border-radius:18px}
+.vPages img{max-height:42dvh;object-fit:contain;background:var(--soft);border-radius:10px}
+.vPages img:active{max-height:none}
+.vResult{padding:16px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(165deg,var(--soft),white 72%)}
+.vResult:has(:checked){border-color:var(--a)}
+.vResult fieldset{border:0;padding:0;margin:0;min-width:0}
+.vResult fieldset:disabled{opacity:.72}
+.vOriginal{white-space:pre-wrap}
+.vDuplicate,#vError{color:var(--a)}
+.vDuplicate:empty,#vError:empty{display:none}
+.vDates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:12px}
+.vDates label{align-content:end}
+.vChart{margin-block:10px}
+.vPlot{padding:12px;background:var(--soft);border-radius:18px}
+.vPlot svg{display:block;width:100%;height:auto;max-height:190px}
+.vHistory{max-height:225px;overflow:auto}
+.vHistory .line{display:grid;gap:4px;width:100%}
+#reading progress{accent-color:var(--a);width:100%}

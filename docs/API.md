@@ -33,3 +33,21 @@ Envie as escritas como JSON com `Content-Type: application/json`, `X-Hera: 1` e 
 ## Respostas de erro
 
 O corpo de erro da API contém `error`. Os casos mais comuns são dados inválidos (400), credenciais ou sessão inválidas (401), origem ou autorização recusada (403), registro indisponível (404), conflito de revisão ou cadastro (409), excesso de tentativas (429) e serviço indisponível (503). Após conflito de revisão, recarregue e confira as mudanças antes de reaplicar uma edição. Ao recarregar, as alterações locais ainda sem confirmação serão perdidas.
+
+## HERA Vision
+
+O OCR e o PDF.js rodam no navegador. A API recebe os campos confirmados no estado da conta. O arquivo PDF nunca é enviado para leitura. Uma página pode ser anexada como JPEG por escolha separada da usuária, pelo fluxo de anexos já existente.
+
+| Campo em `PATCH /api/state` | Contrato |
+| --- | --- |
+| `visionReviewed` | Envie `true` ao enviar documentos com UUID ou resultados com origem ou vínculo. A tela desmarca a confirmação quando a seleção ou os campos mudam. O formato antigo de resultado manual continua aceito. |
+| `docs[]` | `id` é um UUID único na coleção da conta. Além de `name`, `category`, `date`, `text` e `attachmentId`, aceita `lab` até 120 caracteres, `collected` e `released` como data passada ou de hoje, ou string vazia. A liberação não pode anteceder a coleta. |
+| `docs[].structured` | Um documento estruturado com UUID pode guardar apenas metadados e `text` vazio. Com autorização para texto integral, `text` guarda a versão revisada e `original` pode guardar a leitura anterior à correção. Limite de 60 mil caracteres por campo. |
+| `exams[]` | `name` até 65 caracteres, `date` no calendário de São Paulo, `value` textual com até 10 dígitos inteiros e 8 decimais separados por ponto ou vírgula, `unit` obrigatória até 32 caracteres, `ref` até 160 ou string vazia. |
+| `exams[].origin` | `manual`, `OCR` ou `PDF`. Registros anteriores podem não ter origem. No OCR e no PDF, `readValue` e `readUnit` guardam em par a leitura do item selecionado antes das correções. |
+| `exams[].documentId` | Exige origem e um UUID em `docs` da própria conta. Se a requisição omitir `docs`, o servidor consulta a coleção persistida da sessão. |
+| Resposta | `revision` atualizada e, ao enviar exames, `possibleDuplicates` com os índices a partir de zero das repetições de nome normalizado, data, valor numérico e unidade. Nenhum resultado é descartado por esse aviso. |
+
+Para importar, envie as coleções completas de documentos e exames na mesma chamada, incluindo os itens anteriores. Qualquer erro de validação, vínculo ou revisão impede a gravação do lote. Para editar ou excluir resultados, envie a coleção de exames atualizada. Para excluir um documento mantendo os resultados, remova o vínculo nos itens enviados ou envie apenas a coleção de documentos. O servidor desvincula os resultados remanescentes quando os exames são omitidos.
+
+O histórico está em `GET /api/state`. A API mantém o limite existente de 3.000.000 de bytes por requisição, inclusive anexos e todas as coleções alteradas. Acompanhantes e gestão não recebem as coleções de exames ou documentos.

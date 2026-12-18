@@ -2,7 +2,9 @@ import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
-const origin = 'http://localhost:3000'
+const port = Number(process.env.HERA_TEST_PORT || 3000)
+assert.ok(Number.isInteger(port) && port > 0 && port < 65536)
+const origin = 'http://localhost:' + port
 const compose = (...args) =>
   execFileSync('docker', ['compose', '-p', 'hera-test', ...args], { stdio: 'inherit' })
 if (process.env.HERA_TEST !== '1') throw Error('Use apenas uma instalação local de testes com HERA_TEST=1')
@@ -49,7 +51,22 @@ await api('register', {
 })
 const { userId, revision, today } = await api('state')
 const exams = [{ date: today, name: 'Exame de teste', value: '4,2', unit: 'mmol/L', ref: '' }]
-await api('state', { userId, revision, exams }, 'PATCH')
+const documentId = randomUUID()
+const docs = [
+  { id: documentId, date: today, name: 'Painel de teste', category: 'Exame', text: '', structured: true },
+]
+exams.push({
+  date: today,
+  name: 'Glicose',
+  value: '87',
+  unit: 'mg/dL',
+  ref: '',
+  origin: 'OCR',
+  documentId,
+  readValue: '81',
+  readUnit: 'mg/dL',
+})
+await api('state', { userId, revision, exams, docs, visionReviewed: true }, 'PATCH')
 if (local) {
   console.log('Aguardando reinício local do PostgreSQL por 15 s')
   await delay(15000)
@@ -65,8 +82,10 @@ for (let n = 0; n < 60; n++) {
   }
 }
 assert.deepEqual((await api('state')).exams, exams)
+assert.deepEqual((await api('state')).docs, docs)
 await api('logout', {})
 await api('login', { email, password })
 assert.deepEqual((await api('state')).exams, exams)
+assert.deepEqual((await api('state')).docs, docs)
 await api('account', { password }, 'DELETE')
 console.log('Persistência e sessão confirmadas')

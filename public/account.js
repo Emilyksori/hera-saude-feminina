@@ -26,7 +26,8 @@ function emptySettings() {
   }
 }
 const uploads = new Map()
-let revision,
+let approvedVision,
+  revision,
   previous,
   saving = Promise.resolve(),
   dirty = false,
@@ -76,6 +77,7 @@ function snapshot() {
   })
 }
 function save() {
+  const approval = approvedVision
   const data = snapshot(),
     userId = s.userId
   dirty = true
@@ -85,12 +87,18 @@ function save() {
         Object.entries(data).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(previous[k])),
       )
       if (Object.keys(delta).length) {
+        if (delta.docs || delta.exams) {
+          if (approval !== JSON.stringify([data.docs, data.exams]))
+            throw Error('Revise os exames antes de salvar.')
+          delta.visionReviewed = true
+        }
         const pending = data.docs.find((d) => uploads.has(d.attachmentId))?.attachmentId
         if (pending) delta.upload = { id: pending, jpeg: uploads.get(pending) }
         const result = await api('state', { userId, revision, ...delta }, 'PATCH')
         if (pending) uploads.delete(pending)
         revision = result.revision
         previous = data
+        if (approvedVision === approval && delta.visionReviewed) approvedVision = undefined
       }
       dirty = JSON.stringify(data) !== JSON.stringify(snapshot())
       $('#syncError')?.remove()

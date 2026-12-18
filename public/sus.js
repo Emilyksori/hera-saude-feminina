@@ -149,7 +149,12 @@ function docChecks() {
     '<h3>Outros documentos</h3>' +
     (s.docs
       .map((d, i) =>
-        d.date >= start && d.date <= end ? check(esc(d.name) + ' · ' + fmt(d.date), 'doc' + i) : '',
+        d.date >= start && d.date <= end
+          ? check(
+              esc(d.name) + ' · ' + fmt(d.date) + (d.structured ? ' · apenas título e data' : ''),
+              'doc' + i,
+            )
+          : '',
       )
       .join('') || '<small>Adicione documentos em Exames.</small>')
   )
@@ -171,7 +176,8 @@ function extendPass(lines, a, has) {
   if (graph.length) more.push('Registros por mês: ' + graph.map(([m, v]) => m + ' (' + v + ')').join(', '))
   if ($('#meds').value.trim()) more.push('Medicamentos relatados: ' + $('#meds').value.trim())
   s.docs.forEach((d, i) => {
-    if (has('doc' + i)) more.push(d.category + ' - ' + fmt(d.date) + ' - ' + d.name + ' - ' + d.text)
+    if (has('doc' + i))
+      more.push(d.category + ' - ' + fmt(d.date) + ' - ' + d.name + (d.structured ? '' : ' - ' + d.text))
   })
   lines.push(...more, '')
   $('#summaries').innerHTML = graph.length

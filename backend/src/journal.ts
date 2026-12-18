@@ -50,7 +50,15 @@ export function journal(app: FastifyInstance) {
         pain: pain === null ? '' : String(pain),
       })),
       periods: u.periods.map((p) => day(p.date)),
-      exams: u.results.map(({ userId, position, date, ...rest }) => ({ ...rest, date: day(date) })),
+      exams: u.results.map(
+        ({ userId, position, date, documentId, origin, readValue, readUnit, ...rest }) => ({
+          ...rest,
+          date: day(date),
+          ...(origin && { origin }),
+          ...(readValue && { readValue, readUnit }),
+          ...(documentId && { documentId }),
+        }),
+      ),
       follow: u.appointments.map(({ userId, position, date, ...rest }) => ({ ...rest, date: day(date) })),
     }
     for (const kind of Object.values(Kind)) {
@@ -84,7 +92,44 @@ export function journal(app: FastifyInstance) {
       })
       if (!r.count) throw error(409, 'Alterações em outra aba. Recarregue para conferir.')
       const where = { userId: id }
+      if (x.exams || x.docs) {
+        if (
+          x.exams?.some(
+            (e) =>
+              (e.readValue !== undefined) !== (e.readUnit !== undefined) ||
+              (e.readValue && !['OCR', 'PDF'].includes(e.origin || '')),
+          )
+        )
+          throw error(400, 'Leitura inicial inválida.')
+        if (x.docs?.some((d) => d.collected && d.released && d.collected > d.released))
+          throw error(400, 'Confira as datas de coleta e liberação.')
+        if (
+          !x.visionReviewed &&
+          (x.exams?.some((e) => e.origin || e.documentId) || x.docs?.some((d) => d.id))
+        )
+          throw error(400, 'Confirme a revisão do documento e dos resultados.')
+        const docs =
+          x.docs ??
+          (
+            await tx.journal.findMany({
+              where: { ...where, kind: 'docs' },
+              select: { payload: true },
+            })
+          ).map((row) => row.payload as Prisma.JsonObject)
+        const ids = docs.flatMap((d) => (typeof d.id === 'string' ? [d.id] : []))
+        if (new Set(ids).size !== ids.length) throw error(400, 'Documento repetido.')
+        if (x.exams?.some((e) => e.documentId && (!e.origin || !ids.includes(e.documentId))))
+          throw error(400, 'Documento de origem indisponível.')
+        if (x.docs && !x.exams) {
+          await tx.result.updateMany({
+            where: { ...where, documentId: { not: null, notIn: ids } },
+            data: { documentId: null },
+          })
+        }
+      }
       if (x.docs) {
+        if (x.docs.some((d) => !d.text.trim() && !(d.structured && d.id)))
+          throw error(400, 'Documento sem texto.')
         const ids = x.docs.flatMap((d) => (d.attachmentId ? [d.attachmentId] : []))
         if (x.upload) {
           if (!ids.includes(x.upload.id)) throw error(400, 'Anexo sem documento.')
@@ -135,7 +180,19 @@ export function journal(app: FastifyInstance) {
         if (records.length) await tx.journal.createMany({ data: records })
       }
       await tx.access.create({ data: { userId: id, action: 'state.write' } })
-      return { revision: x.revision + 1 }
+      const seen = new Set<string>()
+      const possibleDuplicates = x.exams?.flatMap((e, i) => {
+        const key = JSON.stringify([
+          e.name.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''),
+          e.date,
+          e.unit.trim(),
+          Number(e.value.replace(',', '.')),
+        ])
+        if (seen.has(key)) return [i]
+        seen.add(key)
+        return []
+      })
+      return { revision: x.revision + 1, possibleDuplicates }
     })
   })
 }

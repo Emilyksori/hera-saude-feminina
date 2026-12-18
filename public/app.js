@@ -607,10 +607,11 @@ function clinical() {
     feelingForm() +
     card(
       '<h2>HERA Vision</h2>' +
-        btn('Abrir câmera ou imagem', 'captureDoc()', 'pill', 14) +
-        '<p>Confira a imagem do laudo e ajuste os campos antes de salvar.</p>' +
+        btn('Câmera, imagem ou PDF', 'captureDoc()', 'pill', 14) +
+        '<p>Leia o laudo no dispositivo e escolha quais resultados guardar.</p>' +
         link('Digitar resultado', 'scan()'),
     ) +
+    visionChart() +
     card(
       '<h2>Consulta na UBS</h2><p>Organize o que você quer contar sobre os sintomas e o impacto na rotina.</p>' +
         btn('Preparar consulta', 'prepare()', 'btn', 4) +
@@ -662,11 +663,18 @@ function exam(i) {
     e.name ? esc(e.name) : 'Laudo',
     '<small>' +
       fmt(e.date) +
-      ' · Resultado informado</small><h2>' +
+      ' · ' +
+      visionSource(e) +
+      '</small><h2>' +
       esc(e.value + ' ' + e.unit) +
-      '</h2><p>Referência do laudo · ' +
-      esc(e.ref) +
-      '</p>' +
+      '</h2>' +
+      (e.readValue && (e.readValue !== e.value || e.readUnit !== e.unit)
+        ? '<small>Leitura original · ' + esc(e.readValue + ' ' + e.readUnit) + '</small>'
+        : '') +
+      (e.ref ? '<p>Referência do laboratório · ' + esc(e.ref) + '</p>' : '') +
+      (e.documentId
+        ? link('Ver documento de origem', 'openDoc(' + s.docs.findIndex((d) => d.id === e.documentId) + ')')
+        : '') +
       btn('Editar resultado', 'scan(' + i + ')') +
       btn('Excluir exame', 'deleteExam(' + i + ')', 'pill'),
   )
@@ -674,7 +682,7 @@ function exam(i) {
 function deleteExam(i) {
   if (confirm('Excluir este resultado?')) {
     s.exams.splice(i, 1)
-    finish('Exame excluído')
+    finishVision('Exame excluído')
   }
 }
 function scan(index = -1) {
@@ -685,19 +693,12 @@ function scan(index = -1) {
       '<input type="hidden" name="index" value="' +
         index +
         '">' +
-        field('Exame', 'name', item.name, 'text', 'required maxlength="55"') +
+        field('Exame', 'name', item.name, 'text', 'required maxlength="65"') +
         field('Data', 'date', item.date, 'date', 'required max="' + today + '"') +
         '<div class="pair">' +
-        field(
-          'Valor',
-          'value',
-          item.value,
-          'text',
-          'required inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" maxlength="10"',
-        ) +
-        field('Unidade', 'unit', item.unit, 'text', 'required maxlength="16"') +
+        resultInputs(item) +
         '</div>' +
-        field('Referência', 'ref', item.ref, 'text', 'maxlength="60"') +
+        field('Referência', 'ref', item.ref, 'text', 'maxlength="160"') +
         '<label class="row"><input type="checkbox" required>Conferi o valor e a unidade no laudo</label>',
       'saveExam',
       'Confirmar resultado',
@@ -706,9 +707,15 @@ function scan(index = -1) {
 }
 
 function saveExam({ index, ...x }) {
-  s.exams[index < 0 ? s.exams.length : +index] = x
+  if (!x.name.trim() || !x.unit.trim()) return alert('Informe o marcador e a unidade.')
+  if (
+    s.exams.some((e, i) => i !== +index && VisionParser.same(e, x)) &&
+    !confirm('Possível duplicidade. Salvar mesmo assim?')
+  )
+    return
+  s.exams[index < 0 ? s.exams.length : +index] = { origin: 'manual', ...s.exams[index], ...x }
   historyTab = 1
-  finish('Laudo confirmado')
+  finishVision('Laudo confirmado')
 }
 function removeVisit(i) {
   if (confirm('Excluir consulta?')) {
@@ -756,7 +763,9 @@ function report() {
         '</div><h3>Exames confirmados</h3>' +
         s.exams
           .map((e, i) =>
-            e.date > end || e.date < start ? '' : check(esc(e.name) + ' · ' + fmt(e.date), 'x' + i),
+            e.date > end || e.date < start
+              ? ''
+              : check(esc(e.name + ' · ' + e.value + ' ' + e.unit) + ' · ' + fmt(e.date), 'x' + i),
           )
           .join('') +
         docChecks(),
@@ -833,7 +842,16 @@ function updateReport() {
   }
   s.exams.forEach((e, i) => {
     if (has('x' + i))
-      lines.push(fmt(e.date) + ' | ' + e.name + ' | ' + e.value + ' ' + e.unit + ' | Ref. ' + e.ref)
+      lines.push(
+        fmt(e.date) +
+          ' | ' +
+          e.name +
+          ' | ' +
+          e.value +
+          ' ' +
+          e.unit +
+          (e.ref ? ' | Ref. do laboratório ' + e.ref : ''),
+      )
   })
   let q = $('#question').value.trim()
   if (q) lines.push('', 'Perguntas', q)
@@ -867,6 +885,9 @@ function pdf() {
             '(' +
             l
               .normalize('NFC')
+              .replaceAll('μ', 'µ')
+              .replaceAll('≤', '<=')
+              .replaceAll('≥', '>=')
               .replace(/[^\x20-\xff]/gu, '?')
               .replace(/[()\\]/g, (x) => '\\' + x) +
             ') Tj T*',
@@ -1657,6 +1678,7 @@ function home() {
     '<div class="stack home">' +
     careTop(cycle) +
     quickLinks() +
+    visionChart() +
     careChart() +
     reminderPanel() +
     card('<h2>Últimos registros</h2>' + eventList([...s.events].sort(sortDate).slice(0, 3))) +
@@ -1668,9 +1690,10 @@ function home() {
   )
 }
 function readings() {
-  const rows = [...s.measurements, ...s.exams.map((e) => ({ ...e, source: 'Exame confirmado' }))].sort(
-    (a, b) => sortDate(a, b) || (b.time || '').localeCompare(a.time || ''),
-  )
+  const rows = [
+    ...s.measurements,
+    ...s.exams.map((e) => ({ ...e, source: 'Exame · ' + visionSource(e) })),
+  ].sort((a, b) => sortDate(a, b) || (b.time || '').localeCompare(a.time || ''))
   const series = new Map()
   for (const e of rows) {
     const key = JSON.stringify([e.name, e.source, e.unit])
@@ -1678,7 +1701,7 @@ function readings() {
     series.get(key).push(e)
   }
   const charts = [...series.values()]
-    .filter((list) => list.length > 1)
+    .filter((list) => list.length > 1 && !list[0].source.startsWith('Exame · '))
     .map((list) => {
       const e = list[0]
       return card(

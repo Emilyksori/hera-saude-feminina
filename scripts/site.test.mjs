@@ -29,3 +29,13 @@ test('Servidor entrega os arquivos da HERA e do OCR', async (t) => {
     assert.equal((await fetch(base + '/' + f)).status, 404)
   assert.equal((await fetch(base, { method: 'POST' })).status, 405)
 })
+test('Vision serve módulos PDF locais com MIME de JavaScript', async (t) => {
+  const s = makeServer().listen(0, '127.0.0.1')
+  t.after(() => s.close())
+  await once(s, 'listening')
+  for (const file of ['pdf.min.mjs', 'pdf.worker.min.mjs']) {
+    const response = await fetch('http://127.0.0.1:' + s.address().port + '/ocr/' + file, { method: 'HEAD' })
+    assert.equal(response.status, 200)
+    assert.match(response.headers.get('content-type'), /javascript/)
+  }
+})

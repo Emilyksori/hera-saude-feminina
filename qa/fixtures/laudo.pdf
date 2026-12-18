@@ -1,0 +1,63 @@
+%PDF-1.5
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 2 /Kids [5 0 R 7 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 512 >>
+stream
+BT /F1 15 Tf 35 755 Td 32 TL
+(Laboratório: Aurora Sintético) Tj T*
+(Exame: Painel de teste) Tj T*
+(Data de coleta: 10/12/2025) Tj T*
+(Data do resultado: 11/12/2025) Tj T*
+(Glicose: 4,20 mmol/L Referência: 3,1 a 5,5) Tj T*
+(Colesterol total 123.45 mg/dL) Tj T*
+(HDL: 52 mg/dL Anterior: 41 mg/dL) Tj T*
+(Hemoglobina glicada 5,1 %) Tj T*
+(TSH 2.7 mUI/L) Tj T*
+(T4 livre: 1,20 ng/dL) Tj T*
+(Ferritina: 17 ng/mL) Tj T*
+(Referência: 10 a 200) Tj T*
+(Resultados anteriores) Tj T*
+(Glicose 3,90 mmol/L) Tj T*
+() Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /MediaBox [0 0 600 800] /Parent 2 0 R /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 103 >>
+stream
+BT /F1 15 Tf 35 755 Td 32 TL
+(Resultados atuais) Tj T*
+(Glicose 82 mg/dL) Tj T*
+(LDL 77 mg/dL) Tj T*
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /MediaBox [0 0 600 800] /Parent 2 0 R /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000781 00000 n 
+0000000907 00000 n 
+0000001061 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1187
+%%EOF

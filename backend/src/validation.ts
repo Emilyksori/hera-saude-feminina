@@ -64,14 +64,32 @@ export const collections = z.strictObject({
     }),
   ),
   periods: z.array(past),
-  exams: z.array(z.strictObject({ name, date: past, value: amount, unit: text(16).min(1), ref: text(60) })),
+  exams: z.array(
+    z.strictObject({
+      name: name.refine((v) => !!v.trim()),
+      date: past,
+      value: amount,
+      unit: text(32).refine((v) => !!v.trim()),
+      ref: text(160),
+      readValue: amount.optional(),
+      readUnit: text(32).optional(),
+      documentId: z.uuid().optional(),
+      origin: z.enum(['manual', 'OCR', 'PDF']).optional(),
+    }),
+  ),
   docs: z.array(
     z.strictObject({
       attachmentId: z.uuid().optional(),
       category: safe,
       date: past,
       name,
-      text: text(2400).min(1),
+      text: text(60000),
+      structured: z.boolean().optional(),
+      id: z.uuid().optional(),
+      lab: text(120).optional(),
+      collected: optionalDate.optional(),
+      released: optionalDate.optional(),
+      original: text(60000).optional(),
     }),
   ),
   follow: z.array(
@@ -113,6 +131,7 @@ export const collections = z.strictObject({
   campaigns: z.array(contribution.extend({ name })),
 })
 export const change = collections.partial().extend({
+  visionReviewed: z.literal(true).optional(),
   upload: z
     .strictObject({
       id: z.uuid(),

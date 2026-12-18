@@ -307,3 +307,65 @@ it('Insights respeita consentimento, mês, cidade e o tamanho de ambos os grupos
   expect((await patch(2, false)).status).toBe(200)
   expect((await read()).counts).toEqual({ active: 15, recurring: null })
 })
+
+it('Vision salva o lote revisado, rejeita vínculo de outra conta e mantém a origem após login', async () => {
+  const a = fixture(),
+    b = fixture()
+  const A = await send('register', a),
+    B = await send('register', b)
+  const state = async (cookie: string) => (await send('state', undefined, cookie)).data
+  const { userId } = await state(A.cookie)
+  const documentId = randomUUID()
+  const doc = {
+    id: documentId,
+    category: 'Exame',
+    structured: true,
+    name: 'Exame sintético',
+    date,
+    collected: date,
+    released: date,
+    lab: 'Sintético',
+    text: 'Revisado',
+    original: 'Original sintético',
+  }
+  const first = { documentId, origin: 'OCR', name: 'Glicose', value: '4,2', unit: 'mmol/L', ref: '', date }
+  const second = { ...first, origin: 'manual', name: 'HDL', value: '44.2', unit: 'mg/dL' }
+  const write = {
+    userId,
+    revision: 0,
+    docs: [doc],
+    exams: [{ ...first, readValue: '4,1', readUnit: 'mmol/L' }, second],
+  }
+  const patch = (body: object, cookie = A.cookie) => send('state', body, cookie, 'PATCH')
+  expect((await patch(write)).status).toBe(400)
+  expect(
+    (await patch({ ...write, visionReviewed: true, exams: [first, { ...second, value: 'errado' }] })).status,
+  ).toBe(400)
+  expect((await state(A.cookie)).docs).toEqual([])
+  expect((await patch({ ...write, visionReviewed: true })).status).toBe(200)
+  const other = await state(B.cookie)
+  expect(other.exams).toEqual([])
+  expect(other.docs).toEqual([])
+  expect(
+    (await patch({ userId: other.userId, revision: 0, visionReviewed: true, exams: [first] }, B.cookie))
+      .status,
+  ).toBe(400)
+  expect((await state(B.cookie)).revision).toBe(0)
+  await send('logout', {}, A.cookie)
+  const login = await send('login', { email: a.email, password })
+  expect(await state(login.cookie)).toMatchObject({ ...write, revision: 1 })
+  const changed = { ...first, value: '4,25' }
+  const res = await patch(
+    { userId, revision: 1, visionReviewed: true, exams: [changed, { ...changed, value: '4.250' }] },
+    login.cookie,
+  )
+  expect(res.data.possibleDuplicates).toEqual([1])
+  expect(
+    (await patch({ userId, revision: 2, visionReviewed: true, exams: [changed] }, login.cookie)).status,
+  ).toBe(200)
+  expect((await patch({ userId, revision: 3, docs: [] }, login.cookie)).status).toBe(200)
+  const detached = await state(login.cookie)
+  expect(detached.exams).toHaveLength(1)
+  expect(detached.exams[0]).toMatchObject({ origin: 'OCR', value: '4,25' })
+  expect(detached.exams[0]).not.toHaveProperty('documentId')
+})

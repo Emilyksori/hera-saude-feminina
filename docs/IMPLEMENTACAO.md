@@ -8,13 +8,13 @@ Fastify em TypeScript, proxy no servidor estático, Prisma e PostgreSQL. Migrati
 
 ## Etapa 2 · Dados principais
 
-Onboarding, perfil, temas, ciclo, diário, acompanhamentos, medicamentos, resultados e documentos revisados usam a API. O painel usa o valor e a unidade da mesma entrada. Retirados o classificador clínico e os exemplos embutidos. OCR e PDF permanecem locais. Conflitos de revisão impedem que duas abas sobrescrevam o diário. Build TypeScript executado. Próxima verificação inclui autenticação e CRUD em banco isolado e o roteiro em navegador.
+Onboarding, perfil, temas, ciclo, diário, acompanhamentos, medicamentos, resultados e documentos revisados usam a API. O painel usa o valor e a unidade da mesma entrada. Retirados o classificador clínico e os exemplos embutidos. OCR e PDF permanecem locais. Conflitos de revisão impedem que duas abas sobrescrevam o diário. Build TypeScript executado. As verificações de autenticação, edição e exclusão em banco isolado estão registradas abaixo.
 
 ## Etapa 3 · Módulos adicionais
 
 Convites por e-mail de conta existente com aceite dentro da aplicação, compartilhamento por prazo, revogação e respostas. Bloom usa declarações físicas por origem. Dispositivos e leituras são manuais. Insights restrito a gestão com filtros de mês e cidade e supressão. Interface de IA sem provedor configurado. Os primeiros dois testes de integração passaram em PostgreSQL local. A validação final e limites estão na etapa 4.
 
-## Etapa 4 · Validação final e limites
+## Etapa 4 · Validação anterior ao Vision
 
 Validação local em 18/12/2026 com Node 24.19.0, PostgreSQL 17.10 temporário e dados sintéticos. Consulte o [roteiro reproduzível](TESTES.md), o [contrato da API](API.md) e a [preparação da VPS](../deploy/VPS.md).
 
@@ -37,5 +37,13 @@ Após reiniciar o Arch Linux, a pilha `hera-test` passou pelo [roteiro de Docker
 
 - O driver `pg` emitiu aviso de depreciação para consultas concorrentes no mesmo cliente durante transações do adaptador Prisma. Conferir compatibilidade antes de atualizar para pg 9.
 - Os testes de largura usaram navegador emulado. A conferência visual em celulares físicos, a câmera real e a entrega de e-mail via SMTP continuam sem validação.
-- O OCR usa o modelo local em inglês. A confirmação da usuária é necessária. A HERA segue sem integração oficial com o SUS, diagnóstico, triagem, sincronização automática de dispositivos, confirmação de doações ou provedor de IA ativo.
+- O OCR do Vision usa modelos locais em português e inglês. A confirmação da usuária é necessária. A HERA segue sem integração oficial com o SUS, diagnóstico, triagem, sincronização automática de dispositivos, confirmação de doações ou provedor de IA ativo.
 - A VPS, o DNS e a publicação permanecem fora desta etapa. Nenhum volume foi removido.
+
+## Etapa 5 · HERA Vision
+
+Em 18/12/2026, o [HERA Vision](HERA_VISION.md) passou a importar fotos e PDFs de várias páginas localmente. A tela permite revisar metadados e linhas, guardar a leitura inicial dos itens escolhidos, corrigir e excluir resultados e consultar sua evolução por marcador e unidade. O texto integral e a imagem têm controles próprios. O passaporte usa a seleção individual dos resultados.
+
+As migrations incrementais `202612180004_vision` e `202612180005_vision_reading` acrescentam colunas opcionais em `Result`. O backend continua usando a transação de estado com controle de revisão e verificação dos vínculos na conta. Não há alteração das migrations anteriores. O banco de desenvolvimento não foi alvo dos testes nem das migrations desta etapa.
+
+A validação atual substitui as contagens da etapa 4 para esta versão. Passaram build, lint, typecheck, 3 testes do servidor, 11 unitários, 10 integrações e 7 cenários Cypress. O teste adicional de persistência confirmou a sessão, o documento, o valor de leitura e sua correção após recriação dos serviços da pilha de teste e novo login. Foram conferidos 20 arquivos servidos. Consulte o [controle de QA](../qa/docs/controle_de_execucao.md) para as evidências e os limites. A infraestrutura e o Caddy permanecem conforme a etapa anterior.

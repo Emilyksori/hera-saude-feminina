@@ -43,4 +43,4 @@ Abra [localhost:3000](http://localhost:3000) com a origem padrão. O endereço d
 - [Histórico da implementação](docs/IMPLEMENTACAO.md) e [referências visuais](docs/referencias/)
 - [Preparação da futura VPS HostGator](deploy/VPS.md)
 
-Os scripts clássicos são carregados na ordem de `public/index.html`. Mantenha as ilustrações, animações e o conteúdo de `public/ocr/`, inclusive suas licenças. O calendário usa `America/Sao_Paulo`. O OCR em inglês e a geração do PDF rodam no navegador. A usuária revisa o texto e decide separadamente se deseja guardar a imagem na conta.
+Os scripts clássicos são carregados na ordem de `public/index.html`. Mantenha as ilustrações, animações e o conteúdo de `public/ocr/`, inclusive suas licenças. O calendário usa `America/Sao_Paulo`. O [HERA Vision](docs/HERA_VISION.md) lê imagens e PDFs no navegador, com OCR em português e inglês. A usuária revisa e seleciona os resultados antes de salvar. A geração do passaporte também é local.

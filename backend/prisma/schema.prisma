@@ -161,14 +161,18 @@ model Period {
 }
 
 model Result {
-  userId   String   @db.Uuid
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  position Int
-  name     String
-  date     DateTime @db.Date
-  value    String
-  unit     String
-  ref      String
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  position   Int
+  name       String
+  date       DateTime @db.Date
+  value      String
+  unit       String
+  ref        String
+  documentId String?  @db.Uuid
+  origin     String?
+  readValue  String?
+  readUnit   String?
 
   @@id([userId, position])
   @@index([userId, date])

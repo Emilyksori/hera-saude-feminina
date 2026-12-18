@@ -39,14 +39,14 @@ npm run test:persistence -- --local
 
 - `npm run verificar` compara arquivos por SHA-256 e confere o tipo MIME do WebAssembly.
 - As integrações usam Fastify com PostgreSQL. Cobrem contas vazias, autenticação e troca de senha, recuperação com token sintético, permissões, isolamento, conflitos entre abas, anexos, apoio e agregados. Removem as próprias contas ao final.
-- O Cypress usa Electron. O cenário principal gera a imagem no navegador e lê o PDF salvo. O segundo alterna entre titular e acompanhante. Ambos excluem as contas ao final do fluxo. Após interrupção, pode haver dados sintéticos remanescentes no banco de teste.
+- O Cypress usa Electron. No arquivo `core.cy.js`, o cenário principal gera a imagem no navegador e lê o PDF salvo. O segundo alterna entre titular e acompanhante. Ambos excluem as contas ao final do fluxo. Após interrupção, pode haver dados sintéticos remanescentes no banco de teste.
 - O Cypress e o teste de persistência conferem `test: true` em `/api/health/db` antes de criar contas. Esse marcador depende de `HERA_TEST=1` no backend fora de produção. Confira também se a API aponta para o banco isolado.
 - Para o teste local de persistência, reinicie **somente o PostgreSQL de teste** durante a espera de 15 segundos indicada no terminal. Em uma instalação com `pg_ctl`, use `pg_ctl -D "$PGDATA_TESTE" restart -m fast` com a pasta do cluster isolado. Confirme a troca de processo no log do PostgreSQL. Sem o reinício, a execução só confirma a releitura dos dados e a sessão.
 - Encerre o servidor com Ctrl+C e feche os terminais de teste.
 
 ## Validação em Docker
 
-Use um terminal dedicado na raiz do projeto. O projeto `hera-test` mantém seu próprio volume `hera-test_pgdata`. Se a pilha de desenvolvimento estiver ativa, pare-a com `docker compose -p hera stop` para liberar as portas locais. A porta do PostgreSQL permanece interna.
+Use um terminal dedicado na raiz do projeto. O projeto `hera-test` mantém seu próprio volume `hera-test_pgdata`. Com as portas padrão, se a pilha de desenvolvimento estiver ativa, pare-a com `docker compose -p hera stop` para liberar as portas locais. A porta do PostgreSQL permanece interna.
 
 ```sh
 export HERA_TEST=1 APP_ORIGIN=http://localhost:3000
@@ -84,7 +84,7 @@ docker compose -p hera-test exec -T backend node_modules/.bin/prisma migrate sta
 docker compose -p hera-test stop
 ```
 
-Sem `--local`, o teste reinicia e recria os serviços de `hera-test`, preserva o volume e confirma o resultado salvo na sessão original e após novo login. Mesmo se um teste falhar, pare a pilha antes de voltar ao desenvolvimento. Preserve os volumes e feche o terminal de teste para não reutilizar `HERA_TEST=1`.
+Sem `--local`, o teste reinicia e recria os serviços de `hera-test`, preserva o volume e confirma o documento, o resultado manual e a correção de OCR na sessão original e após novo login. Mesmo se um teste falhar, pare a pilha antes de voltar ao desenvolvimento. Preserve os volumes e feche o terminal de teste para não reutilizar `HERA_TEST=1`.
 
 ## Roteiro de conferência visual e funcional
 
@@ -100,3 +100,40 @@ Compare a interface com as [referências](referencias/) em 360 e 390 px. Os cont
 | Apoio | Use duas contas. Aceite o convite, confira a prévia com um campo desmarcado e envie o pedido. Teste resposta, vencimento, revogação e recusa. Atualize a tela da outra conta para confirmar. |
 | Gestão | Com perfil de gestão de teste, consulte mês e cidade sem dados. O CSV só aparece com agregados disponíveis. As integrações verificam grupos de 9, 10, 19 e 20 participantes e a retirada de consentimento. |
 | Concorrência | Abra a mesma conta em duas abas. Salve em uma e altere na outra. Confira o aviso de conflito e recarregue a segunda aba para ver a gravação confirmada. |
+
+## QA do HERA Vision
+
+Consulte os [casos CT-OCR](../qa/docs/casos_de_teste_ocr.md), o [controle de execução](../qa/docs/controle_de_execucao.md) e o [registro de bugs](../qa/docs/bugs_encontrados.md). Use exclusivamente as [massas sintéticas](../qa/fixtures/). Rode as verificações sem banco e o roteiro Docker acima. O `npm test` inclui o parser e os filtros. O Vitest de integração exige `hera_test`. O Cypress usa a API de testes e aceita `npm run test:e2e -- --spec cypress/e2e/vision.cy.js` para executar só o Vision.
+
+### Quando as portas de desenvolvimento já estiverem ocupadas
+
+Para reproduzir a execução isolada em 3300 no Linux, antes do roteiro Docker, crie um arquivo temporário com o conteúdo abaixo. Use o Compose com suporte a `!override` e `!reset`.
+
+```sh
+ports=$(mktemp)
+cat > "$ports" <<'YAML'
+services:
+  frontend:
+    ports: !override ["127.0.0.1:3300:3000"]
+  backend:
+    ports: !reset []
+YAML
+export COMPOSE_FILE="compose.yaml:compose.override.yaml:$ports"
+export HERA_TEST=1 APP_ORIGIN=http://localhost:3300 SMTP_URL='' MAIL_FROM=''
+export CYPRESS_BASE_URL="$APP_ORIGIN" HERA_TEST_PORT=3300
+docker compose -p hera-test config --quiet
+docker compose -p hera-test up -d --build --wait
+curl -fsS "$APP_ORIGIN/api/health/db"
+npm run verificar -- "$APP_ORIGIN"
+```
+
+Confira o marcador de teste. Execute o bloco de integração na mesma sessão. Use os comandos de Cypress, persistência e parada do roteiro padrão mantendo essas variáveis. Não redefina a origem para 3000. Use perfil de navegador separado para testes porque cookies de localhost podem ser compartilhados entre portas. Encerre a sessão ao terminar.
+
+### Conferência com o PDF sintético
+
+1. Em conta de teste vazia, abra **Exames → Escanear documento → Galeria ou arquivos** e escolha [laudo.pdf](../qa/fixtures/laudo.pdf). Há duas páginas, sete candidatos na primeira e dois na segunda. A glicose anterior de 3,90 não deve ser proposta.
+2. Confira as duas datas, o laboratório e o texto. Deixe a cópia integral desmarcada. Selecione a glicose em mmol/L, altere 4,20 para 4,23, selecione também a medição em mg/dL e confira a ausência de gravação antes do aceite.
+3. Adicione manualmente outra glicose com mesma data, valor e unidade. Confira o aviso. Remova a repetição ou corrija a data. Confirme e salve.
+4. Em **Início**, alterne marcador, unidade e os cinco períodos. O histórico deve separar as unidades. Reabra o resultado, confira a leitura original e teste editar e excluir.
+5. Em **Preparar consulta**, selecione apenas um resultado. Confira a prévia e o PDF. Marcar um laudo estruturado acrescenta a identificação do documento. Resultados continuam dependendo da seleção individual.
+6. Repita com as quatro paletas e em 360, 390, 430, 768 e 1280 px. O Cypress verifica largura em navegador emulado. Câmera física, sombras, reflexos e acessibilidade com leitor de tela precisam de verificação em dispositivo real.

@@ -1,0 +1,56 @@
+v24.19.0
+
+> hera-hackathon@1.0.0 build
+> prisma generate && tsc && node --check public/app.js
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from backend/prisma/schema.prisma.
+
+✔ Generated Prisma Client (v7.10.1) to ./node_modules/@prisma/client in 95ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+
+
+> hera-hackathon@1.0.0 test
+> node --test scripts/site.test.mjs && vitest run backend/tests/unit.test.ts --reporter=verbose
+
+✔ Scripts da interface têm sintaxe válida (6.477249ms)
+✔ Servidor entrega os arquivos da HERA e do OCR (239.415734ms)
+✔ Vision serve módulos PDF locais com MIME de JavaScript (6.497445ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 308.795783
+
+ RUN  v4.1.12 .
+
+ ✓ backend/tests/unit.test.ts > não contém classificador experimental nem persistência em Web Storage 2ms
+ ✓ backend/tests/unit.test.ts > calendário respeita o fuso de São Paulo na virada do ano 10ms
+ ✓ backend/tests/unit.test.ts > IA externa permanece inativa por padrão 1ms
+ ✓ backend/tests/unit.test.ts > a evolução pessoal exclui cancelamentos e campanhas 1ms
+ ✓ backend/tests/unit.test.ts > Vision lê laudo múltiplo com datas, laboratório, decimais e referências sem herdar o histórico 5ms
+ ✓ backend/tests/unit.test.ts > Vision reconhece sinônimos, acentos, siglas e outros marcadores 1ms
+ ✓ backend/tests/unit.test.ts > Vision recusa leituras em branco, intervalos isolados, históricos e datas inválidas 1ms
+ ✓ backend/tests/unit.test.ts > Vision só sinaliza repetições equivalentes na mesma data e unidade 0ms
+ ✓ backend/tests/unit.test.ts > Vision separa séries por unidade e filtra por calendário, inclusive no ano bissexto 1ms
+ ✓ backend/tests/unit.test.ts > Vision evita trocar colunas, sinais ou valores de referência por resultados atuais 1ms
+ ✓ backend/tests/unit.test.ts > Vision respeita histórico e referências que atravessam páginas 0ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  11:26:28
+   Duration  134ms (transform 22ms, setup 0ms, import 31ms, tests 23ms, environment 0ms)
+
+
+> hera-hackathon@1.0.0 lint
+> eslint backend public/*.js scripts cypress
+
+
+> hera-hackathon@1.0.0 typecheck
+> tsc --noEmit
