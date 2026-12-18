@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 const src = (name: string) => readFileSync('public/' + name + '.js', 'utf8')
 it('não contém classificador experimental nem persistência em Web Storage', () => {
-  const all = ['app', 'account', 'community', 'gestao', 'sus', 'support', 'visao'].map(src).join('\n')
+  const all = ['app', 'account', 'community', 'gestao', 'sus', 'support', 'visao', 'care'].map(src).join('\n')
   expect(all).not.toMatch(
     /classifyPhrase|risk\(|warnForm\(|localStorage|sessionStorage|2026-12-17|demoRequest/,
   )

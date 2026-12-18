@@ -30,6 +30,9 @@ services:
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      CARE_LOCAL_AI: ${CARE_LOCAL_AI:-false}
+      ALLOW_REMOTE_AI: ${ALLOW_REMOTE_AI:-false}
+      CARE_AI_TIMEOUT_MS: ${CARE_AI_TIMEOUT_MS:-1500}
       BEHIND_PROXY: "1"
     networks: [database, web]
     security_opt: ["no-new-privileges:true"]

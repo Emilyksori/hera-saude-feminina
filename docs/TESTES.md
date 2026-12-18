@@ -1,6 +1,6 @@
 # Validação local da HERA
 
-Use Node.js 24, PostgreSQL 17 e apenas dados sintéticos. Deixe SMTP sem configuração. Separe o banco de testes dos dados de desenvolvimento e mantenha as portas 3000 e 4000 livres antes de iniciar a pilha. Os downloads e as capturas do Cypress ficam em diretórios ignorados pelo Git.
+Use Node.js 24, PostgreSQL 17 e apenas dados sintéticos. Deixe SMTP sem configuração. Preserve o desenvolvimento em 3000 e use a [pilha isolada em 3300](#quando-as-portas-de-desenvolvimento-já-estiverem-ocupadas). Os comandos com a porta 3000 abaixo são alternativas apenas para máquinas sem a pilha de desenvolvimento. Os downloads e as capturas do Cypress ficam em diretórios ignorados pelo Git.
 
 ## Verificações sem banco
 
@@ -46,7 +46,7 @@ npm run test:persistence -- --local
 
 ## Validação em Docker
 
-Use um terminal dedicado na raiz do projeto. O projeto `hera-test` mantém seu próprio volume `hera-test_pgdata`. Com as portas padrão, se a pilha de desenvolvimento estiver ativa, pare-a com `docker compose -p hera stop` para liberar as portas locais. A porta do PostgreSQL permanece interna.
+Use um terminal dedicado na raiz do projeto. O projeto `hera-test` mantém seu próprio volume `hera-test_pgdata`. Se a pilha de desenvolvimento estiver ativa, siga o roteiro isolado de 3300 abaixo sem exportar as variáveis de 3000. A porta do PostgreSQL permanece interna.
 
 ```sh
 export HERA_TEST=1 APP_ORIGIN=http://localhost:3000
@@ -84,7 +84,7 @@ docker compose -p hera-test exec -T backend node_modules/.bin/prisma migrate sta
 docker compose -p hera-test stop
 ```
 
-Sem `--local`, o teste reinicia e recria os serviços de `hera-test`, preserva o volume e confirma o documento, o resultado manual e a correção de OCR na sessão original e após novo login. Mesmo se um teste falhar, pare a pilha antes de voltar ao desenvolvimento. Preserve os volumes e feche o terminal de teste para não reutilizar `HERA_TEST=1`.
+Sem `--local`, o teste reinicia e recria os serviços de `hera-test`, preserva o volume e confirma o episódio com fase e intensidade zero, o documento, o resultado manual e a correção de OCR na sessão original e após novo login. Mesmo se um teste falhar, pare a pilha antes de voltar ao desenvolvimento. Preserve os volumes e feche o terminal de teste para não reutilizar `HERA_TEST=1`.
 
 ## Roteiro de conferência visual e funcional
 
@@ -103,7 +103,7 @@ Compare a interface com as [referências](referencias/) em 360 e 390 px. Os cont
 
 ## QA do HERA Vision
 
-A porta 3000 pertence ao desenvolvimento atualizado com o Vision. Para testes com gravações use a pilha isolada descrita abaixo. Após a hospedagem na VPS, execute em homologação os [casos manuais de câmera, iPhone e Safari](../qa/docs/casos_de_teste_ocr.md#homologação-manual-após-a-hospedagem-na-vps), incluindo o CT-OCR-020. Registre os resultados por dispositivo no [controle de execução](../qa/docs/controle_de_execucao.md). Os quatro casos estão pendentes.
+A porta 3000 pertence ao desenvolvimento com Vision e Care. Para testes com gravações use a pilha isolada descrita abaixo. Após a hospedagem na VPS, execute em homologação os [casos manuais de câmera, iPhone e Safari](../qa/docs/casos_de_teste_ocr.md#homologação-manual-após-a-hospedagem-na-vps), incluindo o CT-OCR-020. Registre os resultados por dispositivo no [controle de execução](../qa/docs/controle_de_execucao.md). Os quatro casos estão pendentes.
 
 Consulte os [casos CT-OCR](../qa/docs/casos_de_teste_ocr.md), o [controle de execução](../qa/docs/controle_de_execucao.md) e o [registro de bugs](../qa/docs/bugs_encontrados.md). Use exclusivamente as [massas sintéticas](../qa/fixtures/). Rode as verificações sem banco e o roteiro Docker acima. O `npm test` inclui o parser e os filtros. O Vitest de integração exige `hera_test`. O Cypress usa a API de testes e aceita `npm run test:e2e -- --spec cypress/e2e/vision.cy.js` para executar só o Vision.
 
@@ -139,3 +139,19 @@ Confira o marcador de teste. Execute o bloco de integração na mesma sessão. U
 4. Em **Início**, alterne marcador, unidade e os cinco períodos. O histórico deve separar as unidades. Reabra o resultado, confira a leitura original e teste editar e excluir.
 5. Em **Preparar consulta**, selecione apenas um resultado. Confira a prévia e o PDF. Marcar um laudo estruturado acrescenta a identificação do documento. Resultados continuam dependendo da seleção individual.
 6. Repita com as quatro paletas e em 360, 390, 430, 768 e 1280 px. O Cypress verifica largura em navegador emulado. Câmera física, sombras, reflexos e acessibilidade com leitor de tela precisam de verificação em dispositivo real.
+
+## QA do HERA Care
+
+1. Use Node 24 e as verificações sem banco. `npm test` inclui os casos do motor e dos provedores. Mantenha o SMTP vazio.
+2. Em terminal dedicado, execute o bloco [da porta 3300](#quando-as-portas-de-desenvolvimento-já-estiverem-ocupadas). Verifique `test: true` antes de qualquer gravação. Use o bloco de integração do Docker apontando para `hera_test` na mesma pilha, com as migrations da aplicação. Cypress e persistência usam o banco `hera` do volume **hera-test_pgdata**.
+3. Execute `npm run test:e2e` com `CYPRESS_BASE_URL=http://localhost:3300` exportado. Para apenas a tela nova, use `npm run test:e2e -- --spec cypress/e2e/care.cy.js`. O teste verifica largura da página e cartões em 360, 390, 430, 768 e 1280 px para cada paleta. As capturas são amostras. O teste de seleção lê o PDF salvo.
+4. Com as mesmas variáveis e `HERA_TEST_PORT=3300`, rode `npm run test:persistence`. O script reinicia e recria os serviços de testes, confere estado e média de dor antes e após novo login. Finalize com `docker compose -p hera-test stop`. Preserve os volumes.
+
+### Conferência manual com dados sintéticos
+
+- Em **Início → HERA Care → Ver análise completa**, abra uma conta vazia. Registre dois sintomas no mesmo dia, com dor 0 e 10, durações e impactos diferentes. Confira dois episódios, um dia e média 5. Abra as barras e os detalhes de cálculo.
+- Teste as cinco janelas e um intervalo personalizado. Confira a comparação com um período vazio. Na fase Ciclo, registre três inícios dentro do filtro. Apenas dois intervalos ficam concluídos. Mude a fase e confira que o painel menstrual desaparece e as fases anteriores são preservadas.
+- No Vision, confirme um mesmo marcador com uma unidade em duas datas e outra unidade em uma terceira. Confira as séries isoladas, a referência textual e os detalhes da leitura revisada.
+- Em **Preparar minha consulta**, selecione um episódio, um exame e uma pergunta. Deixe notas privadas desmarcadas. Gere, edite e baixe o PDF. Confira seu texto. Altere a seleção e verifique que o rascunho anterior desapareceu.
+
+O [controle de execução](../qa/docs/controle_de_execucao.md#hera-care), a [matriz](../qa/docs/matriz_rastreabilidade.md) e os [casos CT-CARE](../qa/docs/casos_de_teste_hera_care.md) distinguem automação, persistência e verificações manuais pendentes.

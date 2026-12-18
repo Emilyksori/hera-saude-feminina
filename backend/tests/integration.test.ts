@@ -4,7 +4,7 @@ import { build } from '../src/server.js'
 import { db, today } from '../src/db.js'
 if (process.env.HERA_TEST !== '1' || !new URL(process.env.DATABASE_URL!).pathname.endsWith('_test'))
   throw Error('Defina HERA_TEST=1 e DATABASE_URL para um banco exclusivo com sufixo _test')
-const app = await build()
+let app = await build()
 const password = randomUUID(),
   date = today(),
   accounts: string[] = []
@@ -202,6 +202,7 @@ it('separa empresas e pessoas, preserva medições e não permite acesso à gest
   const query = 'insights?month=' + date.slice(0, 7) + '&territory=Sorocaba'
   expect((await send(query, undefined, cookie)).status).toBe(403)
   await db.user.update({ where: { id: userId }, data: { role: 'MANAGER' } })
+  expect((await send('care/summary', undefined, cookie)).status).toBe(403)
   expect((await send(query, undefined, cookie)).data.counts).toBeNull()
   await db.session.updateMany({ where: { userId }, data: { expires: new Date(0) } })
   expect((await send('state', undefined, cookie)).status).toBe(401)
@@ -252,6 +253,7 @@ it('Insights respeita consentimento, mês, cidade e o tamanho de ambos os grupos
   const manager = fixture()
   const { cookie } = await send('register', manager)
   await db.user.update({ where: { email: manager.email }, data: { role: 'MANAGER' } })
+  expect((await send('care/summary', undefined, cookie)).status).toBe(403)
   const query = 'insights?month=2025-12&territory=Campinas'
   const read = async () => (await send(query, undefined, cookie)).data
   const participant = fixture()
@@ -368,4 +370,78 @@ it('Vision salva o lote revisado, rejeita vínculo de outra conta e mantém a or
   expect(detached.exams).toHaveLength(1)
   expect(detached.exams[0]).toMatchObject({ origin: 'OCR', value: '4,25' })
   expect(detached.exams[0]).not.toHaveProperty('documentId')
+})
+
+it('Care protege as rotas, documenta filtros e rejeita períodos inválidos', async () => {
+  // Nova instância com limite de cadastro independente das outras suítes.
+  await app.close()
+  app = await build()
+  const spec = (await send('docs/json')).data.paths
+  for (const key of ['summary', 'trends', 'symptoms', 'cycle', 'exams']) {
+    expect((await send('care/' + key)).status).toBe(401)
+    expect(spec['/api/care/' + key].get.parameters).toHaveLength(3)
+  }
+  expect((await send('care/consultation-summary', {})).status).toBe(401)
+  expect(spec['/api/care/consultation-summary'].post.requestBody.required).toBe(true)
+  const { cookie } = await send('register', fixture())
+  for (const q of [
+    'range=0',
+    'range=7d&range=30d',
+    'start=2024-01-01',
+    'start=2024-02-30&end=2024-03-01',
+    'start=2024-04-01&end=2024-03-01',
+    'start=2024-04-01&end=2099-01-01',
+    'range=6m&start=2024-01-01&end=2024-04-01',
+    'userId=' + randomUUID(),
+  ])
+    expect((await send('care/summary?' + q, undefined, cookie)).status, q).toBe(400)
+  expect(today(new Date('2027-01-01T02:59:59Z'))).toBe('2026-12-31')
+  expect(today(new Date('2027-01-01T03:00:00Z'))).toBe('2027-01-01')
+})
+it('Care isola contas, exige revisão atual e minimiza o resumo da consulta', async () => {
+  const owner = fixture(),
+    A = (await send('register', owner)).cookie,
+    B = (await send('register', fixture())).cookie
+  const { userId } = (await send('state', undefined, A)).data
+  const event = {
+    id: 1,
+    date,
+    type: 'Cólica',
+    phase: 3,
+    pain: '0',
+    duration: '2',
+    flow: '',
+    mood: '',
+    impact: 'Faltei à aula',
+    note: 'SEGREDO',
+    text: 'RELATO',
+  }
+  const write = {
+    revision: 0,
+    userId,
+    events: [event],
+    medications: [{ name: 'Teste', date }],
+    intimate: { [date]: { method: 'INTIMO', protection: '' } },
+    preferences: { ...owner.preferences, mode: 3 },
+    exams: [{ date, name: 'HDL', value: '2.4', unit: 'mmol/L', ref: 'texto' }],
+  }
+  expect((await send('state', write, A, 'PATCH')).status).toBe(200)
+  const summary = (await send('care/summary?range=7d', undefined, A)).data
+  expect(summary).toMatchObject({
+    cycle: null,
+    now: { episodes: 1, pain: { mean: 0 } },
+    symptoms: { phases: [{ phase: '3' }] },
+  })
+  expect(JSON.stringify(summary)).not.toMatch(/SEGREDO|RELATO|INTIMO/)
+  expect((await send('care/summary', undefined, B)).data.now.episodes).toBe(0)
+  const select = { revision: 1, start: date, end: date, eventIds: [1], fields: ['pain'] }
+  const post = (x: object, cookie = A) => send('care/consultation-summary', x, cookie)
+  expect((await post({ ...select, revision: 0 }, B)).status).toBe(409)
+  expect((await post({ ...select, revision: 0 })).status).toBe(409)
+  expect((await post({ ...select, userId })).status).toBe(400)
+  expect((await post({ ...select, fields: ['intimate'] })).status).toBe(400)
+  const text = (await post(select)).data.text
+  expect(text).toContain('Dor 0/10')
+  expect(text).not.toMatch(/HDL|Teste|SEGREDO|RELATO|INTIMO|Faltei|2 h/)
+  expect((await post({ ...select, fields: ['note'] })).data.text).toContain('SEGREDO')
 })

@@ -1,0 +1,24 @@
+> hera-hackathon@1.0.0 verificar
+> node scripts/verify.mjs http://localhost:3300
+
+OK index.html
+OK style.css
+OK account.js
+OK support.js
+OK community.js
+OK app.js
+OK sus.js
+OK gestao.js
+OK care.js
+OK visao.js
+OK vision-parser.js
+OK vision-reader.js
+OK vision-charts.js
+OK ocr/por.traineddata
+OK ocr/pdf.min.mjs
+OK ocr/pdf.worker.min.mjs
+OK ocr/tesseract.min.js
+OK ocr/worker.min.js
+OK ocr/tesseract-core-lstm.js
+OK ocr/tesseract-core-lstm.wasm
+OK ocr/eng.traineddata

@@ -122,6 +122,7 @@ function careChart() {
             : '')
         : 'Anote quando o sintoma começou e como interferiu no dia.') +
       '</p><div class="row wrap">' +
+      btn('Ver análise completa', 'go(12)', 'btn') +
       link('Conferir datas', 'reviewDates()') +
       btn('Preparar resumo', 'carePass()', 'pill') +
       '</div></div><div class="stack mini"><b>Episódios registrados por mês</b>' +
@@ -151,7 +152,10 @@ function docChecks() {
       .map((d, i) =>
         d.date >= start && d.date <= end
           ? check(
-              esc(d.name) + ' · ' + fmt(d.date) + (d.structured ? ' · apenas título e data' : ''),
+              esc(d.name) +
+                ' · ' +
+                fmt(d.date) +
+                (d.structured ? ' · título, categoria e data' : ' · inclui o texto'),
               'doc' + i,
             )
           : '',

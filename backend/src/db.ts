@@ -13,5 +13,5 @@ export const db = new PrismaClient({
 export const error = (statusCode: number, message: string) =>
   Object.assign(new Error(message), { statusCode, public: true })
 export const audit = (userId: string, action: string) => db.access.create({ data: { userId, action } })
-export const today = () =>
-  new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date())
+export const today = (instant = new Date()) =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(instant)

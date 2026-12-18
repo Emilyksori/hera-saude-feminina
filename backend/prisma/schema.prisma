@@ -141,6 +141,7 @@ model Symptom {
   date     DateTime @db.Date
   type     String
   pain     Int?
+  phase    Int?
   mood     String
   impact   String
   flow     String

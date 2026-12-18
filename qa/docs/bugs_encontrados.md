@@ -1,4 +1,6 @@
-# 🐞 Ocorrências do HERA Vision
+# 🐞 Ocorrências da HERA
+
+## HERA Vision
 
 <details open>
 <summary>🛠️ Correções verificadas em 18/12/2026</summary>
@@ -22,5 +24,19 @@ As ocorrências foram identificadas durante a implementação e a revisão do c�
 | Portas locais | A primeira subida de teste encontrou 4000 ocupada pela pilha normal. | Isolamento aplicado em 3300. [Roteiro](../../docs/TESTES.md#quando-as-portas-de-desenvolvimento-já-estiverem-ocupadas). |
 | Driver pg | Aviso preexistente de consultas simultâneas no mesmo cliente, sem falha nos testes. | Rever o adaptador antes da atualização para pg 9. [Log](../evidencias/ocr/integracao.txt). |
 | Leitura parcial | OCR e tabelas com várias colunas podem exigir conferência. O resultado da leitura depende da qualidade da foto e da camada de texto do PDF. | Preservar revisão obrigatória e ampliar as massas sintéticas conforme novos formatos apareçam. |
+
+</details>
+
+## HERA Care
+
+<details open>
+<summary>🛠️ Ocorrências corrigidas em 18/12/2026</summary>
+
+| ID | Como reproduzir | Correção | Evidência após correção |
+| --- | --- | --- | --- |
+| BUG-CARE-001 | Salvar dois episódios na mesma data. A primeira interface mostrava “1 dias”. | Ajustada a concordância de dias, episódios e contadores. | [Captura em 390 px](../evidencias/hera-care/care-390-tema-1.png) e [Cypress](../evidencias/hera-care/cypress.txt) |
+| BUG-CARE-002 | Agrupar “Sem dor”, “Menstruação” e “Relato livre” com uma queixa nomeada. A primeira versão também os classificava como sintomas nos pares. | Preservados os registros no diário e separadas as frequências de sintomas nomeados. | [Vitest · separa registros sem sintoma nomeado](../evidencias/hera-care/local.txt) |
+
+A primeira ocorrência foi observada na revisão visual e a segunda na revisão do motor. As evidências arquivadas mostram a versão corrigida.
 
 </details>

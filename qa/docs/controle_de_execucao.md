@@ -1,4 +1,6 @@
-# 📋 Controle de execução do Vision
+# 📋 Controle de execução da HERA
+
+## HERA Vision
 
 **18/12/2026 · feature/fullstack-implementation**
 Base Git `41648cc` com as alterações locais do Vision. As contagens são da rodada concluída, sem somar repetições durante o desenvolvimento.
@@ -62,5 +64,36 @@ Executar após a hospedagem, em homologação isolada com HTTPS e massa sintéti
 | Aplicação | Prisma Client 7.10.1 validado nas quatro colunas novas. Três serviços saudáveis, rotas de saúde com HTTP 200 e 20 arquivos conferidos na porta 3000. |
 | Verificações locais | Build, 3 testes de servidor, 11 unitários, lint e typecheck passaram. Integrações e Cypress pertencem à rodada isolada acima. |
 | Encerramento | Os três serviços de hera-test saíram com código zero. Porta 3300 livre. Os volumes de teste e desenvolvimento foram mantidos. |
+
+</details>
+
+## HERA Care
+
+<details open>
+<summary>✅ 18/12/2026 · feature/fullstack-implementation · base d5fba15</summary>
+
+Massa sintética. Os 52 testes contam apenas uma rodada por suíte. A persistência e as verificações de ambiente são adicionais. Os logs foram normalizados para retirar cores do terminal e caminhos pessoais.
+
+| Etapa | Resultado | Evidência |
+| --- | --- | --- |
+| Node 24.19.0, npm ci offline e setup | Concluídos. O arquivo local de ambiente permaneceu intacto. | [Local](../evidencias/hera-care/local.txt) |
+| Build, lint e typecheck | Sucesso. Prisma Client 7.10.1 regenerado. | [Local](../evidencias/hera-care/local.txt) |
+| Servidor e unitários | 3 + 26 aprovados | [Node e Vitest](../evidencias/hera-care/local.txt) |
+| PostgreSQL de teste | 12 integrações aprovadas no banco hera_test. | [Integração](../evidencias/hera-care/integracao.txt) |
+| Arquivos na porta 3300 | 21 arquivos conferidos por SHA-256. | [Conferência](../evidencias/hera-care/arquivos-3300.txt) |
+| Electron 138 | 4 Care, 2 fluxos gerais e 5 Vision aprovados. Zero falhas ou cenários pulados. | [Cypress](../evidencias/hera-care/cypress.txt) |
+| Persistência | Reinício, recriação, releitura na sessão e novo login confirmados com episódio, fase, média zero e resultados do Vision. | [Execução](../evidencias/hera-care/persistencia.txt) |
+| Desenvolvimento | Backup privado legível. Apenas migration 006 aplicada. Conteúdo prévio das 13 tabelas preservado, três serviços saudáveis, seis rotas documentadas, consulta anônima recusada e 21 arquivos verificados. Porta 3300 encerrada com volume. | [Saída sem dados de contas](../evidencias/hera-care/desenvolvimento.txt) |
+
+O backup e os resumos de conteúdo ficam fora do repositório. A comparação por tabela usa quantidade e SHA-256 da concatenação ordenada dos hashes das linhas JSON, retirando apenas a nova coluna de fase. A tabela de migrations foi conferida separadamente. O aviso de depreciação de consultas concorrentes do driver pg continua presente na integração. O npm também sinalizou o ciclo de suporte do ESLint 9 e scripts de instalação ainda sem política explícita.
+
+</details>
+
+<details>
+<summary>📱 Larguras e verificações pendentes</summary>
+
+O Cypress verificou 20 combinações de largura e paleta no Care. Amostras da janela em [360](../evidencias/hera-care/care-360-tema-0.png), [390](../evidencias/hera-care/care-390-tema-1.png), [430](../evidencias/hera-care/care-430-tema-2.png), [768](../evidencias/hera-care/care-768-tema-2.png) e [1280 px](../evidencias/hera-care/care-1280-tema-3.png). A largura é a configurada na simulação, sujeita ao ajuste da captura pelo Electron.
+
+⏳ Persistem as pendências físicas do Vision, incluindo câmera, iPhone e Safari. Também aguardam execução manual a leitura do Care com tecnologia assistiva e a revisão do PDF no Safari móvel. Nenhuma dessas verificações recebe aprovação por emulação.
 
 </details>

@@ -54,6 +54,7 @@ export const collections = z.strictObject({
       id: z.int().positive(),
       date: past,
       type: safe,
+      phase: z.int().min(0).max(4).nullable().optional(),
       pain: z.string().regex(/^(10|[0-9])?$/),
       duration: z.string().regex(/^(\d{1,5}(\.\d+)?)?$/),
       flow: safe,

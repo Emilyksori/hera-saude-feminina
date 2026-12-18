@@ -232,14 +232,27 @@ function render() {
         '</button></div>') +
     '</div>'
   main.innerHTML =
-    [home, cyclePage, bloom, connect, clinical, bond, settings, settings, null, report, journey, management][
-      page
-    ]() +
+    [
+      home,
+      cyclePage,
+      bloom,
+      connect,
+      clinical,
+      bond,
+      settings,
+      settings,
+      null,
+      report,
+      journey,
+      management,
+      carePage,
+    ][page]() +
     '<div class="foot">HERA • Em avaliação, use dados de teste. Sem diagnóstico ou integração oficial com o SUS · ' +
     link('Minha conta', 'securityPanel()') +
     link('Sair', 'leave()') +
     '</div>'
   if (page === 9) updateReport()
+  if (page === 12) loadCare()
 }
 
 function cycleDay() {
@@ -323,6 +336,12 @@ function edit(id) {
         '">' +
         field('Data', 'date', e.date, 'date', 'required max="' + today + '"') +
         sel('Sintoma', 'type', types, e.type) +
+        sel(
+          'Fase deste registro',
+          'phase',
+          ['Não informada', ...carePhases],
+          carePhases[id ? e.phase : s.mode] || 'Não informada',
+        ) +
         freeText(e.text) +
         '<div class="pair">' +
         field('Dor de 0 a 10', 'pain', e.pain, 'number', 'min="0" max="10"') +
@@ -333,7 +352,7 @@ function edit(id) {
         sel(
           'Impacto na rotina',
           'impact',
-          ['Sem impacto', 'Trabalho interrompido', 'Faltei à aula', 'Precisei descansar'],
+          ['Não informado', 'Sem impacto', 'Trabalho interrompido', 'Faltei à aula', 'Precisei descansar'],
           e.impact,
         ) +
         field('Nota privada', 'note', e.note, 'text', 'maxlength="250"'),
@@ -352,6 +371,7 @@ function edit(id) {
 }
 function record(e) {
   if (!dlg.open) return
+  e.phase = carePhases.includes(e.phase) ? carePhases.indexOf(e.phase) : null
   e.id = +e.id || Date.now()
   s.events = s.events.filter((a) => a.id !== e.id).concat(e)
   ringDate = e.date
@@ -768,7 +788,13 @@ function report() {
               : check(esc(e.name + ' · ' + e.value + ' ' + e.unit) + ' · ' + fmt(e.date), 'x' + i),
           )
           .join('') +
-        docChecks(),
+        docChecks() +
+        '<h3>Medicamentos registrados</h3>' +
+        (s.medications
+          .map((m, i) =>
+            m.date >= start && m.date <= end ? check(esc(m.name) + ' · ' + fmt(m.date), 'med' + i) : '',
+          )
+          .join('') || '<small>Nenhum neste período.</small>'),
     ) +
     '<div class="stack">' +
     card(
@@ -792,7 +818,11 @@ function report() {
     ) +
     card(
       '<h2>Prévia do PDF</h2><div id="summaries"></div><div id="preview" style="white-space:pre-wrap" class="soft"></div>' +
-        btn('Baixar PDF', 'pdf()', 'btn', 4),
+        btn('Gerar resumo editável', 'generateConsultation(this)', 'pill') +
+        '<div id="draftArea" aria-live="polite"></div>' +
+        '<div id="passControls">' +
+        btn('Baixar PDF', 'pdf()', 'btn', 4) +
+        '</div>',
     ) +
     '</div></div>'
   )
@@ -802,9 +832,10 @@ function markAll(v) {
   updateReport()
 }
 main.oninput = (e) => {
-  if (page === 9) updateReport()
+  if (page === 9 && e.target.id !== 'consultationDraft') updateReport()
 }
 function updateReport() {
+  clearConsultation()
   let has = (k) => $('main [name="' + k + '"]')?.checked,
     events = filtered().filter((e) => has('e' + e.id)),
     lines = [
@@ -823,6 +854,9 @@ function updateReport() {
       '',
     ]
   extendPass(lines, events, has)
+  s.medications.forEach((m, i) => {
+    if (has('med' + i)) lines.push(fmt(m.date) + ' | Medicamento | ' + m.name)
+  })
   for (let e of events) {
     lines.push(
       [
@@ -860,7 +894,12 @@ function updateReport() {
   $('#preview').textContent = preview
 }
 function pdf() {
-  updateReport()
+  const draft = $('#consultationDraft')
+  if (draft) {
+    if (!draft.value.trim()) return toast('Revise o resumo antes de baixar.')
+    preview = draft.value
+    pdfBars = []
+  } else updateReport()
   let lines = preview.split('\n').flatMap((l) => l.match(/.{1,48}(?:\s|$)|.{1,48}/gu) || ['']),
     pages = [lines.splice(0, pdfBars.length ? 31 : 36)]
   while (lines.length) pages.push(lines.splice(0, 36))
@@ -1033,6 +1072,7 @@ function noteToday(x) {
   let e = {
     ...x,
     type: 'Relato livre',
+    phase: s.mode,
     date: today,
     pain: '',
     duration: '',
@@ -1768,6 +1808,9 @@ function removeMedication(i) {
   finish('Medicamento removido')
 }
 function includeMeds() {
-  document.querySelector('#meds').value = s.medications.map((m) => m.name).join(', ')
+  s.medications.forEach((m, i) => {
+    const box = $('main [name=med' + i + ']')
+    if (box) box.checked = true
+  })
   updateReport()
 }

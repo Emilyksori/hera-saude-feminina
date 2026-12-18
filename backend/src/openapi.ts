@@ -3,7 +3,9 @@ import { z } from 'zod'
 import { credentials, signup } from './auth.js'
 import { action } from './support.js'
 import { change } from './validation.js'
+import { ranges, selection } from './care.js'
 const schemas: Record<string, z.ZodType> = {
+  'care/consultation-summary': selection,
   register: signup,
   login: credentials,
   state: change,
@@ -40,6 +42,20 @@ export const describe: SwaggerTransformObject = (doc) => {
           schema: { type: 'string', enum: ['1'], default: '1' },
         })
       }
+      if (key.startsWith('care/') && method === 'get')
+        params.push(
+          {
+            in: 'query',
+            name: 'range',
+            schema: { type: 'string', enum: [...ranges] },
+            description: 'Padrão 30d. Use start e end juntos para um período personalizado, omitindo range.',
+          },
+          ...['start', 'end'].map((name) => ({
+            in: 'query',
+            name,
+            schema: { type: 'string', format: 'date' },
+          })),
+        )
       if (key === 'insights')
         params.push(
           {

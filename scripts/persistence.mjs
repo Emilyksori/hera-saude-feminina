@@ -66,7 +66,22 @@ exams.push({
   readValue: '81',
   readUnit: 'mg/dL',
 })
-await api('state', { userId, revision, exams, docs, visionReviewed: true }, 'PATCH')
+const events = [
+  {
+    id: 1,
+    date: today,
+    phase: 2,
+    type: 'Cólica',
+    pain: '0',
+    duration: '',
+    impact: 'Não informado',
+    flow: '',
+    mood: '',
+    text: '',
+    note: '',
+  },
+]
+await api('state', { userId, revision, exams, docs, events, visionReviewed: true }, 'PATCH')
 if (local) {
   console.log('Aguardando reinício local do PostgreSQL por 15 s')
   await delay(15000)
@@ -83,9 +98,13 @@ for (let n = 0; n < 60; n++) {
 }
 assert.deepEqual((await api('state')).exams, exams)
 assert.deepEqual((await api('state')).docs, docs)
+assert.deepEqual((await api('state')).events, events)
+assert.equal((await api('care/summary')).now.pain.mean, 0)
 await api('logout', {})
 await api('login', { email, password })
 assert.deepEqual((await api('state')).exams, exams)
 assert.deepEqual((await api('state')).docs, docs)
+assert.deepEqual((await api('state')).events, events)
+assert.equal((await api('care/summary')).now.pain.mean, 0)
 await api('account', { password }, 'DELETE')
 console.log('Persistência e sessão confirmadas')

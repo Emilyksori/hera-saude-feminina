@@ -1,6 +1,6 @@
 # API da HERA
 
-Acesse [Swagger](http://localhost:3000/api/docs/) e [OpenAPI JSON](http://localhost:3000/api/docs/json) pela mesma origem da interface. Os esquemas de entrada estão em `backend/src/validation.ts`, `auth.ts` e `support.ts`.
+Acesse [Swagger](http://localhost:3000/api/docs/) e [OpenAPI JSON](http://localhost:3000/api/docs/json) pela mesma origem da interface. Os esquemas de entrada estão em `backend/src/validation.ts`, `auth.ts`, `support.ts` e `care.ts`.
 
 ## Acesso
 
@@ -51,3 +51,40 @@ O OCR e o PDF.js rodam no navegador. A API recebe os campos confirmados no estad
 Para importar, envie as coleções completas de documentos e exames na mesma chamada, incluindo os itens anteriores. Qualquer erro de validação, vínculo ou revisão impede a gravação do lote. Para editar ou excluir resultados, envie a coleção de exames atualizada. Para excluir um documento mantendo os resultados, remova o vínculo nos itens enviados ou envie apenas a coleção de documentos. O servidor desvincula os resultados remanescentes quando os exames são omitidos.
 
 O histórico está em `GET /api/state`. A API mantém o limite existente de 3.000.000 de bytes por requisição, inclusive anexos e todas as coleções alteradas. Acompanhantes e gestão não recebem as coleções de exames ou documentos.
+
+## HERA Care
+
+Rotas privadas para `USER`. Exigem sessão e devolvem `Cache-Control: no-store`. Não aceitam `userId` ou filtros de conta. Nos GET, envie `range=7d|30d|90d|6m|12m` (padrão `30d`) **ou** o par `start=AAAA-MM-DD&end=AAAA-MM-DD`. Datas válidas de 1900-01-01 até hoje em São Paulo, sem inversão. Os limites são inclusivos. Repetições, campos desconhecidos e combinações ambíguas retornam 400.
+
+| Operação | Conteúdo |
+| --- | --- |
+| `GET /api/care/summary` | Revisão, hoje, fase, janelas atual e anterior, contagens gerais em `now`, `todayMetrics` quando aplicável e os quatro blocos abaixo. |
+| `GET /api/care/symptoms` | `symptoms` com frequência, meses, pares por dia e fase dos episódios. `limited` informa se o limite de pares foi atingido. |
+| `GET /api/care/trends` | `trends` com período anterior, mudanças por tipo, evolução mensal e avaliações diárias. |
+| `GET /api/care/cycle` | `cycle` com histórico, método e estatísticas. Retorna bloco nulo fora da fase Ciclo. |
+| `GET /api/care/exams` | `exams` por marcador e unidade. Histórico decrescente com leitura anterior à revisão quando disponível. `delta`, `absolute` e `percent` podem ser nulos. |
+| `POST /api/care/consultation-summary` | Recebe JSON com a seleção. Retorna `{"text":"…"}` para revisar no navegador. Limite de 20 chamadas por minuto por IP. |
+
+Cada GET inclui `revision` e `window` com `current`, `previous` e `length`. O cliente associa `ids` aos eventos e `position` ao índice do exame em `GET /api/state` na mesma revisão. Consulte as [fórmulas e limitações](HERA_CARE.md).
+
+Exemplo de corpo sintético para o POST, com revisão e posições a substituir pelas da sessão.
+
+```json
+{
+  "revision": 3,
+  "start": "2026-01-01",
+  "end": "2026-01-31",
+  "eventIds": [15],
+  "fields": ["pain", "duration", "impact"],
+  "examPositions": [0],
+  "docPositions": [],
+  "medicationPositions": [],
+  "question": "Quais registros devo levar ao retorno?"
+}
+```
+
+Somente `revision` e `end` são obrigatórios no esquema. Sem `start`, considera-se o início do diário. Envie ao menos um item ou texto. Cada lista de registros aceita até 5000 identificadores distintos, com IDs positivos de episódios e posições a partir de zero nas demais listas. O servidor limita os itens ao período e à titular. Campos opcionais em `fields` são `pain`, `duration`, `impact`, `flow`, `mood`, `description` e `note`. As listas começam vazias. `meds` aceita até 400 caracteres e `question` até 800. O POST não aceita parâmetros na URL. A seção de cálculos considera só episódios e campos selecionados. O resumo não é persistido.
+
+Erros incluem 400 para seleção inválida ou vazia, 401 para sessão ausente, 403 para perfil ou origem sem autorização, 409 para revisão divergente ou registros indisponíveis no recorte e 429 para excesso de requisições.
+
+O `PATCH /api/state` aceita `events[].phase` opcional ou nulo. Os códigos são 0 para ciclo, 1 para gestação, 2 para pós-parto, 3 para menopausa e 4 para saúde geral. Ao substituir a coleção, preserve o valor dos episódios existentes.

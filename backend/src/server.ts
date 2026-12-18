@@ -1,3 +1,4 @@
+import { care } from './care.js'
 import { describe } from './openapi.js'
 import { support } from './support.js'
 import { insights } from './insights.js'
@@ -83,6 +84,7 @@ export async function build() {
   })
   auth(app)
   journal(app)
+  care(app)
   support(app)
   insights(app)
   return app
