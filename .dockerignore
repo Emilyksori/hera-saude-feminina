@@ -8,3 +8,8 @@ coverage
 *.key
 *.zip
 .vscode
+
+dist
+docs
+cypress
+backend/tests
