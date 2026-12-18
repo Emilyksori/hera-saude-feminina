@@ -1,4 +1,4 @@
 {$DOMAIN} {
     encode gzip
-    reverse_proxy hera:3000
+    reverse_proxy frontend:3000
 }

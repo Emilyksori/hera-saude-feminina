@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  COMPANION
+  MANAGER
+  ADMIN
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(USER)
+  revision     Int           @default(0)
+  createdAt    DateTime      @default(now())
+  profile      Profile?
+  preferences  Preferences?
+  sessions     Session[]
+  consent      Consent?
+  journal      Journal[]
+  symptoms     Symptom[]
+  periods      Period[]
+  results      Result[]
+  appointments Appointment[]
+  attachments  Attachment[]
+  invites      Support[]     @relation("owner")
+  received     Support[]     @relation("partner")
+  audit        Access[]
+}
+
+model Profile {
+  userId String @id @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name   String
+  nick   String
+  city   String
+  birth  String
+  photo  String
+}
+
+model Preferences {
+  userId   String @id @db.Uuid
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme    Int
+  goals    Int[]
+  mode     Int
+  settings Json
+}
+
+model Consent {
+  userId     String   @id @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  insights   Boolean  @default(false)
+  acceptedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Session {
+  digest  String   @id
+  userId  String   @db.Uuid
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose String   @default("login")
+  expires DateTime
+
+  @@index([userId])
+  @@index([expires])
+}
+
+enum Kind {
+  events
+  periods
+  exams
+  docs
+  follow
+  visits
+  phaseLog
+  intimate
+  medications
+  devices
+  measurements
+  donations
+  campaigns
+}
+
+model Journal {
+  userId   String    @db.Uuid
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind     Kind
+  position Int
+  date     DateTime? @db.Date
+  payload  Json
+
+  @@id([userId, kind, position])
+  @@index([kind, date, userId])
+}
+
+enum Invitation {
+  PENDING
+  ACCEPTED
+  DECLINED
+  REVOKED
+}
+
+model Support {
+  id        String     @id @default(uuid()) @db.Uuid
+  ownerId   String     @db.Uuid
+  owner     User       @relation("owner", fields: [ownerId], references: [id], onDelete: Cascade)
+  partnerId String     @db.Uuid
+  partner   User       @relation("partner", fields: [partnerId], references: [id], onDelete: Cascade)
+  status    Invitation @default(PENDING)
+  request   Json?
+  until     DateTime?
+  response  String?
+  version   Int        @default(0)
+
+  @@unique([ownerId, partnerId])
+  @@index([partnerId, status])
+}
+
+model Access {
+  id     String   @id @default(uuid()) @db.Uuid
+  userId String   @db.Uuid
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action String
+  at     DateTime @default(now())
+
+  @@index([userId, at])
+}
+
+model Symptom {
+  userId   String   @db.Uuid
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id       BigInt
+  date     DateTime @db.Date
+  type     String
+  pain     Int?
+  mood     String
+  impact   String
+  flow     String
+  duration String
+  note     String
+  text     String
+
+  @@id([userId, id])
+  @@index([date, userId])
+}
+
+model Period {
+  userId String   @db.Uuid
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date   DateTime @db.Date
+
+  @@id([userId, date])
+}
+
+model Result {
+  userId   String   @db.Uuid
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  position Int
+  name     String
+  date     DateTime @db.Date
+  value    String
+  unit     String
+  ref      String
+
+  @@id([userId, position])
+  @@index([userId, date])
+}
+
+model Appointment {
+  userId   String   @db.Uuid
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  position Int
+  date     DateTime @db.Date
+  kind     String
+  status   String
+  name     String
+  place    String
+
+  @@id([userId, position])
+  @@index([userId, status, date])
+}
+
+model Attachment {
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @db.Uuid
+  image  Bytes
+
+  @@id([userId, id])
+}

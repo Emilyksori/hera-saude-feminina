@@ -1,27 +1,58 @@
 name: hera
 services:
-  hera:
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hera
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?execute npm run setup}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?execute npm run setup}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/init.sh:/docker-entrypoint-initdb.d/01-hera.sh:ro
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d hera"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      API_HOST: 0.0.0.0
+      DATABASE_URL: postgresql://hera:${APP_DB_PASSWORD}@postgres:5432/hera
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      BEHIND_PROXY: "1"
+    networks: [database, web]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4000/api/health/db').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      start_period: 30s
+      timeout: 5s
+      retries: 6
+  frontend:
     build: .
     restart: unless-stopped
     read_only: true
-    security_opt:
-      - no-new-privileges:true
-    ports:
-      - "127.0.0.1:3100:3000"
-  caddy:
-    image: caddy:2-alpine
-    profiles: [https]
-    restart: unless-stopped
-    depends_on: [hera]
+    security_opt: ["no-new-privileges:true"]
+    networks: [web]
     environment:
-      DOMAIN: ${DOMAIN:-localhost}
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - certificates:/data
-      - config:/config
+      BACKEND_URL: http://backend:4000
+    depends_on:
+      backend:
+        condition: service_healthy
 volumes:
-  certificates:
-  config:
+  pgdata:
+networks:
+  web:
+  database:
+    internal: true

@@ -1,0 +1,17 @@
+services:
+  frontend:
+    environment:
+      HERA_WATCH: "1"
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - ./public:/app/public:ro
+      - ./scripts/serve.mjs:/app/scripts/serve.mjs:ro
+    command: ["node","--watch","scripts/serve.mjs"]
+  backend:
+    environment:
+      HERA_TEST: ${HERA_TEST:-0}
+    build:
+      target: dev
+    ports: ["127.0.0.1:4000:4000"]
+    volumes:
+      - ./backend/src:/app/backend/src:ro

@@ -1,0 +1,72 @@
+import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
+import assert from 'node:assert/strict'
+const origin = 'http://localhost:3000'
+const compose = (...args) =>
+  execFileSync('docker', ['compose', '-p', 'hera-test', ...args], { stdio: 'inherit' })
+if (process.env.HERA_TEST !== '1') throw Error('Use apenas uma instalação local de testes com HERA_TEST=1')
+const local = process.argv.includes('--local')
+if (!local) compose('ps')
+let cookie = ''
+async function api(path, payload, method = payload ? 'POST' : 'GET') {
+  const r = await fetch(origin + '/api/' + path, {
+    method,
+    headers: { origin, cookie, 'content-type': 'application/json', 'x-hera': '1' },
+    body: JSON.stringify(payload),
+  })
+  assert.ok(r.ok, path + ' ' + r.status)
+  cookie = r.headers.get('set-cookie')?.split(';')[0] ?? cookie
+  return r.json()
+}
+const password = randomUUID(),
+  email = randomUUID() + '@example.com'
+assert.equal((await api('health/db')).test, true, 'A API local deve estar em modo de teste')
+await api('register', {
+  email,
+  password,
+  accepted: true,
+  insights: false,
+  profile: { name: 'Teste', nick: 'Teste', birth: '', photo: '', city: '' },
+  preferences: {
+    theme: 1,
+    goals: [],
+    mode: 0,
+    settings: {
+      order: [0, 1, 2],
+      cycle: null,
+      method: 'Não informado',
+      since: '',
+      due: '',
+      delivery: '',
+      prep: {},
+      plan: 0,
+      saved: [],
+      tasks: [],
+      blocks: [0, 1, 2, 3],
+    },
+  },
+})
+const { userId, revision, today } = await api('state')
+const exams = [{ date: today, name: 'Exame de teste', value: '4,2', unit: 'mmol/L', ref: '' }]
+await api('state', { userId, revision, exams }, 'PATCH')
+if (local) {
+  console.log('Aguardando reinício local do PostgreSQL por 15 s')
+  await delay(15000)
+} else {
+  compose('restart', 'postgres', 'backend', 'frontend')
+  compose('up', '-d', '--force-recreate', '--wait')
+}
+for (let n = 0; n < 60; n++) {
+  try {
+    if ((await api('health/db')).ok) break
+  } catch {
+    await delay(1000)
+  }
+}
+assert.deepEqual((await api('state')).exams, exams)
+await api('logout', {})
+await api('login', { email, password })
+assert.deepEqual((await api('state')).exams, exams)
+await api('account', { password }, 'DELETE')
+console.log('Persistência e sessão confirmadas')

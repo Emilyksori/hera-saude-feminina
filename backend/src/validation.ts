@@ -1,0 +1,130 @@
+import { z } from 'zod'
+import { today } from './db.js'
+const date = z.iso.date(),
+  past = date.refine((d) => d <= today()),
+  optionalDate = z.union([z.literal(''), past])
+const text = (max = 120) => z.string().max(max)
+const safe = text().regex(/^[^<>&"']*$/)
+const name = text(65).min(1),
+  period = z.int().min(15).max(90)
+const amount = z.string().regex(/^\d{1,10}([.,]\d{1,8})?$/)
+const image = z
+  .string()
+  .max(200000)
+  .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/)
+export const profile = z.strictObject({
+  name: text(55).min(1),
+  nick: text(22).min(1),
+  city: text(70),
+  birth: optionalDate,
+  photo: z.union([image, z.literal('')]),
+})
+const order = (n: number) =>
+  z
+    .array(z.int().min(0).lt(n))
+    .length(n)
+    .refine((a) => new Set(a).size === n)
+export const preferences = z.strictObject({
+  theme: z.int().min(0).max(3),
+  goals: z.array(z.int().min(0).max(7)).max(8),
+  mode: z.int().min(0).max(4),
+  settings: z.strictObject({
+    order: order(3),
+    cycle: period.nullable(),
+    method: safe,
+    since: optionalDate,
+    due: z.union([date, z.literal('')]),
+    delivery: optionalDate,
+    prep: z.record(z.string().regex(/^[0-3]$/), z.boolean()),
+    plan: z.int().min(0).max(100000),
+    saved: z.array(z.int().min(0).max(9)).max(10),
+    tasks: z.array(z.boolean()).max(3),
+    blocks: order(4),
+  }),
+})
+const note = text(250)
+const contribution = z.strictObject({
+  date: past,
+  qty: z.int().positive().max(100000),
+  status: z.enum(['Declarada', 'Planejada', 'Cancelada']),
+})
+export const collections = z.strictObject({
+  events: z.array(
+    z.strictObject({
+      id: z.int().positive(),
+      date: past,
+      type: safe,
+      pain: z.string().regex(/^(10|[0-9])?$/),
+      duration: z.string().regex(/^(\d{1,5}(\.\d+)?)?$/),
+      flow: safe,
+      mood: safe,
+      impact: safe,
+      note,
+      text: text(450),
+    }),
+  ),
+  periods: z.array(past),
+  exams: z.array(z.strictObject({ name, date: past, value: amount, unit: text(16).min(1), ref: text(60) })),
+  docs: z.array(
+    z.strictObject({
+      attachmentId: z.uuid().optional(),
+      category: safe,
+      date: past,
+      name,
+      text: text(2400).min(1),
+    }),
+  ),
+  follow: z.array(
+    z.strictObject({
+      kind: safe,
+      date,
+      name,
+      place: text(),
+      status: z.enum(['Aguardando', 'Agendado', 'Concluído']),
+    }),
+  ),
+  visits: z.array(past),
+  phaseLog: z.record(
+    z.string().regex(/^[1-4]\d{4}-\d{2}-\d{2}$/),
+    z.record(z.string().regex(/^f[0-3]$/), text(160)),
+  ),
+  intimate: z.record(past, z.strictObject({ protection: safe, method: safe })),
+  medications: z.array(z.strictObject({ name, date: past })),
+  devices: z.array(z.strictObject({ name, kind: safe })),
+  measurements: z.array(
+    z.strictObject({
+      name: z.enum([
+        'Sono',
+        'Batimentos',
+        'Glicose',
+        'Peso',
+        'Pressão sistólica',
+        'Pressão diastólica',
+        'Passos',
+      ]),
+      date: past,
+      time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+      value: amount,
+      unit: text(16).min(1),
+      source: name,
+    }),
+  ),
+  donations: z.array(contribution),
+  campaigns: z.array(contribution.extend({ name })),
+})
+export const change = collections.partial().extend({
+  upload: z
+    .strictObject({
+      id: z.uuid(),
+      jpeg: z
+        .string()
+        .max(2000000)
+        .regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/),
+    })
+    .optional(),
+  profile: profile.optional(),
+  preferences: preferences.optional(),
+  insights: z.boolean().optional(),
+  revision: z.int().nonnegative(),
+  userId: z.uuid(),
+})

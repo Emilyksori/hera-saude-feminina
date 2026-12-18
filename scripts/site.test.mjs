@@ -1,27 +1,31 @@
-import {test} from 'node:test'
+import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {makeServer} from './serve.mjs'
-import {readFile,readdir} from 'node:fs/promises'
-import {Script} from 'node:vm'
-import {once} from 'node:events'
-test('Scripts da interface têm sintaxe válida',async()=>{
- for(const f of ['app','sus','visao','gestao'])new Script(await readFile('public/'+f+'.js','utf8'))
+import { makeServer } from './serve.mjs'
+import { readFile, readdir } from 'node:fs/promises'
+import { Script } from 'node:vm'
+import { once } from 'node:events'
+test('Scripts da interface têm sintaxe válida', async () => {
+  for (const f of ['account', 'app', 'sus', 'visao', 'support', 'community', 'gestao'])
+    new Script(await readFile('public/' + f + '.js', 'utf8'))
 })
-test('Servidor entrega os arquivos da HERA e do OCR',async t=>{
- const s=makeServer().listen(0,'127.0.0.1');await once(s,'listening')
- t.after(()=>s.close())
- const base='http://127.0.0.1:'+s.address().port
- const home=await (await fetch(base)).text()
- assert.match(home,/HERA/)
- for(const [,f] of home.matchAll(/(?:href|src)="([^"]+)"/g))assert.equal((await fetch(base+'/'+f)).status,200,f)
- for(const f of await readdir('public',{recursive:true})){
-  if(f==='ocr')continue
-  const r=await fetch(base+'/'+f)
-  assert.equal(r.status,200,f)
-  if(f.endsWith('.wasm'))assert.equal(r.headers.get('content-type'),'application/wasm')
-  assert.deepEqual(Buffer.from(await r.arrayBuffer()),await readFile('public/'+f))
- }
- assert.equal(await (await fetch(base+'/healthz')).text(),'ok')
- for(const f of ['.env','package.json','scripts/serve.mjs','inexistente','%2e%2e%2f.env'])assert.equal((await fetch(base+'/'+f)).status,404)
- assert.equal((await fetch(base,{method:'POST'})).status,405)
+test('Servidor entrega os arquivos da HERA e do OCR', async (t) => {
+  const s = makeServer().listen(0, '127.0.0.1')
+  await once(s, 'listening')
+  t.after(() => s.close())
+  const base = 'http://127.0.0.1:' + s.address().port
+  const home = await (await fetch(base)).text()
+  assert.match(home, /HERA/)
+  for (const [, f] of home.matchAll(/(?:href|src)="([^"]+)"/g))
+    assert.equal((await fetch(base + '/' + f)).status, 200, f)
+  for (const f of await readdir('public', { recursive: true })) {
+    if (f === 'ocr') continue
+    const r = await fetch(base + '/' + f)
+    assert.equal(r.status, 200, f)
+    if (f.endsWith('.wasm')) assert.equal(r.headers.get('content-type'), 'application/wasm')
+    assert.deepEqual(Buffer.from(await r.arrayBuffer()), await readFile('public/' + f))
+  }
+  assert.equal(await (await fetch(base + '/healthz')).text(), 'ok')
+  for (const f of ['.env', 'package.json', 'scripts/serve.mjs', 'inexistente', '%2e%2e%2f.env'])
+    assert.equal((await fetch(base + '/' + f)).status, 404)
+  assert.equal((await fetch(base, { method: 'POST' })).status, 405)
 })

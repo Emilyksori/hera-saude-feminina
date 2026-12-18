@@ -3,11 +3,51 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=22"},
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
-    "dev": "node scripts/serve.mjs",
+    "dev": "node scripts/dev.mjs",
     "start": "node scripts/serve.mjs",
-    "test": "node --test scripts/site.test.mjs",
-    "verificar": "node scripts/verify.mjs"
+    "test": "node --test scripts/site.test.mjs && vitest run backend/tests/unit.test.ts",
+    "verificar": "node scripts/verify.mjs",
+    "setup": "node scripts/setup.mjs",
+    "build": "prisma generate && tsc && node --check public/app.js",
+    "migrate": "prisma migrate deploy",
+    "test:integration": "vitest run backend/tests/integration.test.ts",
+    "test:e2e": "cypress run",
+    "lint": "eslint backend public/*.js scripts cypress",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write backend/src backend/tests scripts/*.mjs public/*.js",
+    "test:persistence": "node scripts/persistence.mjs"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/rate-limit": "^10.3.0",
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/swagger-ui": "^6.1.5",
+    "@node-rs/argon2": "^2.2.2",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^17.4.2",
+    "fastify": "^5.12.10",
+    "nodemailer": "^10.6.7",
+    "pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/nodemailer": "^8.0.2",
+    "cypress": "^15.21.2",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "effect": "3.22.6"
   }
 }

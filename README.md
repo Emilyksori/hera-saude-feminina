@@ -1,28 +1,46 @@
 # HERA Além do Ciclo
 
-Versão da demonstração aprovada para o Hackathon Tech Girls. O conteúdo de public/ vem da versão 4 do site, commit 63093691bd9632aa0494d1984105cf7a225b90aa. A estrutura de servidor, os testes e os arquivos de publicação são novos.
+Aplicação em português brasileiro para o Hackathon Tech Girls. A usuária registra seu diário, acompanha a jornada no SUS e escolhe o que levar no passaporte de saúde. A referência visual é a versão 4 do site, commit `63093691bd9632aa0494d1984105cf7a225b90aa`.
 
-## Comece pelo computador
+**Versão em avaliação. Use somente dados sintéticos em ambiente isolado.** As contas começam vazias. A HERA não realiza diagnóstico, triagem, agendamento no SUS nem sincronização com dispositivos.
 
-1. Extraia o ZIP. Abra a pasta HERA no VS Code com o Codex. A pasta certa contém package.json, public e AGENTS.md.
-2. Use Node.js 22 ou posterior, de preferência 24 LTS. Confira com `node -v`. Não precisa rodar npm install.
-3. No terminal integrado, rode `npm test` e depois `npm run dev`. Acesse http://127.0.0.1:3000 e mantenha esse terminal aberto. No PowerShell com restrição de scripts, use npm.cmd em lugar de npm.
-4. Em outro terminal na mesma pasta, rode `npm run verificar`. Para encerrar o servidor, use Ctrl+C.
+## Preparação local
 
-## Primeiro pedido ao Codex
+Na raiz do projeto, com Node.js 24, execute os comandos abaixo. No PowerShell com restrição de scripts, use `npm.cmd`.
 
-> Leia AGENTS.md, README.md e deploy/VPS.md. Execute os testes e abra a HERA em localhost. Preserve a interface aprovada. Verifique o fluxo de consulta, OCR e passaporte com os exemplos. Confira o layout em 360 e 390 px. Corrija falhas reproduzíveis e relate o que testou. Antes de publicar na HostGator, identifique o tipo de painel e os serviços em uso. Não altere a VPS nesta etapa.
+```sh
+npm ci
+npm run setup
+npm run build
+npm test
+npm run lint
+npm run typecheck
+```
 
-## Demonstração
+O setup cria um arquivo local `.env` com senhas aleatórias e preserva um arquivo existente. Mantenha-o fora do Git e de `public/`. A instalação do Cypress pode precisar de bibliotecas gráficas do sistema.
 
-- Início, Registrar sintomas. Use apenas exemplos fictícios e revise HERA Care.
-- Exames, Escanear documento, Ler encaminhamento de exemplo. Confira Ginecologia e 10/12/2026. Corrija a leitura antes de salvar se necessário.
-- Início, Preparar consulta. Marque e desmarque o documento e confira a seleção no PDF.
-- SUS, jornada e lembretes. Gestão, Ver Sorocaba. Confira se os dados aparecem como fictícios. Teste também Bloom, ciclo, temas e acompanhante.
-- Restaure a demonstração e repita no celular antes de entregar à banca.
+### Com Docker Compose
 
-## Escopo
+Para desenvolvimento, `docker compose up -d --build --wait` combina `compose.yaml` e `compose.override.yaml`. O PostgreSQL 17 fica na rede interna com volume persistente. O backend aplica as migrations na inicialização. Use `docker compose ps` para conferir os serviços e `docker compose stop` para pará-los. Veja o [roteiro de testes](docs/TESTES.md) para a pilha isolada. A execução em contêineres ainda aguarda validação.
 
-A data de referência é fixa. O protótipo usa a sessão do navegador. Não há autenticação, banco persistente, integração oficial com SUS ou dispositivos, transferência de dinheiro ou validação clínica. O OCR trabalha localmente com um modelo em inglês que pode errar acentos. Não envie documentos ou dados reais. O site público anterior é apenas a referência visual.
+### Com PostgreSQL local
 
-Para o deploy veja [deploy/VPS.md](deploy/VPS.md). Depois de verificar a URL da VPS, substitua o link e o QR code antigos nos slides e na inscrição.
+Configure `DATABASE_URL` na sessão do terminal para um banco PostgreSQL 17 exclusivo da HERA, com permissão para aplicar migrations. O setup mantém a URL local comentada no modelo. Confira o destino antes de migrar.
+
+```sh
+npm run migrate
+npm run dev
+```
+
+O modo de desenvolvimento inicia Fastify e o servidor da interface. Para usar o build compilado, execute `node dist/index.js` e `npm start` em terminais separados. Encerre com Ctrl+C.
+
+## Acesso e documentação
+
+Abra [localhost:3000](http://localhost:3000) com a origem padrão. O endereço deve coincidir com `APP_ORIGIN` para permitir gravações. O servidor da interface encaminha `/api/` ao backend na porta 4000. Em outro terminal, `npm run verificar` compara os arquivos servidos aos locais.
+
+- [Testes e roteiro de demonstração](docs/TESTES.md)
+- [API, permissões e limites](docs/API.md) e [Swagger local](http://localhost:3000/api/docs/)
+- [Histórico da implementação](docs/IMPLEMENTACAO.md) e [referências visuais](docs/referencias/)
+- [Preparação da futura VPS HostGator](deploy/VPS.md)
+
+Os scripts clássicos são carregados na ordem de `public/index.html`. Mantenha as ilustrações, animações e o conteúdo de `public/ocr/`, inclusive suas licenças. O calendário usa `America/Sao_Paulo`. O OCR em inglês e a geração do PDF rodam no navegador. A usuária revisa o texto e decide separadamente se deseja guardar a imagem na conta.

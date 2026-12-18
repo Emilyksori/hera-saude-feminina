@@ -1,0 +1,24 @@
+services:
+  backend:
+    environment:
+      NODE_ENV: production
+  frontend:
+    environment:
+      TRUST_CADDY: "1"
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    networks: [web]
+    depends_on:
+      frontend:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:?configure DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+volumes:
+  certificates:
+  config:

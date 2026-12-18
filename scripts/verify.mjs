@@ -1,10 +1,29 @@
-import {readFile} from 'node:fs/promises'
-import {createHash} from 'node:crypto'
-const base=new URL(process.argv[2]||'http://127.0.0.1:3000/')
-const hash=b=>createHash('sha256').update(b).digest('hex')
-for(const f of ['index.html','style.css','app.js','sus.js','gestao.js','visao.js','ocr/tesseract-core-lstm.wasm','ocr/eng.traineddata']){
- const r=await fetch(new URL(f==='index.html'?'/':'/'+f,base),{signal:AbortSignal.timeout(30000)})
- if(!r.ok || hash(Buffer.from(await r.arrayBuffer()))!==hash(await readFile('public/'+f))) throw Error('Versão divergente ou indisponível em '+f)
- if(f.endsWith('.wasm')&&!r.headers.get('content-type')?.includes('application/wasm'))throw Error('MIME incorreto do WASM')
- console.log('OK',f)
+import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+const base = new URL(process.argv[2] || 'http://127.0.0.1:3000/')
+const hash = (b) => createHash('sha256').update(b).digest('hex')
+for (const f of [
+  'index.html',
+  'style.css',
+  'account.js',
+  'support.js',
+  'community.js',
+  'app.js',
+  'sus.js',
+  'gestao.js',
+  'visao.js',
+  'ocr/tesseract.min.js',
+  'ocr/worker.min.js',
+  'ocr/tesseract-core-lstm.js',
+  'ocr/tesseract-core-lstm.wasm',
+  'ocr/eng.traineddata',
+]) {
+  const r = await fetch(new URL(f === 'index.html' ? '/' : '/' + f, base), {
+    signal: AbortSignal.timeout(30000),
+  })
+  if (!r.ok || hash(Buffer.from(await r.arrayBuffer())) !== hash(await readFile('public/' + f)))
+    throw Error('Versão divergente ou indisponível em ' + f)
+  if (f.endsWith('.wasm') && !r.headers.get('content-type')?.includes('application/wasm'))
+    throw Error('MIME incorreto do WASM')
+  console.log('OK', f)
 }
