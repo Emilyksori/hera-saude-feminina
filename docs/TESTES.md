@@ -213,3 +213,43 @@ A validação de dados reais é separada e não cria contas. Execute `node --imp
 3. Registre um pedido de consulta e vá a **Minha espera**. Confira o número de dias. Agende e depois registre a realização. Em **Após a consulta**, anote as informações de teste e crie um retorno vinculado. Confira histórico e lembrete.
 4. Revise a seleção no Passaporte. Inclua frequência, alergias e uma pergunta, edite e baixe o PDF. Sem rede, abra o arquivo no leitor local e confira que as notas desmarcadas não aparecem. Descarte a cópia. Repita pela IA com consentimento e com a IA desligada.
 5. Finalize, arquive e reabra uma jornada. Confira a outra conta e o painel de espera. Navegue pelos oito programas oficiais. Repita com teclado, leitor de tela e redução de movimento em aparelho físico.
+
+## Etapa 07
+
+Use as verificações sem banco no início deste roteiro. A suíte de unidade inclui o motor. A pilha de testes possui um arquivo de portas versionado. Use um terminal dedicado na raiz e não reutilize essas variáveis no desenvolvimento.
+
+```sh
+export COMPOSE_FILE=compose.yaml:compose.override.yaml:compose.insights-test.yaml:compose.demo.yaml
+export HERA_TEST=1 APP_ORIGIN=http://localhost:3300 SMTP_URL='' MAIL_FROM='' CARE_LOCAL_AI=false
+export CYPRESS_BASE_URL="$APP_ORIGIN" HERA_TEST_PORT=3300 NO_COLOR=1
+docker compose -p hera-test up -d --build --wait
+curl -fsS "$APP_ORIGIN/api/health/db"
+```
+
+Confirme test verdadeiro, use o bloco de criação única de hera_test se necessário e execute o bloco de integração Docker deste documento no mesmo terminal. O Vitest inclui as permissões, a retirada de consentimento e a medição de consultas privadas em hera_test. Para o Cypress use o banco de navegador da pilha isolada. Guarde as capturas desejadas antes da próxima chamada ao Cypress.
+
+```sh
+npm run verificar -- "$APP_ORIGIN"
+npm run test:e2e
+node scripts/benchmark-insights.mjs --http
+npm run test:persistence
+npm run test:e2e -- --config specPattern=cypress/real/offline.cy.js
+```
+
+Para completar a regressão histórica com o modelo local instalado, rode o bloco seguinte. O observatório dispensa esse adaptador. Ao concluir, pare somente a pilha de testes e preserve os volumes.
+
+```sh
+bash scripts/ollama-local.sh start
+export COMPOSE_FILE="${COMPOSE_FILE}:compose.ai.yaml"
+docker compose -p hera-test up -d --no-deps --wait backend
+npm run test:e2e -- --config specPattern=cypress/real/ollama.cy.js
+docker compose -p hera-test stop
+```
+
+### Validação para a apresentação
+
+1. Na [demonstração local](http://localhost:3000/#demo), confirme a faixa sintética, alterne o mês e abra o mapa. Selecione SP pelo teclado, consulte Sorocaba, mude para CNES e volte ao Brasil.
+2. Compare saúde, acesso, esperas, barreiras e dignidade. Expanda uma barra e confira a base. Selecione janeiro de 2001 e confirme que ausência não vira zero.
+3. Volte ao mês atual. Em Relatórios, teste CSV, PDF e PNG e confira origem, referência, região e identificação sintética.
+4. Para gravar respostas, use somente a pilha isolada em 3300 com conta sintética. Abra Perfil, verifique os sete controles desligados e autorize apenas barreiras. Em SUS, registre uma etapa e duas dificuldades, edite em Minha espera, exclua e recarregue. Responda uma pergunta de dignidade e revogue no perfil. Verifique o histórico.
+5. Confira navegação com teclado, foco, estados vazios e larguras de 360 e 390 px. Use perfis separados do navegador para as duas pilhas. O [catálogo de QA](../qa/docs/casos_de_teste_hera_insights.md) identifica a cobertura e as limitações.

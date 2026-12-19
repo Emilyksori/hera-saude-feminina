@@ -64,3 +64,18 @@ Rodada de 19/12/2026. A revisão visual complementou os testes de largura.
 As duas primeiras execuções do SUS 14 falharam por expectativas incorretas no teste. A primeira usava um índice fixo para encontrar a unidade sem endereço na lista ordenada. A segunda esperava 11,1 km para 0,1° de longitude a 22° de latitude sul. O teste passou a localizar o cartão pelo nome e a conferir 10,3 km. A rotina de distância também foi verificada no equador em SUS 08.
 
 Após o ajuste de contraste, uma execução do SUS 18 excedeu 30 segundos em `cy.screenshot()` no Electron. A causa do timeout de captura permanece indeterminada. Os [trechos de falha](../evidencias/hera-sus/ocorrencias.txt) estão separados da [repetição dos cenários SUS](../evidencias/hera-sus/sus.txt).
+
+## Etapa 07 · HERA Insights e Barreiras
+
+| Ocorrência | Correção ou tratamento | Conferência |
+| --- | --- | --- |
+| O rascunho confundia a recorrência de uma categoria com qualquer registro em dois dias | Separar dias por categoria e ignorar Sem dor e Menstruação no cálculo de recorrência | CT-INS-017 e 018 |
+| A supressão de um estado podia deixar seus municípios e estatísticas dependentes disponíveis | Recalcular cada nível antes de publicar o seguinte. Bloquear concentração excessiva de registros | CT-INS-015, 021, 027 e 028 |
+| O rascunho interrompia as esperas no fim da competência e não capturava desfechos posteriores | Usar hoje como referência da coorte do pedido | CT-INS-025 e 026 |
+| O nome da função de consentimentos colidia com a contribuição do Bloom | Separar os nomes no cliente clássico | CT-BAR-001 a 004 e regressão |
+| Minha espera repetia o botão de barreiras | Remover a segunda chamada e preservar o acesso pela jornada | CT-BAR-008 e 011 |
+| O carregamento da página no SUS 16 não exibiu a navegação em uma rodada | Causa não confirmada. O mesmo teste passou na repetição e na regressão completa, sem flexibilizar a asserção | [Regressão](../evidencias/hera-insights/regressao.txt) |
+| Dois testes procuravam os arquivos sem o sufixo territorial _BR | Corrigir somente os caminhos esperados no Cypress | CT-INS-036 e 037 |
+| Captura longa repetia o cabeçalho fixo do Electron | Registrar apenas a área visível e posicionar o mapa antes da captura | [Painel](../evidencias/hera-insights/painel.txt) |
+
+Um build Docker encontrou ETXTBSY na instalação de esbuild e passou ao repetir. A execução de integração registrou um aviso de depreciação de consultas concorrentes do driver pg. Rever antes de atualizar para pg 9. A aprovação local não substitui a revisão de divulgação estatística nem testes em aparelhos físicos.

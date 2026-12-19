@@ -1,8 +1,10 @@
+import { contributions } from './contributions.js'
 import { susRoutes } from './sus.js'
 import { aiRoutes } from './ai-routes.js'
 import { care } from './care.js'
 import { describe } from './openapi.js'
 import { support } from './support.js'
+import { observatory } from './observatory.js'
 import { insights } from './insights.js'
 import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
@@ -93,6 +95,8 @@ export async function build(
   susRoutes(app, directory)
   aiRoutes(app, writer)
   support(app)
+  contributions(app)
   insights(app)
+  observatory(app)
   return app
 }

@@ -88,6 +88,7 @@ function journey() {
     '<div role="navigation" aria-label="Ferramentas do SUS" class="susMenu">' +
     btn('Jornadas', 'loadJourneys()', 'pill', 1) +
     btn('Minha espera', 'loadWaits()', 'pill', 20) +
+    btn('Dignidade menstrual', 'answerSurvey()', 'pill', 5) +
     btn('Direitos e programas', 'susRights()', 'pill', 4) +
     btn('Passaporte', 'prepare()', 'pill', 19) +
     '</div>' +
@@ -184,7 +185,7 @@ function loadJourneys(filter = 0, p = 1) {
                   '</h3><small>' +
                   susWhere(j.detail) +
                   '</small>' +
-                  '<progress aria-label="Etapas realizadas" max="' +
+                  '<progress aria-label="Etapas encerradas" max="' +
                   Math.max(1, j.count) +
                   '" value="' +
                   (j.count - j.open) +
@@ -192,7 +193,7 @@ function loadJourneys(filter = 0, p = 1) {
                   (j.count - j.open) +
                   ' de ' +
                   j.count +
-                  ' etapas realizadas</small>' +
+                  ' etapas encerradas</small>' +
                   (filter === 0
                     ? '<div class="soft stack mini"><b>Próxima ação</b>' +
                       esc(j.detail.next || j.upcoming?.name || 'Registre o próximo passo') +
@@ -375,6 +376,7 @@ function susTimeline(j) {
                   '</b>' +
                   (parent ? '<small>Após ' + esc(parent.name) + '</small>' : '') +
                   susStepDates(v) +
+                  barrierButton(v.id) +
                   (v.detail.note ? '<p>' + esc(v.detail.note) + '</p>' : '') +
                   (after ? '<details><summary>Após a consulta</summary>' + after + '</details>' : '') +
                   (active
@@ -411,6 +413,7 @@ function susStepDates(v) {
     [
       ['Agendamento', v.scheduled],
       ['Atendimento', v.attended],
+      [v.outcome, v.closed],
       ['Lembrete pessoal', v.reminder],
     ]
       .filter((x) => x[1])
@@ -584,6 +587,13 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
         'date',
         'max="' + today + '"',
       ) +
+      sel(
+        'Encerramento sem atendimento',
+        'outcome',
+        ['Não se aplica', 'Cancelada', 'Interrompida'],
+        post ? 'Não se aplica' : v?.outcome,
+      ) +
+      field('Data de encerramento', 'closed', v?.closed || '', 'date', 'max="' + today + '"') +
       field('Próximo lembrete pessoal', 'reminder', v?.reminder || '', 'date') +
       '<small>Preencha a realização somente depois do atendimento. Ela encerra a espera e retira o lembrete. Lembretes aparecem na jornada.</small>' +
       susArea('Observações privadas', 'note', v?.detail.note) +
@@ -596,7 +606,8 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
       susArea('Pendências', 'pending', after.pending, 600) +
       '</fieldset>',
     (x, f) => {
-      const attended = x.attended || null
+      const outcome = x.outcome === 'Não se aplica' || x.kind === 'Necessidade' ? null : x.outcome
+      const attended = outcome ? null : x.attended || null
       const detail = {
         guidance: x.guidance,
         exams: x.exams,
@@ -621,7 +632,9 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
         requested: x.requested,
         scheduled: x.kind === 'Necessidade' ? null : x.scheduled || null,
         attended,
-        reminder: attended ? null : x.reminder || null,
+        closed: outcome ? x.closed : null,
+        outcome,
+        reminder: attended || outcome ? null : x.reminder || null,
         note: x.note,
         after: hasAfter ? detail : undefined,
       })
@@ -631,8 +644,14 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
     el = f.elements
   function toggle() {
     el.scheduled.closest('label').hidden = el.kind.value === 'Necessidade'
-    el.reminder.closest('label').hidden = !!el.attended.value
-    $('#afterCare').hidden = !el.attended.value || !['Consulta', 'Retorno'].includes(el.kind.value)
+    const initial = el.kind.value === 'Necessidade',
+      closed = !initial && el.outcome.value !== 'Não se aplica'
+    el.outcome.closest('label').hidden = initial
+    el.closed.closest('label').hidden = !closed
+    el.closed.required = closed
+    el.attended.closest('label').hidden = closed
+    el.reminder.closest('label').hidden = !!el.attended.value || closed
+    $('#afterCare').hidden = closed || !el.attended.value || !['Consulta', 'Retorno'].includes(el.kind.value)
   }
   f.oninput = toggle
   toggle()
@@ -653,7 +672,9 @@ function loadWaits(page = 1) {
           ]
             .map(([n, t]) => '<div class="soft"><b>' + n + '</b><small>' + t + '</small></div>')
             .join('') +
-          '</div><small>Somente jornadas ativas. Contamos dias corridos da solicitação até hoje ou até o atendimento. O dia do pedido começa em zero.</small>',
+          '</div><small>Encerradas sem atendimento · ' +
+          d.ended +
+          '</small><small>Somente jornadas ativas. Contamos dias corridos da solicitação até hoje, o atendimento ou o encerramento. O dia do pedido começa em zero.</small>',
       ) +
       (d.items.length
         ? '<div class="grid">' +
@@ -674,6 +695,7 @@ function loadWaits(page = 1) {
                   fmt(v.requested) +
                   '</p>' +
                   susStepDates(v) +
+                  barrierButton(v.id) +
                   btn('Ver jornada', "openJourney('" + v.journeyId + "')", 'pill'),
               ),
             )

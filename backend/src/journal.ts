@@ -24,7 +24,8 @@ export function journal(app: FastifyInstance) {
     return reply.type('image/jpeg').send(Buffer.from(file.image))
   })
   app.get('/api/state', async (req) => {
-    const { id } = await account(req)
+    const { id, role } = await account(req)
+    if (role === 'MANAGER' || role === 'ADMIN') return { role }
     const u = await db.$transaction(
       async (tx) =>
         tx.user.findUniqueOrThrow({

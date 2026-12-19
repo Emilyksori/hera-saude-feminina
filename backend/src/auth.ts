@@ -43,6 +43,19 @@ export async function account(req: FastifyRequest) {
   })
   if (req.headers['x-hera-user'] && req.headers['x-hera-user'] !== s?.userId) throw deny()
   if (!s || s.purpose !== 'login' || s.expires <= new Date()) throw deny()
+  if (
+    ['MANAGER', 'ADMIN'].includes(s.user.role) &&
+    !['/api/state', '/api/password', '/api/account', '/api/insights', '/api/observatory'].includes(
+      req.routeOptions.url || '',
+    )
+  )
+    throw error(403, 'Acesso restrito a dados agregados.')
+  if (
+    ['MANAGER', 'ADMIN'].includes(s.user.role) &&
+    req.routeOptions.url === '/api/state' &&
+    req.method !== 'GET'
+  )
+    throw error(403, 'Acesso restrito.')
   return s.user
 }
 export function auth(app: FastifyInstance) {

@@ -1,0 +1,14 @@
+{
+  "ambiente": "Cypress Electron · demo · 1250px",
+  "ateMapaMs": 716,
+  "recursos": [
+    {
+      "caminho": "/api/demo/observatory",
+      "ms": 547
+    },
+    {
+      "caminho": "/uf-ibge.json",
+      "ms": 11
+    }
+  ]
+}

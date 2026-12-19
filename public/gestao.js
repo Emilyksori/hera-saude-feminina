@@ -1,171 +1,580 @@
-const states = [
-  ['AC', 0, 50, 195, '12,169 57,183 116,194 85,211 57,212 52,202 34,209'],
-  [
-    'AM',
-    0,
-    116,
-    128,
-    '12,169 32,141 48,136 56,88 47,72 76,71 85,86 109,78 137,102 173,91 190,141 169,181 155,174 131,175 116,194 57,183',
-  ],
-  ['RR', 0, 137, 64, '100,37 121,40 146,26 151,13 161,27 155,54 173,91 137,102 109,78 116,55'],
-  ['RO', 0, 146, 202, '116,194 131,175 155,174 169,181 165,206 181,211 176,234 152,230 137,218 117,211'],
-  ['AP', 0, 250, 63, '216,53 242,54 261,19 270,50 287,66 265,91 250,81'],
-  [
-    'PA',
-    0,
-    224,
-    130,
-    '155,54 179,66 209,59 216,53 250,81 265,91 293,86 319,102 300,139 282,161 270,198 206,194 169,181 190,141 173,91',
-  ],
-  ['TO', 0, 290, 198, '282,161 300,139 304,160 310,177 324,205 309,222 274,219 270,198'],
-  ['MA', 1, 323, 135, '319,102 341,116 367,117 358,148 336,157 329,177 310,177 304,160 300,139'],
-  [
-    'PI',
-    1,
-    351,
-    172,
-    '367,117 379,115 372,158 389,176 372,195 349,200 324,205 310,177 329,177 336,157 358,148',
-  ],
-  ['CE', 1, 399, 141, '379,115 399,117 426,134 411,156 409,168 389,176 372,158'],
-  ['RN', 1, 441, 145, '426,134 452,137 461,154 430,154 411,156'],
-  ['PB', 1, 444, 164, '411,156 430,154 461,154 464,169 443,172 425,166 409,168'],
-  ['PE', 1, 418, 181, '389,176 409,168 425,166 443,172 464,169 459,186 432,191 408,185 395,191 372,195'],
-  ['AL', 1, 437, 198, '408,185 432,191 459,186 441,208 429,203'],
-  ['SE', 1, 417, 213, '408,185 429,203 441,208 421,226 410,213'],
-  [
-    'BA',
-    1,
-    373,
-    232,
-    '324,205 349,200 372,195 395,191 408,185 410,213 421,226 406,236 399,272 390,299 379,282 371,267 346,261 324,269 316,248 309,222',
-  ],
-  [
-    'MT',
-    2,
-    221,
-    232,
-    '169,181 206,194 270,198 274,219 264,243 250,266 239,279 215,271 190,271 190,249 176,234 181,211 165,206',
-  ],
-  [
-    'MS',
-    2,
-    234,
-    310,
-    '190,271 215,271 239,279 260,284 274,299 255,333 241,350 227,345 220,327 199,325 194,307',
-  ],
-  [
-    'GO',
-    2,
-    284,
-    260,
-    '274,219 309,222 316,248 324,269 312,284 296,280 274,299 260,284 239,279 250,266 264,243',
-  ],
-  [
-    'MG',
-    3,
-    340,
-    303,
-    '324,269 346,261 371,267 379,282 390,299 378,321 364,329 334,340 319,325 314,309 274,299 296,280 312,284',
-  ],
-  ['ES', 3, 389, 316, '390,299 399,309 387,333 378,321'],
-  ['SP', 3, 294, 336, '274,299 314,309 319,325 334,340 328,349 298,365 284,353 255,350 241,350 255,333'],
-  ['RJ', 3, 361, 342, '334,340 364,329 378,321 387,333 375,346 357,348 328,349'],
-  ['PR', 4, 265, 368, '241,350 255,350 284,353 298,365 286,385 258,379 238,387 223,379 230,363'],
-  ['SC', 4, 268, 394, '238,387 258,379 286,385 284,403 267,413 255,402 232,398'],
-  ['RS', 4, 235, 424, '232,398 255,402 267,413 247,441 219,468 225,449 198,431 210,416'],
-  ['DF', 2, 305, 254, '295,246 314,246 314,262 295,262'],
-]
-
-function coverageMap() {
-  return card(
-    '<h2>Brasil por estado</h2><svg class="br" viewBox="0 0 475 480" aria-label="Mapa esquemático do Brasil. Filtros disponíveis em São Paulo.">' +
-      states
-        .map(
-          ([uf, z, x, y, poly]) =>
-            '<g><polygon stroke="white" points="' +
-            poly +
-            '" fill="' +
-            (uf === 'SP' ? '#be2362' : '#e5f4f1') +
-            '"/><text fill="' +
-            (uf === 'SP' ? 'white' : '#154448') +
-            '" text-anchor="middle" x="' +
-            x +
-            '" y="' +
-            y +
-            '">' +
-            uf +
-            '</text></g>',
-        )
-        .join('') +
-      '</svg><small>Rosa indica a cobertura dos filtros municipais. Limites ilustrativos, sem escala.</small>',
-  )
-}
-let territory = 'Sorocaba',
-  periodIndex = today.slice(0, 7)
-async function management() {
-  document.body.dataset.theme = 2
-  $('header').innerHTML =
-    '<div class="bar">' +
-    btn(logo + 'HERA', 'management()', 'brand') +
-    btn('Minha conta', 'securityPanel()', 'pill') +
-    btn('Sair', 'leave()', 'pill') +
-    '</div>'
-  main.innerHTML =
-    title('HERA Insights', 'Atividade autorizada · Dados da HERA, sem vínculo oficial com o SUS') +
-    card(
-      form(
-        sel('Território', 'territory', ['Sorocaba', 'Campinas', 'São Paulo'], territory) +
-          field('Mês', 'month', periodIndex, 'month', 'required'),
-        'applyInsights',
-        'Consultar',
-      ) +
-        link(
-          'Ver Sorocaba',
-          'applyInsights({territory:"Sorocaba",month:periodIndex})'.replaceAll('"', '&quot;'),
-        ),
-    ) +
-    '<br><div class="grid viz">' +
-    coverageMap() +
-    '<div id="stats" class="stack"></div></div>'
-  const panel = $('#stats')
-  try {
-    const { counts } = await api('insights?' + new URLSearchParams({ month: periodIndex, territory }))
-    panel.innerHTML = card(
-      '<h2>' +
-        esc(territory) +
-        ' · ' +
-        esc(periodIndex) +
-        '</h2>' +
-        (counts
-          ? bars([
-              ['Com registros', counts.active],
-              ...(counts.recurring === null ? [] : [['Mais de um dia', counts.recurring]]),
-            ])
-          : '<p>Sem dados suficientes para este período.</p>') +
-        '<small>Participantes por mês. Contagens arredondadas para baixo em grupos de 5. Grupos com menos de 10 pessoas e recortes que os revelem são omitidos.</small>' +
-        (counts ? btn('Exportar CSV', 'exportStats()', 'pill') : ''),
-    )
-    panel.dataset.csv = counts
-      ? [
-          'Cidade,Mês,Participantes,Mais de um dia',
-          [territory, periodIndex, counts.active, counts.recurring ?? ''].join(','),
-        ].join('\n')
-      : ''
-  } catch (e) {
-    panel.textContent = e.message
+const management = (() => {
+  const demo = location.hash === '#demo'
+  const banner = 'Ambiente de demonstração — dados sintéticos'
+  const notice = 'Dados autorrelatados. Não representam filas oficiais do SUS.'
+  const sections = [
+    'Visão geral',
+    'Mapa territorial',
+    'Saúde feminina',
+    'Acesso ao SUS',
+    'Tempos de espera',
+    'Barreiras de acesso',
+    'Dignidade menstrual',
+    'Relatórios',
+    'Metodologia',
+    'Configurações',
+  ]
+  const labels = {
+    authorized: 'Participantes autorizadas',
+    active: 'Ativas no mês',
+    recurring: 'Sintomas recorrentes',
+    requests: 'Solicitações',
+    pending: 'Aguardando',
+    done: 'Atendimentos realizados',
+    median: 'Mediana concluída',
+    openMedian: 'Mediana em aberto',
+    barriers: 'Relataram barreiras',
+    cnes: 'Estabelecimentos CNES',
+    diary: 'Participantes do diário',
+    responded: 'Responderam sobre barreiras',
+    cancel: 'Canceladas',
+    stop: 'Interrompidas',
+    p75: 'Percentil 75',
+    p90: 'Percentil 90',
   }
-}
-function applyInsights(x) {
-  territory = x.territory
-  periodIndex = x.month
-  management()
-}
-function exportStats() {
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + $('#stats').dataset.csv], { type: 'text/csv' }))
-  a.download = 'HERA_insights.csv'
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-}
+  const headings = {
+    symptoms: 'Sintomas registrados',
+    phases: 'Fase registrada',
+    ages: 'Faixa etária',
+    impacts: 'Impacto na rotina',
+    kinds: 'Tipo de solicitação',
+    specialties: 'Especialidade',
+    open: 'Tempo em aberto',
+    finished: 'Tempo até o atendimento',
+    obstacles: 'Dificuldades encontradas',
+    extras: 'Consequências relatadas',
+    dignity: 'Dignidade menstrual',
+  }
+  const units = (k) =>
+    ['requests', 'pending', 'done', 'cancel', 'stop'].includes(k)
+      ? 'pedidos'
+      : ['median', 'openMedian', 'p75', 'p90'].includes(k)
+        ? 'dias'
+        : k === 'cnes'
+          ? 'unidades'
+          : 'pessoas'
+  const definitions = {
+    authorized: 'Contas existentes até o mês com autorização temática vigente.',
+    active: 'Ao menos um registro estruturado autorizado no mês.',
+    recurring: 'Mesmo sintoma em pelo menos dois dias do mês entre participantes do diário.',
+    requests: 'Etapas solicitadas no mês, exceto Necessidade.',
+    pending: 'Pedidos do mês sem atendimento nem encerramento até a referência.',
+    done: 'Pedidos do mês com atendimento informado.',
+    median: 'Metade das esperas concluídas fica até este valor aproximado.',
+    openMedian: 'Mediana dos dias transcorridos nas solicitações ainda abertas.',
+    barriers: 'Respondentes com pelo menos uma dificuldade.',
+    cnes: 'Catálogo público local, independente do mês selecionado.',
+    diary: 'Registraram um sintoma estruturado no mês.',
+    responded: 'Responderam à pergunta principal sem recusa.',
+    cancel: 'Pedidos cancelados sem atendimento.',
+    stop: 'Buscas interrompidas sem atendimento.',
+    p75: '75% das esperas concluídas até este valor aproximado.',
+    p90: '90% das esperas concluídas até este valor aproximado.',
+  }
+  const scope = { month: today.slice(0, 7) }
+  const format = (n) => (n == null ? '—' : num(n))
+  const opt = (value, text, current) =>
+    `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(text)}</option>`
+  const choice = (key, label, options) =>
+    `<label>${label}<select data-key="${key}">${options}</select></label>`
+  const area = (d) =>
+    d.city ? d.cities.find((c) => c.code === d.city).name + ' · ' + d.uf : d.uf || 'Brasil'
+  const panel = (name, body, sub = '') =>
+    `<section class="insPanel"><h2>${name}</h2>${sub ? `<p>${sub}</p>` : ''}${body}</section>`
+  const empty =
+    '<div class="insEmpty"><b>Dados insuficientes</b><p>Os registros podem estar ausentes ou protegidos. Experimente outro mês ou uma região maior.</p></div>'
+  let tab = 0,
+    metric = 'authorized',
+    trend = 'active',
+    data,
+    revisionId = 0,
+    shapes,
+    offset = 0
+  const target = () => $('#insBody')
+  function controls(d) {
+    return `<div class="insFilters"><label>Período<input type="month" min="2000-01" max="${today.slice(0, 7)}" value="${d.month}" data-key="month"></label>
+ ${choice('uf', 'Território', opt('', 'Brasil', d.uf) + d.states.map((x) => opt(x.code, x.code, d.uf)).join(''))}
+ ${d.uf ? choice('city', 'Município', opt('', 'Todos', d.city) + d.cities.map((x) => opt(x.code, x.name, d.city)).join('')) : ''}
+ <button data-act="reset">Limpar filtros</button></div>`
+  }
+  function cards(keys) {
+    return (
+      '<div class="insCards">' +
+      keys
+        .map((k) => {
+          const v = k === 'cnes' ? data.cnes : data.stats[k],
+            prev = data.series.at(-2).stats[k]
+          const delta = v != null && prev != null ? v - prev : null
+          const foot =
+            k === 'cnes'
+              ? 'Fonte pública · ' + fmt(data.catalogDate)
+              : v == null
+                ? 'Dados insuficientes'
+                : delta == null
+                  ? 'Sem comparação'
+                  : (delta > 0 ? '+' : '') + num(delta) + ' vs. mês anterior'
+          return `<article tabindex="0" class="${k === 'cnes' ? 'insCatalog' : ''}" title="${definitions[k]}"><span>${labels[k]}</span><strong>${format(v)} <small>${units(k)}</small></strong><small>${foot}</small><div role="tooltip">${definitions[k]}</div></article>`
+        })
+        .join('') +
+      '</div>'
+    )
+  }
+  function evolution() {
+    const max = Math.max(1, ...data.series.map((x) => x.stats[trend] || 0))
+    return panel(
+      'Evolução mensal',
+      choice(
+        'trend',
+        'Indicador · ' + units(trend),
+        Object.keys(labels)
+          .filter((k) => k !== 'cnes')
+          .map((k) => opt(k, labels[k], trend))
+          .join(''),
+      ) +
+        '<div class="insTrend">' +
+        data.series
+          .map((x) => {
+            const v = x.stats[trend]
+            return `<button data-month="${x.month}" title="Abrir ${x.month} · ${format(v)} ${units(trend)}"><b>${format(v)}</b><i style="height:${(100 * v) / max}px"></i>${x.month.slice(5)}/${x.month.slice(2, 4)}</button>`
+          })
+          .join('') +
+        '</div><small>Selecione um mês para explorá-lo. O mês atual pode estar incompleto.</small>',
+    )
+  }
+  function group(k) {
+    const records = ['symptoms', 'specialties', 'kinds', 'open', 'finished'].includes(k)
+    const rows = data.groups[k].filter((r) => r.people != null)
+    const measure = records ? 'count' : 'people'
+    if (!['open', 'finished', 'ages'].includes(k)) rows.sort((a, b) => b[measure] - a[measure])
+    const max = Math.max(1, ...rows.map((r) => r[measure]))
+    const base =
+      {
+        symptoms: 'diário',
+        phases: 'diário',
+        impacts: 'diário',
+        ages: 'ativas',
+        kinds: 'solicitantes',
+        specialties: 'solicitantes',
+        open: 'em espera',
+        finished: 'atendidas',
+        obstacles: 'respondentes',
+      }[k] || 'respostas válidas por pergunta'
+    return panel(
+      headings[k],
+      rows.length
+        ? rows
+            .map(
+              (
+                r,
+              ) => `<details class="insBar"><summary><span>${esc(r.label)}</span><b>${num(r[measure])}</b><i style="--bar:${(100 * r[measure]) / max}%"></i></summary>
+ <p>${num(r.people)} de ${num(r.base)} pessoas (${r.percent}%). ${records ? num(r.count) + ' registros.' : ''}</p></details>`,
+            )
+            .join('')
+        : empty,
+      (records ? 'Registros' : 'Pessoas') +
+        ' · Base de pessoas · ' +
+        base +
+        '. Abra a barra para conferir a proporção.',
+    )
+  }
+  const grid = (items) => '<div class="insGrid">' + items.join('') + '</div>'
+  const mapKeys = ['authorized', 'median', 'barriers', 'pending', 'cnes']
+  const shades = ['#e6ddef', '#bfa6d5', '#9268b0', '#664285', '#392640']
+  function mapPanel() {
+    return panel(
+      'Brasil por estado',
+      choice('metric', 'Indicador do mapa', mapKeys.map((k) => opt(k, labels[k], metric)).join('')) +
+        '<div id="insMap" aria-live="polite">Carregando mapa…</div><button data-act="national">Voltar ao Brasil</button>',
+      metric === 'cnes'
+        ? 'Catálogo CNES · ' + fmt(data.catalogDate)
+        : 'Contribuições ' + (demo ? 'sintéticas' : 'autorizadas') + ' · ' + units(metric),
+    )
+  }
+  async function showMap() {
+    const box = $('#insMap')
+    if (!box) return
+    try {
+      shapes ??= await fetch('/uf-ibge.json').then((r) => r.json())
+      if (!box.isConnected) return
+      const maximum = Math.max(0, ...data.states.map((x) => x[metric] || 0))
+      const max = Math.max(1, maximum)
+      const paths = data.states
+        .map((r) => {
+          const v = r[metric],
+            name =
+              shapes[r.code].name + ' · ' + (v == null ? 'Dados insuficientes' : num(v) + ' ' + units(metric))
+          const color = v == null ? '#e6e5e3' : shades[Math.min(4, Math.floor((5 * v) / max))]
+          return `<path tabindex="0" role="button" aria-label="${esc(name)}" data-uf="${r.code}" aria-pressed="${data.uf === r.code}" fill="${color}" d="${shapes[r.code].path}"><title>${esc(name)}</title></path>`
+        })
+        .join('')
+      box.innerHTML = `<svg viewBox="0 0 610 610" aria-label="Mapa interativo do Brasil" role="group">${paths}</svg>
+ <output>${esc(area(data))} · ${format(metric === 'cnes' ? data.cnes : data.stats[metric])} ${units(metric)}</output>
+ <div class="insLegend">${maximum ? '0 ' + shades.map((c) => '<i style="background:' + c + '"></i>').join('') + ' ' + num(maximum) + ' · ' + units(metric) : 'Sem valores estaduais publicáveis'}</div>
+ <small>Cinza · insuficiente. Escala relativa ao maior valor estadual disponível. IBGE · Malha 2025 simplificada, sem escala cartográfica.</small>`
+      const describe = (e) => {
+        const v = e.target.getAttribute('aria-label')
+        if (e.target.dataset.uf) box.querySelector('output').textContent = v
+      }
+      box.onmouseover = box.onfocusin = describe
+      box.onkeydown = (e) => {
+        if (['Enter', ' '].includes(e.key) && e.target.dataset.uf) {
+          e.preventDefault()
+          setRegion(e.target.dataset.uf)
+        }
+      }
+    } catch {
+      box.textContent = 'Mapa indisponível. Use o filtro de território.'
+    }
+  }
+  function table() {
+    const list = data.uf ? data.cities : data.states
+    return panel(
+      data.uf ? 'Municípios · ' + data.uf : 'Unidades federativas',
+      `<table><thead><tr><th>Local</th><th>${labels[metric]} (${units(metric)})</th></tr></thead>
+ <tbody>${list
+   .slice(offset, offset + 10)
+   .map(
+     (r) =>
+       `<tr><td><button data-${data.uf ? 'city' : 'uf'}="${r.code}">${esc(r.name || r.code)}</button></td><td>${format(r[metric])}</td></tr>`,
+   )
+   .join('')}</tbody></table>
+ <div class="insActions"><button data-act="prev" ${offset ? '' : 'disabled'}>Anterior</button>${1 + offset / 10} / ${Math.ceil(list.length / 10)}<button data-act="next" ${offset + 10 >= list.length ? 'disabled' : ''}>Próxima</button></div>`,
+    )
+  }
+
+  const method =
+    'Contagens em grupos de cinco, com pelo menos dez pessoas distintas e proteção de complementos. Traço indica ausência ou supressão, nunca zero.'
+  const limits = 'Amostra voluntária da HERA, sem estimativa de prevalência ou previsão de atendimento.'
+  function content() {
+    switch (tab) {
+      case 0:
+        return cards(Object.keys(labels).slice(0, 10)) + grid([evolution(), mapPanel()])
+      case 1:
+        return grid([mapPanel(), table()])
+      case 2:
+        return (
+          cards(['diary', 'recurring', 'active']) +
+          grid([evolution(), ...['symptoms', 'impacts', 'phases', 'ages'].map(group)])
+        )
+      case 3:
+        return (
+          cards(['requests', 'done', 'pending', 'stop', 'cancel']) +
+          grid([group('kinds'), group('specialties'), evolution()])
+        )
+      case 4:
+        return (
+          cards(['median', 'p75', 'p90', 'openMedian', 'pending', 'done']) +
+          grid([group('finished'), group('open'), evolution()])
+        )
+      case 5:
+        return (
+          cards(['responded', 'barriers']) +
+          '<p>Cada participante pode indicar várias dificuldades. A soma dos percentuais pode ultrapassar 100%.</p>' +
+          grid([group('obstacles'), group('extras')])
+        )
+      case 6:
+        return grid([
+          group('dignity'),
+          panel(
+            'Sobre as perguntas',
+            '<p>Contamos respostas afirmativas entre pessoas que responderam sim ou não. O questionário voluntário apoia o planejamento do HERA Bloom e não mede benefícios ou doações.</p>',
+          ),
+        ])
+      case 7:
+        return reports()
+      case 8:
+        return grid([
+          panel(
+            'Como ler os dados',
+            `<p>${method} ${limits}</p><p>Base recalculada com as permissões vigentes. Os percentuais usam pessoas arredondadas, com respostas múltiplas. A idade considera o fim do mês ou hoje. A fase é a do registro, quando conhecida.</p>
+ <p>Pedidos agrupados pelo mês da solicitação, em todas as jornadas. O tempo vai do pedido ao atendimento ou, se aberto, até ${fmt(data.reference)}. Cancelamentos e interrupções ficam separados. Coortes recentes têm menos tempo de acompanhamento.</p>
+ <p>Medianas a partir de 20 titulares, P75 com 40 e P90 com 100, aproximados em cinco dias. O CNES é um recorte do catálogo local, sem indicação de vagas.</p>`,
+          ),
+          panel(
+            'Dicionário',
+            Object.keys(labels)
+              .map((k) => `<details><summary>${labels[k]}</summary>${definitions[k]}</details>`)
+              .join(''),
+          ),
+        ])
+      case 9:
+        return panel(
+          'Configurações',
+          demo
+            ? '<p>Leitura de dados sintéticos. Nenhuma conta conectada nesta visualização.</p>'
+            : btn('Minha conta', 'securityPanel()', 'pill') +
+                '<p>A autorização anterior para atividade do diário por cidade e mês é consultada separadamente na seção Relatórios.</p>',
+        )
+    }
+  }
+
+  const source = (d) =>
+    (d.demo ? banner : 'HERA · Agregados autorizados') + ' / CNES local de ' + fmt(d.catalogDate)
+  const metadata = (d) => [
+    source(d),
+    'Período ' + d.month + ' · ' + area(d) + ' · referência ' + fmt(d.reference),
+    'Gerado em ' + new Date().toLocaleString('pt-BR', { timeZone: zone }) + ' (São Paulo)',
+    notice,
+    method,
+    'Pedidos por mês da solicitação. Espera até atendimento ou referência. Percentuais sobre pessoas arredondadas, com múltiplas respostas.',
+    limits,
+  ]
+  function reports() {
+    return (
+      panel(
+        'Relatório executivo',
+        `<p>${esc(source(data))} · ${esc(area(data))} · ${data.month}</p><p>Os indicadores serão recalculados ao baixar. Células protegidas ficam em branco no CSV.</p>
+ <div class="insActions"><button data-export="pdf">Baixar PDF</button><button data-export="csv">Indicadores CSV</button><button data-export="png">Gráfico PNG</button></div>`,
+      ) +
+      evolution() +
+      (demo
+        ? ''
+        : panel(
+            'Atividade do diário · autorização anterior',
+            choice(
+              'legacy',
+              'Cidade',
+              ['Sorocaba', 'Campinas', 'São Paulo'].map((v) => opt(v, v, 'Sorocaba')).join(''),
+            ) + '<button data-act="legacy">Consultar atividade</button><div id="insLegacy"></div>',
+            'Consulta independente do filtro territorial. Usa somente o mês selecionado.',
+          ))
+    )
+  }
+  function saveBlob(blob, filename) {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = filename
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+  }
+  function csv(rows, filename) {
+    const cell = (v) => {
+      const text = String(v ?? '')
+      return '"' + (/^\s*[=+@-]/.test(text) ? "'" : '') + text.replaceAll('"', '""') + '"'
+    }
+    saveBlob(
+      new Blob(['\ufeff' + rows.map((row) => row.map(cell).join(';')).join('\r\n')], {
+        type: 'text/csv;charset=utf-8',
+      }),
+      filename,
+    )
+  }
+  async function legacy() {
+    const node = $('#insLegacy'),
+      territory = $('[data-key=legacy]').value,
+      month = scope.month
+    node.textContent = 'Consultando…'
+    try {
+      const { counts } = await api('insights?' + new URLSearchParams({ month, territory }))
+      if (!counts) {
+        node.innerHTML = empty
+        return
+      }
+      node.innerHTML = `<p>${territory} · ${month} · ${format(counts.active)} com registros · ${format(counts.recurring)} com mais de um dia</p><button>Exportar CSV</button>`
+      node.querySelector('button').onclick = async () => {
+        try {
+          const { counts } = await api('insights?' + new URLSearchParams({ month, territory }))
+          if (!counts) {
+            node.innerHTML = empty
+            return
+          }
+          if (!node.isConnected) return
+          csv(
+            [
+              ['HERA · atividade autorizada por cidade e mês', new Date().toISOString()],
+              [method],
+              [limits],
+              ['Cidade', 'Mês', 'Participantes', 'Mais de um dia'],
+              [territory, month, counts.active, counts.recurring],
+            ],
+            'HERA_atividade.csv',
+          )
+        } catch (e) {
+          node.textContent = e.message
+        }
+      }
+    } catch (e) {
+      node.textContent = e.message
+    }
+  }
+  function chartImage(d, key, file) {
+    const canvas = document.createElement('canvas'),
+      ctx = canvas.getContext('2d')
+    canvas.width = 1600
+    canvas.height = 990
+    ctx.fillStyle = '#f8f6f4'
+    ctx.fillRect(0, 0, 1600, 990)
+    ctx.fillStyle = '#392640'
+    ctx.font = 'bold 44px sans-serif'
+    ctx.fillText('HERA Insights   /   ' + labels[key] + ' · ' + units(key), 60, 76)
+    const max = Math.max(1, ...d.series.map((x) => x.stats[key] || 0))
+    d.series.forEach((x, i) => {
+      const v = x.stats[key],
+        h = (380 * v) / max,
+        left = 90 + i * 246
+      ctx.fillStyle = '#634777'
+      ctx.fillRect(left, 570 - h, 145, h)
+      ctx.font = 'bold 27px sans-serif'
+      ctx.fillText(format(v), left, 548 - h)
+      ctx.fillText(x.month, left, 613)
+    })
+    ctx.font = '22px sans-serif'
+    metadata(d).forEach((line, i) => ctx.fillText(line, 60, 685 + 40 * i, 1480))
+    canvas.toBlob((b) => {
+      if (b) saveBlob(b, file)
+    })
+  }
+  async function download(kind) {
+    const id = revisionId,
+      key = trend
+    try {
+      const d = await api((demo ? 'demo/' : '') + 'observatory?' + new URLSearchParams(scope))
+      if (id !== revisionId || d.demo !== demo || tab !== 7) return
+      data = d
+      const file =
+        'HERA_Insights_' + (demo ? 'DEMO_' : '') + d.month + '_' + (d.city || d.uf || 'BR') + '.' + kind
+      const rows = Object.keys(labels).map((k) => [labels[k], k === 'cnes' ? d.cnes : d.stats[k], units(k)])
+      if (kind === 'csv') {
+        const all = [
+          ...metadata(d).map((t) => [t]),
+          ['Indicador', 'Valor', 'Unidade'],
+          ...rows,
+          ['Categoria', 'Item', 'Pessoas', 'Base de pessoas', 'Registros', 'Percentual de pessoas'],
+        ]
+        for (const [k, group] of Object.entries(d.groups))
+          for (const r of group) all.push([headings[k], r.label, r.people, r.base, r.count, r.percent])
+        csv(all, file)
+      } else if (kind === 'pdf') {
+        const executive = [
+          ...metadata(d),
+          '',
+          ...rows.map(([key, v, u]) => key + ' · ' + (v == null ? 'Dados insuficientes' : num(v) + ' ' + u)),
+          '',
+          'Medianas a partir de 20 participantes, P75 com 40 e P90 com 100. Aproximação em cinco dias.',
+        ]
+        downloadReportPdf(
+          executive.join('\n'),
+          file,
+          (i, n) =>
+            '0.22 0.15 0.25 rg 0 772 595 70 re f 1 1 1 rg BT /F1 17 Tf 42 800 Td (HERA Insights    /    ' +
+            (demo ? 'DEMO - Dados sintéticos' : 'Relatório executivo') +
+            ') Tj ET\n0.22 0.15 0.25 rg BT /F1 10 Tf 42 36 Td (Agregados protegidos     /     ' +
+            (i + 1) +
+            ' de ' +
+            n +
+            ') Tj ET\n',
+        )
+      } else chartImage(d, key, file)
+    } catch (e) {
+      toast(e.message)
+    }
+  }
+  function draw() {
+    target().innerHTML = `<div class="insHeading"><div><small>OBSERVATÓRIO &nbsp; / &nbsp; ${esc(area(data))}</small><h1>${sections[tab]}</h1></div><button data-act="refresh">Atualizar</button></div>
+ ${controls(data)}<div class="insCaption">Registros até ${fmt(data.through)} · Situação dos pedidos em ${fmt(data.reference)} · ${method}</div>
+ ${data.stats.authorized == null && tab < 6 ? empty : ''}${content()}<small>${limits}</small>`
+    showMap()
+  }
+  function setRegion(uf) {
+    scope.uf = uf
+    delete scope.city
+    loadData()
+  }
+  async function loadData() {
+    const id = ++revisionId
+    offset = 0
+    target().innerHTML = '<div class="insLoading" role="status">Calculando indicadores…</div>'
+    try {
+      const result = await api((demo ? 'demo/' : '') + 'observatory?' + new URLSearchParams(scope))
+      if (id !== revisionId) return
+      if (result.demo !== demo) throw Error('Fonte incompatível.')
+      data = result
+      draw()
+    } catch (e) {
+      if (id === revisionId)
+        target().innerHTML = `<div class="insEmpty" role="alert">${esc(e.message)} <button data-act="reset">Tentar novamente</button></div>`
+    }
+  }
+  function navigate(i) {
+    tab = i
+    trend = ['active', 'authorized', 'recurring', 'requests', 'median', 'barriers'][tab] || 'active'
+    main
+      .querySelectorAll('[data-tab]')
+      .forEach((b) => b.setAttribute('aria-current', String(+b.dataset.tab === tab)))
+    if (data && !$('.insLoading')) draw()
+    target().focus()
+    scrollTo(0, 0)
+  }
+  return function () {
+    document.body.classList.add('manager')
+    document.title = 'HERA Insights · Observatório'
+    $('header').innerHTML =
+      `<div class="insTop"><button data-menu aria-label="Alternar menu" aria-expanded="true">☰</button><b>HERA Insights</b><span>${demo ? banner : 'Gestão · Agregados autorizados'}</span>${demo ? '<a href="/">Sair</a>' : btn('Sair', 'leave()', 'pill')}</div><div class="insNotice">${notice}</div>`
+    main.innerHTML = `<div id="insMenu" role="navigation" aria-label="Observatório"><div>${logo} HERA</div>${sections.map((t, i) => `<button data-tab="${i}" aria-current="${i === 0}">${ic([0, 15, 5, 3, 9, 13, 10, 4, 1, 6][i])}${t}</button>`).join('')}</div><div tabindex="-1" id="insBody"></div>`
+    const menu = $('#insMenu'),
+      toggle = $('[data-menu]')
+    const fold = (closed) => {
+      menu.hidden = closed
+      toggle.setAttribute('aria-expanded', String(!closed))
+    }
+    fold(innerWidth < 900)
+    toggle.onclick = () => fold(!menu.hidden)
+    main.onchange = (e) => {
+      const { key } = e.target.dataset,
+        v = e.target.value
+      if (!key) return
+      if (key === 'legacy') {
+        $('#insLegacy').textContent = ''
+        return
+      }
+      if (['metric', 'trend'].includes(key)) {
+        if (key === 'metric') {
+          metric = v
+          offset = 0
+        } else trend = v
+        draw()
+        $('[data-key=' + key + ']').focus()
+        return
+      }
+      if (key === 'month' && (!v || !e.target.validity.valid)) {
+        e.target.value = scope.month
+        return
+      }
+      if (key === 'uf') delete scope.city
+      if (v) scope[key] = v
+      else if (key !== 'month') delete scope[key]
+      loadData()
+    }
+    main.onclick = (e) => {
+      const b = e.target.closest('button,[data-uf]')
+      if (!b) return
+      const d = b.dataset
+      if (d.export) return download(d.export)
+      if (d.act === 'legacy') return legacy()
+      if (d.tab != null) {
+        if (innerWidth < 900) fold(true)
+        navigate(+d.tab)
+      } else if (d.uf) setRegion(d.uf)
+      else if (d.city) {
+        scope.city = d.city
+        loadData()
+      } else if (d.month) {
+        scope.month = d.month
+        loadData()
+      } else if (d.act === 'refresh') loadData()
+      else if (d.act === 'national' || d.act === 'reset') {
+        if (d.act === 'reset') scope.month = localDay().slice(0, 7)
+        delete scope.uf
+        delete scope.city
+        loadData()
+      } else if (['prev', 'next'].includes(d.act)) {
+        offset += d.act === 'next' ? 10 : -10
+        draw()
+      }
+    }
+    loadData()
+  }
+})()
 if (location.hash.startsWith('#reset=')) authScreen(9)
+else if (location.hash === '#demo') management()
 else bootstrap()

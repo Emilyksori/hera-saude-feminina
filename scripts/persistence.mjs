@@ -91,7 +91,15 @@ const journey = await api('sus/journeys', {
   checklist: [{ text: 'Teste', done: true }],
 })
 const step = await api('sus/steps', { ...journey, kind: 'Exame', name: 'Exame sintético', requested: today })
+const answers = ['Sim', '', 'Não', '', '']
+await api('sus/barrier', { stepId: step.stepId, version: 0, removed: false, choices: [0, 2], answers })
+await api('contribution', { version: 0, purposes: ['barriers'], municipality: null })
+await api('dignity', { version: 0, answers })
 async function checkJourney() {
+  assert.deepEqual((await api('sus/barrier?stepId=' + step.stepId)).choices, [0, 2])
+  assert.deepEqual((await api('contribution')).purposes, ['barriers'])
+  assert.deepEqual((await api('dignity')).answers, answers)
+  console.log('Barreiras, consentimento e dignidade preservados')
   const j = await api('sus/journeys/' + journey.id)
   assert.equal(j.version, 2)
   assert.equal(j.steps[0].id, step.stepId)

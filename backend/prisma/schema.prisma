@@ -14,12 +14,12 @@ enum Role {
 }
 
 model User {
-  id           String        @id @default(uuid()) @db.Uuid
-  email        String        @unique
+  id           String            @id @default(uuid()) @db.Uuid
+  email        String            @unique
   passwordHash String
-  role         Role          @default(USER)
-  revision     Int           @default(0)
-  createdAt    DateTime      @default(now())
+  role         Role              @default(USER)
+  revision     Int               @default(0)
+  createdAt    DateTime          @default(now())
   profile      Profile?
   preferences  Preferences?
   sessions     Session[]
@@ -32,9 +32,11 @@ model User {
   journeys     SusJourney[]
   favorites    SusFavorite[]
   attachments  Attachment[]
-  invites      Support[]     @relation("owner")
-  received     Support[]     @relation("partner")
+  invites      Support[]         @relation("owner")
+  received     Support[]         @relation("partner")
   audit        Access[]
+  decisions    ConsentDecision[]
+  dignity      Dignity[]
 }
 
 model Profile {
@@ -57,11 +59,14 @@ model Preferences {
 }
 
 model Consent {
-  userId     String   @id @db.Uuid
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  insights   Boolean  @default(false)
-  acceptedAt DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  userId       String   @id @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  insights     Boolean  @default(false)
+  purposes     String[] @default([])
+  version      Int      @default(0)
+  municipality String?
+  acceptedAt   DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model Session {
@@ -221,21 +226,25 @@ model SusJourney {
 }
 
 model SusStep {
-  id        String     @id @default(uuid()) @db.Uuid
-  journeyId String     @db.Uuid
-  journey   SusJourney @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  id        String      @id @default(uuid()) @db.Uuid
+  journeyId String      @db.Uuid
+  journey   SusJourney  @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   kind      String
   name      String
   specialty String
   unit      String
-  requested DateTime   @db.Date
-  scheduled DateTime?  @db.Date
-  attended  DateTime?  @db.Date
-  reminder  DateTime?  @db.Date
+  requested DateTime    @db.Date
+  scheduled DateTime?   @db.Date
+  attended  DateTime?   @db.Date
+  closed    DateTime?   @db.Date
+  outcome   String?
+  barrier   SusBarrier?
+  reminder  DateTime?   @db.Date
   detail    Json
-  updatedAt DateTime   @updatedAt
+  updatedAt DateTime    @updatedAt
 
   @@index([journeyId, requested])
+  @@index([requested, journeyId])
 }
 
 model SusChange {
@@ -256,4 +265,40 @@ model SusFavorite {
   active Boolean @default(true)
 
   @@id([userId, cnes])
+}
+
+model ConsentDecision {
+  userId   String   @db.Uuid
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  version  Int
+  policy   String
+  purposes String[]
+  at       DateTime @default(now())
+
+  @@id([userId, version])
+}
+
+model SusBarrier {
+  stepId    String   @id @db.Uuid
+  step      SusStep  @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  choices   Int[]
+  answers   Json
+  version   Int      @default(1)
+  removed   Boolean  @default(false)
+  reported  DateTime @db.Date
+  updatedAt DateTime @updatedAt
+
+  @@index([reported, stepId])
+}
+
+model Dignity {
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  month     String
+  answers   Json
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, month])
+  @@index([month, userId])
 }

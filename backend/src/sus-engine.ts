@@ -51,6 +51,8 @@ export const stepInput = z.strictObject({
   requested: date,
   scheduled: date.nullable().default(null),
   attended: date.nullable().default(null),
+  closed: date.nullable().default(null),
+  outcome: z.enum(['Cancelada', 'Interrompida']).nullable().default(null),
   reminder: date.nullable().default(null),
   note: input(1200),
   after: after.optional(),
@@ -59,6 +61,13 @@ export type StepInput = z.infer<typeof stepInput>
 export function validDates(x: StepInput, today: string) {
   return (
     x.requested <= today &&
+    Boolean(x.closed) === Boolean(x.outcome) &&
+    (!x.closed ||
+      (x.closed >= x.requested &&
+        x.closed <= today &&
+        !x.attended &&
+        !x.reminder &&
+        x.kind !== 'Necessidade')) &&
     (!x.attended || (x.attended >= x.requested && x.attended <= today)) &&
     (!x.scheduled || x.scheduled >= x.requested) &&
     (!x.reminder || (x.reminder >= x.requested && !x.attended)) &&
@@ -71,7 +80,13 @@ export function validDates(x: StepInput, today: string) {
 }
 export const waitDays = (since: string, until: string) =>
   Math.floor((Date.parse(until) - Date.parse(since)) / 86400000)
-export function stepState(x: { attended: Date | null; scheduled: Date | null; kind: string }) {
+export function stepState(x: {
+  attended: Date | null
+  scheduled: Date | null
+  kind: string
+  outcome?: string | null
+}) {
+  if (x.outcome) return x.outcome
   return x.attended
     ? 'Realizado'
     : x.scheduled

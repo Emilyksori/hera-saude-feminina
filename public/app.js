@@ -907,8 +907,11 @@ function pdf() {
     pdfBars = []
   } else updateReport()
   const preview = draft ? draft.value : $('#preview').textContent
+  downloadReportPdf(preview, 'HERA_Passaporte.pdf', pageBrand, !!pdfBars.length)
+}
+function downloadReportPdf(preview, filename, brand, withBars = false) {
   let lines = preview.split('\n').flatMap((l) => l.match(/.{1,48}(?:\s|$)|.{1,48}/gu) || ['']),
-    pages = [lines.splice(0, pdfBars.length ? 31 : 36)]
+    pages = [lines.splice(0, withBars ? 31 : 36)]
   while (lines.length) pages.push(lines.splice(0, 36))
   let objs = [
     '<< /Type /Catalog /Pages 2 0 R >>',
@@ -921,9 +924,9 @@ function pdf() {
   ]
   for (let [i, p] of pages.entries()) {
     let content =
-      pageBrand(i, pages.length) +
+      brand(i, pages.length) +
       'BT /F1 11 Tf 0.27 0.08 0.17 rg 42 ' +
-      (!i && pdfBars.length ? 638 : 740) +
+      (!i && withBars ? 638 : 740) +
       ' Td 18 TL\n' +
       p
         .map(
@@ -969,7 +972,7 @@ function pdf() {
   a.href = URL.createObjectURL(
     new Blob([Uint8Array.from(file, (c) => c.charCodeAt(0))], { type: 'application/pdf' }),
   )
-  a.download = 'HERA_Passaporte.pdf'
+  a.download = filename
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 20000)
 }
@@ -1506,6 +1509,7 @@ function settings() {
     card(
       '<h2>Privacidade e permissões</h2>' +
         check('Autorizar contagem agregada por cidade e mês no HERA Insights', 'insights', s.insights) +
+        btn('Contribuir para a saúde pública', 'publicHealthConsent()', 'pill', 5) +
         link('Segurança e acesso', 'securityPanel()') +
         link('Sair', 'leave()'),
     ) +

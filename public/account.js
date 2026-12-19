@@ -133,6 +133,11 @@ addEventListener('pageshow', (e) => {
 async function bootstrap() {
   try {
     const data = await api('state')
+    if (['ADMIN', 'MANAGER'].includes(data.role)) {
+      s = data
+      page = 11
+      return render()
+    }
     const { preferences: p, profile: person, ...rest } = data
     s = { ...rest, ...person, ...p, ...p.settings }
     s.exams.forEach((e, i) => {
@@ -141,7 +146,6 @@ async function bootstrap() {
     revision = data.revision
     previous = snapshot()
     if (s.role === 'COMPANION') page = 8
-    if (['ADMIN', 'MANAGER'].includes(s.role)) page = 11
     await loadSupport().catch(() => toast('Rede de apoio indisponível.'))
     render()
   } catch (err) {

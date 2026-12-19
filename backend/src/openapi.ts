@@ -1,3 +1,4 @@
+import { consentInput, dignityInput, barrierInput } from './contributions.js'
 import { journeyInput, stepInput, statusInput } from './sus-engine.js'
 import { favoriteInput } from './localiza.js'
 import { previewInput, generateInput } from './ai-routes.js'
@@ -8,6 +9,9 @@ import { action } from './support.js'
 import { change } from './validation.js'
 import { ranges, selection } from './care.js'
 const schemas: Record<string, z.ZodType> = {
+  contribution: consentInput,
+  dignity: dignityInput,
+  'sus/barrier': barrierInput,
   'sus/journeys': journeyInput,
   'sus/steps': stepInput,
   'sus/status': statusInput,
@@ -80,6 +84,31 @@ export const describe: SwaggerTransformObject = (doc) => {
             schema: { type: 'string', format: 'date' },
           })),
         )
+      if (method === 'get' && key === 'sus/barrier')
+        params.push({
+          in: 'query',
+          name: 'stepId',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        })
+      if (method === 'get' && key === 'contribution')
+        params.push({ in: 'query', name: 'page', schema: { type: 'integer', minimum: 1, default: 1 } })
+      if (key.endsWith('observatory'))
+        params.push(
+          {
+            in: 'query',
+            name: 'month',
+            required: true,
+            schema: { type: 'string', pattern: '^20[0-9]{2}-(0[1-9]|1[0-2])$' },
+          },
+          { in: 'query', name: 'uf', schema: { type: 'string', pattern: '^[A-Z]{2}$' } },
+          {
+            in: 'query',
+            name: 'city',
+            description: 'Código do CNES com UF correspondente',
+            schema: { type: 'string', pattern: '^[0-9]{6}$' },
+          },
+        )
       if (key === 'insights')
         params.push(
           {
@@ -99,9 +128,13 @@ export const describe: SwaggerTransformObject = (doc) => {
         parameters: params,
         tags: [key.split('/')[0]],
         description:
-          key === 'state'
-            ? 'Dados da conta autenticada. PATCH substitui cada coleção enviada, com controle de revisão.'
-            : 'Consulte docs/API.md para regras e permissões.',
+          key === 'observatory'
+            ? 'MANAGER ou ADMIN. Agregados mensais autorizados, nulos em caso de supressão.'
+            : key === 'demo/observatory'
+              ? 'Leitura sintética opcional fora de produção.'
+              : key === 'state'
+                ? 'Dados da conta autenticada. PATCH substitui cada coleção enviada, com controle de revisão.'
+                : 'Consulte docs/API.md para regras e permissões.',
       })
     }
   }

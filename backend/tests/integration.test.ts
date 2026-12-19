@@ -688,3 +688,223 @@ it('SUS 13 · paginação de jornadas e seleção de alergias no resumo', async 
   expect(r.data.text).toContain('Item de teste')
   expect(r.data.text).toContain('Conteúdo sintético')
 })
+
+const observation = 'observatory?month=' + date.slice(0, 7)
+it('INS · paciente, acompanhante e anônimo não podem consultar gestão', async () => {
+  await app.close()
+  app = await build()
+  expect((await send(observation)).status).toBe(401)
+  for (const role of ['USER', 'COMPANION']) {
+    const { cookie } = await send('register', fixture(role))
+    expect((await send(observation, undefined, cookie)).status).toBe(403)
+    if (role === 'COMPANION') expect((await send('contribution', undefined, cookie)).status).toBe(403)
+  }
+})
+it.each(['MANAGER', 'ADMIN'] as const)(
+  'INS · %s recebe apenas agregados, sem herdar registros privados',
+  async (role) => {
+    const f = fixture(),
+      { cookie } = await send('register', f)
+    const { id } = await db.user.update({ where: { email: f.email }, data: { role } })
+    expect((await send('state', undefined, cookie)).data).toEqual({ role })
+    for (const path of ['contribution', 'dignity', 'sus/waits', 'support', 'attachments/' + randomUUID()])
+      expect((await send(path, undefined, cookie)).status).toBe(403)
+    expect((await send('state', {}, cookie, 'PATCH')).status).toBe(403)
+    const result = await send(observation, undefined, cookie)
+    expect(result.status).toBe(200)
+    expect(result.data.stats.authorized).toBeNull()
+    expect(JSON.stringify(result.data)).not.toContain(f.email)
+    expect(await db.access.count({ where: { userId: id, action: 'observatory.read' } })).toBe(1)
+    for (const extra of ['&age=2', '&uf=ZZ', '&uf=RJ&city=355220', '&city=355220'])
+      expect((await send(observation + extra, undefined, cookie)).status).toBe(400)
+  },
+)
+it('INS · autorização antiga separada, versão, histórico e revogação imediata no SQL', async () => {
+  const f = fixture(),
+    manager = fixture()
+  const A = (await send('register', { ...f, insights: true, profile: { ...f.profile, birth: '1999-11-01' } }))
+    .cookie
+  const B = (await send('register', manager)).cookie
+  await db.user.update({ where: { email: manager.email }, data: { role: 'ADMIN' } })
+  const read = async () => (await send(observation, undefined, B)).data
+  const ids = Array.from({ length: 19 }, () => ({
+    id: randomUUID(),
+    email: fixture().email,
+    passwordHash: 'TESTE',
+  }))
+  await db.user.createMany({ data: ids })
+  await db.consent.createMany({ data: ids.map(({ id: userId }) => ({ userId, purposes: ['symptoms'] })) })
+  const { userId } = (await send('state', undefined, A)).data
+  await db.symptom.createMany({
+    data: [userId, ...ids.slice(0, 9).map((x) => x.id)].map((userId) => ({
+      userId,
+      id: 1n,
+      date: new Date(date),
+      type: 'Cólica',
+      impact: 'Sem impacto',
+      phase: 1,
+      note: 'SEGREDO_TESTE',
+      text: 'SEGREDO_TESTE',
+      mood: '',
+      duration: '',
+      flow: '',
+    })),
+  })
+  expect((await send('contribution', undefined, A)).data).toMatchObject({
+    version: 0,
+    purposes: [],
+    history: [],
+  })
+  expect((await read()).stats).toMatchObject({ authorized: 15, active: null })
+  const opts = { purposes: ['place', 'age', 'symptoms', 'phase'], municipality: '355220', version: 0 }
+  expect((await send('contribution', opts, A)).status).toBe(200)
+  expect((await send('contribution', opts, A)).status).toBe(409)
+  const result = await read()
+  expect(result.stats).toMatchObject({ authorized: 20, active: 10, diary: 10 })
+  expect(JSON.stringify(result)).not.toContain('SEGREDO_TESTE')
+  expect((await send('contribution', { purposes: [], municipality: null, version: 1 }, A)).status).toBe(200)
+  expect((await read()).stats).toMatchObject({ authorized: 15, active: null })
+  expect((await send('contribution', undefined, A)).data.history).toHaveLength(2)
+  expect((await send('state', undefined, A)).data.insights).toBe(true)
+})
+it('BAR · vínculo da titular, edição concorrente e exclusão lógica', async () => {
+  const A = (await send('register', fixture())).cookie,
+    B = (await send('register', fixture())).cookie
+  const j = (await send('sus/journeys', { title: 'Teste', revision: 0 }, A)).data
+  const { stepId } = (
+    await send(
+      'sus/steps',
+      { ...j, kind: 'Exame', requested: date, name: 'Teste', outcome: 'Cancelada', closed: date },
+      A,
+    )
+  ).data
+  expect((await send('sus/waits', undefined, A)).data).toMatchObject({ waiting: 0, completed: 0, ended: 1 })
+  const body = { stepId, version: 0, choices: [1, 2], removed: false, answers: ['Sim', 'Não', '', '', ''] }
+  const path = 'sus/barrier',
+    get = path + '?stepId=' + stepId
+  expect((await send(get, undefined, B)).status).toBe(404)
+  expect((await send(path, body, B)).status).toBe(404)
+  expect((await send(path, body, A)).status).toBe(200)
+  expect((await send(get, undefined, A)).data.choices).toEqual([1, 2])
+  expect((await send(path, { ...body, choices: [3], version: 1 }, A)).status).toBe(200)
+  expect((await send(path, { ...body, version: 1 }, A)).status).toBe(409)
+  expect(
+    (await send(path, { ...body, removed: true, choices: [], answers: Array(5).fill(''), version: 2 }, A))
+      .status,
+  ).toBe(200)
+  expect((await send(get, undefined, A)).data).toMatchObject({
+    removed: true,
+    choices: [],
+    answers: Array(5).fill(''),
+  })
+})
+it('BAR · dignidade mensal fica privada e opcional', async () => {
+  const A = (await send('register', fixture())).cookie
+  const body = { version: 0, answers: ['Sim', 'Não', 'Prefiro não responder', '', ''] }
+  expect((await send('dignity', body, A)).status).toBe(200)
+  expect((await send('dignity', undefined, A)).data).toMatchObject({
+    version: 1,
+    answers: body.answers,
+    month: date.slice(0, 7),
+  })
+  expect((await send('contribution', undefined, A)).data.purposes).toEqual([])
+})
+it('INS · rota opcional de leitura não grava nem consulta a população privada', async () => {
+  const old = process.env.HERA_DEMO
+  const before = await db.user.count()
+  try {
+    for (const enabled of ['0', '1']) {
+      process.env.HERA_DEMO = enabled
+      await app.close()
+      app = await build()
+      const res = await send('demo/' + observation)
+      expect(res.status).toBe(enabled === '1' ? 200 : 404)
+      if (enabled === '1') {
+        expect(res.data.demo).toBe(true)
+        expect(res.data.states).toHaveLength(27)
+        expect(res.data.stats.authorized).toBeGreaterThan(9000)
+        expect((await send('demo/' + observation, {})).status).toBe(404)
+        expect((await send(observation)).status).toBe(401)
+      }
+    }
+    expect(await db.user.count()).toBe(before)
+  } finally {
+    if (old === undefined) delete process.env.HERA_DEMO
+    else process.env.HERA_DEMO = old
+  }
+})
+it('INS · consulta PostgreSQL de pedidos e respostas estruturadas sem textos livres', async () => {
+  await app.close()
+  app = await build()
+  const manager = fixture()
+  const { cookie } = await send('register', manager)
+  await db.user.update({ where: { email: manager.email }, data: { role: 'MANAGER' } })
+  const people = Array.from({ length: 80 }, () => ({
+    id: randomUUID(),
+    email: fixture().email,
+    passwordHash: 'TESTE',
+  }))
+  const users = people.slice(0, 60)
+  const journeys = users.map(({ id: userId }) => ({
+    id: randomUUID(),
+    userId,
+    title: 'TEXTO_PRIVADO',
+    detail: {},
+  }))
+  const steps = journeys.map(({ id: journeyId }, i) => ({
+    id: randomUUID(),
+    journeyId,
+    kind: 'Exame',
+    name: 'TEXTO_PRIVADO',
+    specialty: i < 30 ? 'Ginecologia' : 'TEXTO_PRIVADO',
+    unit: 'TEXTO_PRIVADO',
+    requested: new Date(date),
+    attended: i < 30 ? new Date(date) : null,
+    detail: {},
+  }))
+  await db.$transaction([
+    db.user.createMany({ data: people }),
+    db.consent.createMany({
+      data: people.map(({ id: userId }) => ({ userId, purposes: ['waits', 'barriers', 'dignity'] })),
+    }),
+    db.susJourney.createMany({ data: journeys }),
+    db.susStep.createMany({ data: steps }),
+    db.susBarrier.createMany({
+      data: steps.map(({ id: stepId }, i) => ({
+        stepId,
+        choices: i < 40 ? [1, 3] : [12],
+        reported: new Date(date),
+        answers: [],
+      })),
+    }),
+    db.dignity.createMany({
+      data: users.map(({ id: userId }, i) => ({
+        userId,
+        month: date.slice(0, 7),
+        answers: [i < 30 ? 'Sim' : 'Não', '', '', '', ''],
+      })),
+    }),
+  ])
+  const timings: number[] = []
+  for (let i = 0; i < 21; i++) {
+    const t = performance.now()
+    const res = await send(observation, undefined, cookie)
+    if (i) timings.push(performance.now() - t)
+    expect(res.status).toBe(200)
+    expect(JSON.stringify(res.data)).not.toContain('TEXTO_PRIVADO')
+    expect(res.data.stats).toMatchObject({
+      requests: 60,
+      pending: 30,
+      done: 30,
+      median: 0,
+      openMedian: 0,
+      barriers: 40,
+    })
+    expect(res.data.groups.dignity[0]).toMatchObject({ base: 60, people: 30, percent: 50 })
+  }
+  timings.sort((a, b) => a - b)
+  console.log(
+    'Fastify + PostgreSQL, 20 consultas após aquecimento, ms',
+    JSON.stringify({ mediana: (timings[9] + timings[10]) / 2, p95: timings[18] }),
+  )
+})

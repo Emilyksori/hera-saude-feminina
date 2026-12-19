@@ -133,3 +133,17 @@ Os casos compartilham execuções quando uma mesma sequência verifica vários r
 | HERA AI | [CT-SUS-037 · Consentimento específico](casos_de_teste_hera_sus.md#ct-sus-037) | [SUS 17](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 17](../evidencias/hera-sus/sus.txt#L27) |
 | Interface | [CT-SUS-038 · Paletas e larguras](casos_de_teste_hera_sus.md#ct-sus-038) | [SUS 18](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 18](../evidencias/hera-sus/sus.txt#L28) |
 | Legado | [CT-SUS-039 · Acompanhamento rápido](casos_de_teste_hera_sus.md#ct-sus-039) | [SUS 19](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 19](../evidencias/hera-sus/sus.txt#L29) |
+
+## Etapa 07 · HERA Insights e Barreiras
+
+| Requisito | Casos | Implementação e evidência |
+| --- | --- | --- |
+| Gestão e isolamento dos papéis | CT-INS-001 a 008 | auth, journal e observatory · [integração](../evidencias/hera-insights/integracao.txt) |
+| Supressão, filtros e território | CT-INS-009 a 016, 021, 027 e 028 | indicator-engine e observatory · [unidades](../../backend/tests/insights.test.ts) |
+| Saúde, esperas e categorias | CT-INS-017 a 020, 022 a 026 e 029 | indicator-engine · [metodologia](../../docs/METODOLOGIA_INDICADORES.md) |
+| Demo, mapa e navegação | CT-INS-030 a 035, 038 e 040 | insights-demo e gestao · [Cypress](../evidencias/hera-insights/regressao.txt) |
+| Arquivos protegidos | CT-INS-036 e 037 | gestao e PDF local · [exportações](../evidencias/hera-insights/) |
+| Massa e latência | CT-INS-039 | benchmark-insights · [desempenho](desempenho_hera_insights.md) |
+| Decisões, versões e revogação | CT-BAR-001 a 005 | contributions e barreiras · [PostgreSQL](../../backend/tests/integration.test.ts) |
+| Respostas, encerramentos e dignidade | CT-BAR-006 a 016 | sus-engine, jornada e contributions · [navegador](../../cypress/e2e/barreiras.cy.js) |
+| Persistência e sessão | CT-BAR-017 | persistence · [reinício](../evidencias/hera-insights/persistencia.txt) |

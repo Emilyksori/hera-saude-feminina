@@ -15,6 +15,7 @@ test('Scripts da interface têm sintaxe válida', async () => {
     'support',
     'community',
     'gestao',
+    'barreiras',
     'care',
     'hera-ai',
   ])

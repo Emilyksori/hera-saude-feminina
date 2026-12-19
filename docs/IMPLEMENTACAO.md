@@ -77,3 +77,13 @@ A migration [202612190007_sus](../backend/prisma/migrations/202612190007_sus/mig
 Primeiro aplicamos a migration em `hera_test`. No desenvolvimento, geramos um `pg_dump -Fc` em diretório privado fora do repositório e verificamos SHA-256, inventário e leitura integral pelo pg_restore. Não houve restauração em outro banco. Recriamos apenas backend e frontend de desenvolvimento. O PostgreSQL ficou no mesmo container. Após a migration, comparamos contagens e hashes das linhas ordenadas das 13 tabelas anteriores excluindo a nova coluna. O banco ficou com sete migrations aplicadas e os dados conferiram.
 
 Veja o [plano](../qa/docs/plano_de_testes.md), a [execução](../qa/docs/controle_de_execucao.md#hera-sus), os [casos CT-SUS](../qa/docs/casos_de_teste_hera_sus.md) e o [roteiro manual](TESTES.md#roteiro-manual-na-pilha-de-teste). A verificação de persistência com recriação do PostgreSQL ocorreu apenas na pilha de teste. Não houve publicação, mudança de DNS, envio ao Git remoto ou alteração da VPS.
+
+## Etapa 07 · Insights e Barreiras
+
+Integração direta na raiz sobre c2d77c4. O cadastro continua sem papéis privilegiados. A verificação de sessão restringe as rotas de gestão. As rotas da titular usam o verificador de propriedade do Care e a relação etapa → jornada → titular. A API antiga de atividade do diário mantém a autorização anterior. As novas rotas estão no Swagger.
+
+A migration 008 acrescenta ao Consent as finalidades com lista inicial vazia, versão e código municipal. ConsentDecision guarda decisões imutáveis pela API. SusStep ganha data e resultado de encerramento. SusBarrier tem uma resposta por etapa e Dignity uma por titular e mês. Os índices cobrem data do pedido, data da resposta e competência. A migration transacional não remove colunas ou tabelas. Foi aplicada primeiro na pilha isolada e no banco hera_test.
+
+No desenvolvimento, antes da 008 fizemos pg_dump em formato custom em pasta privada fora do projeto. SHA-256, inventário e leitura integral com pg_restore foram conferidos. Não houve restauração em outro banco. Após a migration, 17 tabelas tiveram contagem e resumo de linhas ordenadas idênticos, desconsiderando apenas colunas novas. O PostgreSQL permaneceu ativo. O backend e o frontend foram atualizados localmente e a demonstração opcional foi habilitada com a configuração da IA local preservada. [Estado verificado](../qa/evidencias/hera-insights/desenvolvimento.txt).
+
+O [observatório](HERA_INSIGHTS.md) usa categorias fechadas, consulta por mês e autorização vigente. Seu motor comum e a [política de publicação](METODOLOGIA_INDICADORES.md) atendem mapa, painel e arquivos. A [experiência da titular](HERA_BARREIRAS.md) é voluntária. A demo fica em memória e não cria contas no banco.

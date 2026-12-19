@@ -131,3 +131,4 @@ dialog:has(.vision){width:min(680px,95%)}
 body[data-theme="0"] #susContent :is(.between>h2,.between>.link,.between>small,.stack>h2):not(.card *),
 body[data-theme="0"] #susContent>.careLoading{color:#fff7ef}
 body[data-theme="0"] #susContent>.between>.link:focus-visible{outline:3px solid #fff7ef}
+#survey [hidden],#contribution [hidden]{display:none}

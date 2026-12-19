@@ -1,0 +1,45 @@
+
+> hera-hackathon@1.0.0 build
+> prisma generate && tsc && node --check public/app.js
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from backend/prisma/schema.prisma.
+
+✔ Generated Prisma Client (v7.10.1) to ./node_modules/@prisma/client in 141ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+
+
+> hera-hackathon@1.0.0 test
+> node --test scripts/site.test.mjs && vitest run backend/tests/unit.test.ts backend/tests/care.test.ts backend/tests/ai.test.ts backend/tests/sus.test.ts backend/tests/insights.test.ts
+
+✔ Scripts da interface têm sintaxe válida (9.402391ms)
+✔ Servidor entrega os arquivos da HERA e do OCR (299.31253ms)
+✔ Vision serve módulos PDF locais com MIME de JavaScript (6.88063ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 379.435574
+
+ RUN  v4.1.12 .
+
+
+ Test Files  5 passed (5)
+      Tests  67 passed (67)
+   Start at  17:30:25
+   Duration  457ms (transform 315ms, setup 0ms, import 979ms, tests 195ms, environment 1ms)
+
+
+> hera-hackathon@1.0.0 lint
+> eslint backend public/*.js scripts cypress
+
+
+> hera-hackathon@1.0.0 typecheck
+> tsc --noEmit
+

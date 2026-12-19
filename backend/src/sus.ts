@@ -27,11 +27,12 @@ function present(s: SusStep, now: string) {
   return {
     ...s,
     requested,
+    closed: iso(s.closed),
     scheduled: iso(s.scheduled),
     attended,
     reminder: iso(s.reminder),
     status: stepState(s),
-    days: s.kind === 'Necessidade' ? null : waitDays(requested, attended ?? now),
+    days: s.kind === 'Necessidade' ? null : waitDays(requested, attended ?? iso(s.closed) ?? now),
   }
 }
 const mismatch = () => error(409, 'A jornada mudou. Reabra para conferir.')
@@ -112,7 +113,7 @@ export function susRoutes(
           updatedAt: true,
           _count: { select: { steps: true } },
           steps: {
-            where: { attended: null },
+            where: { attended: null, closed: null },
             select: { reminder: true, scheduled: true, kind: true, name: true },
             orderBy: [{ reminder: 'asc' }, { scheduled: 'asc' }, { requested: 'asc' }],
           },
@@ -192,10 +193,24 @@ export function susRoutes(
       x = stepInput.parse(req.body)
     if (!validDates(x, today()))
       throw error(400, 'Confira as datas da solicitação, agendamento, realização, lembrete e retorno.')
-    const { id, version, stepId, from, requested, scheduled, attended, reminder, note, after, ...fields } = x
+    const {
+      id,
+      version,
+      stepId,
+      from,
+      requested,
+      scheduled,
+      attended,
+      closed,
+      reminder,
+      note,
+      after,
+      ...fields
+    } = x
     return db.$transaction(async (tx) => {
       const dates = {
         scheduled: day(scheduled),
+        closed: day(closed),
         attended: day(attended),
         reminder: day(reminder),
         requested: new Date(requested),
@@ -234,7 +249,7 @@ export function susRoutes(
       { page } = pages.parse(req.query),
       now = today()
     const where = { journey: { userId, status: 'Ativa' }, kind: { not: 'Necessidade' } }
-    const [items, total, waiting, oldest] = await db.$transaction([
+    const [items, total, waiting, oldest, completed] = await db.$transaction([
       db.susStep.findMany({
         where,
         ...slice(page),
@@ -242,15 +257,17 @@ export function susRoutes(
         include: { journey: { select: { title: true } } },
       }),
       db.susStep.count({ where }),
-      db.susStep.count({ where: { ...where, attended: null } }),
-      db.susStep.aggregate({ where: { ...where, attended: null }, _min: { requested: true } }),
+      db.susStep.count({ where: { ...where, closed: null, attended: null } }),
+      db.susStep.aggregate({ where: { ...where, closed: null, attended: null }, _min: { requested: true } }),
+      db.susStep.count({ where: { ...where, attended: { not: null } } }),
     ])
     return {
       page,
       size,
       total,
       waiting,
-      completed: total - waiting,
+      completed,
+      ended: total - waiting - completed,
       longest: oldest._min.requested ? waitDays(iso(oldest._min.requested)!, now) : null,
       items: items.map(({ journey, ...x }) => {
         const { detail: _, ...item } = present(x, now)

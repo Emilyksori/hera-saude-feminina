@@ -141,3 +141,20 @@ Execução em 19/12/2026 sobre a base `82e4183`. Node 24.19.0, PostgreSQL 17, Cy
 Amostras do [painel](../evidencias/hera-sus/sus-painel.png), [Localiza](../evidencias/hera-sus/sus-localiza.png) e linha do tempo em [360](../evidencias/hera-sus/sus-360-tema-0.png), [390](../evidencias/hera-sus/sus-390-tema-1.png), [430](../evidencias/hera-sus/sus-430-tema-2.png), [768](../evidencias/hera-sus/sus-768-tema-2.png) e [1280 px](../evidencias/hera-sus/sus-1280-tema-3.png). As capturas são amostras. O Electron pode ajustar a resolução do arquivo. A largura foi medida no DOM em quatro paletas e cinco larguras em cada uma das duas telas.
 
 Os logs tiveram caminhos locais abreviados e sequências de cor removidas. Permanecem avisos de depreciação de pg e ESLint 9 e de scripts de instalação do npm. A leitura do PDF na automação confere o arquivo gerado. A abertura sem rede em leitor externo, teclado e leitor de tela em aparelho físico, GPS real, Safari e carga na VPS continuam pendentes.
+
+## Etapa 07 · HERA Insights e Barreiras
+
+19/12/2026, base c2d77c4, Node 24.19.0, PostgreSQL 17 e Cypress 15.21.2 em Electron. Sob a [matriz da etapa](matriz_rastreabilidade.md#etapa-07--hera-insights-e-barreiras), os [40 CT-INS e 17 CT-BAR](casos_de_teste_hera_insights.md) são verificações agrupadas nos testes abaixo. Os 51 testes da recuperação não foram somados novamente.
+
+| Conjunto | Anteriores | Novos | Passaram | Evidência |
+| --- | ---: | ---: | ---: | --- |
+| Servidor estático e unidades | 51 | 19 | 70 | [Build, testes, lint e tipos](../evidencias/hera-insights/local.txt) |
+| Integração em hera_test | 18 | 8 | 26 | [PostgreSQL](../evidencias/hera-insights/integracao.txt) |
+| Cypress padrão em 3300 | 20 | 8 | 28 | [Sete especificações](../evidencias/hera-insights/regressao.txt) |
+| Cypress sem adaptador de IA | 1 | 0 | 1 | [Offline](../evidencias/hera-insights/offline.txt) |
+| Cypress com Ollama local | 1 | 0 | 1 | [Qwen3](../evidencias/hera-insights/ollama.txt) |
+| **Total único** | **91** | **35** | **126** | **Sem falhas na rodada final** |
+
+A [persistência](../evidencias/hera-insights/persistencia.txt) passou após reinício, recriação e novo login. O [painel foi repetido](../evidencias/hera-insights/painel.txt) após ajuste da grade em desktop. A instalação foi feita com npm ci offline, setup preservando .env e geração do Prisma. A conferência dos 27 arquivos passou em [3300](../evidencias/hera-insights/arquivos.txt) e [3000](../evidencias/hera-insights/desenvolvimento.txt). O ambiente de teste foi [parado sem excluir os volumes](../evidencias/hera-insights/parada.txt).
+
+Amostras da [visão geral](../evidencias/hera-insights/insights-geral.png), [mapa](../evidencias/hera-insights/insights-mapa.png), [celular](../evidencias/hera-insights/insights-360.png), [questionário](../evidencias/hera-insights/barreiras-360.png), [PDF](../evidencias/hera-insights/HERA_Insights_DEMO_2026-12_BR.pdf), [CSV](../evidencias/hera-insights/HERA_Insights_DEMO_2026-12_BR.csv) e [PNG](../evidencias/hera-insights/HERA_Insights_DEMO_2026-12_BR.png). Caminhos locais nos logs foram abreviados. Veja [ocorrências](bugs_encontrados.md#etapa-07--hera-insights-e-barreiras) e [desempenho](desempenho_hera_insights.md).

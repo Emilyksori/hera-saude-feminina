@@ -177,3 +177,20 @@ Tipos permitidos incluem Necessidade, Consulta, Encaminhamento, Exame e Retorno.
 A API rejeita entrada inválida com 400, falta de sessão com 401, origem ou perfil indevido com 403, detalhe ausente ou alheio com 404 e edição conflitante ou seleção indisponível com 409. Limite de tráfego retorna 429 e indisponibilidade do catálogo ou do serviço retorna 503. Não há rota de exclusão de jornada ou sincronização com o governo.
 
 O resumo do Care também aceita `frequency` booleano, `allergies` até 400 caracteres e `info` até 800. O texto adicional só entra quando preenchido e não integra o prompt da IA.
+
+## Etapa 07
+
+As operações da titular exigem papel USER, sessão e propriedade no servidor. POST usa JSON, origem autorizada e X-Hera. Versão zero cria, versões posteriores precisam coincidir com a atual. Uma gravação bem-sucedida devolve a nova versão. Entrada inválida retorna 400, ausência de sessão 401, papel proibido 403, etapa inexistente ou de outra titular 404 e conflito de versão 409. Os parâmetros de consulta aceitos pelo observatório são fechados.
+
+| Rota | Contrato |
+| --- | --- |
+| GET /api/contribution?page=1 | Decisão vigente, município, versão e dez decisões por página, da mais nova para a mais antiga |
+| POST /api/contribution | Objeto com version, purposes sem duplicatas e municipality. Finalidades possíveis são symptoms, waits, barriers, phase, age, place e dignity. Apenas place exige o código municipal de seis dígitos do índice CNES. Nos demais casos envie null. Lista vazia revoga todas as novas finalidades |
+| GET /api/sus/barrier?stepId=UUID | Resposta da etapa, ou versão zero sem escolhas |
+| POST /api/sus/barrier | stepId, version, removed, choices e answers. Escolhas 0 a 11 seguem a ordem do [questionário](HERA_BARREIRAS.md). 12 significa sem dificuldades e 13 significa recusa. As duas são exclusivas. A recusa exige respostas vazias. Para excluir envie removed verdadeiro, choices vazio e cinco strings vazias |
+| GET e POST /api/dignity | Consulta no mês corrente. POST recebe version e answers. Em ambos os questionários, answers contém cinco strings na ordem das perguntas, cada uma Sim, Não, Prefiro não responder ou vazia |
+| POST /api/sus/steps | O par opcional outcome e closed indica Cancelada ou Interrompida com data de encerramento entre solicitação e hoje. Incompatível com atendimento, lembrete e Necessidade. GET /api/sus/waits acrescenta ended para encerramentos sem atendimento |
+| GET /api/observatory | MANAGER ou ADMIN. Exige month no formato AAAA-MM, de 2000 até o mês local. Aceita uf e city apenas com a UF correspondente. Exemplo de filtro territorial em SP com city=355220 |
+| GET /api/demo/observatory | Mesmos filtros, somente leitura sintética com HERA_DEMO=1 fora de produção. Nenhuma consulta a contas. Fora desse modo responde 404 |
+
+Para gestão, GET /api/state devolve apenas role. O observatório devolve demo, month, through, reference, filtros, stats, groups, series, states, cities, cnes e catalogDate. Cada item de grupo contém label, people, base, count e percent. Valores protegidos ou ausentes são nulos. A lista de municípios só aparece preenchida na UF selecionada. A consulta antiga GET /api/insights não habilita o observatório. Relatórios são montados no navegador a partir de nova consulta aos agregados. Veja [fórmulas e supressão](METODOLOGIA_INDICADORES.md).

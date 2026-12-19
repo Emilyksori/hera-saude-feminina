@@ -24,3 +24,9 @@ Use Node 24, PostgreSQL 17 no projeto Compose `hera-test`, banco `hera_test`, mo
 Registre separadamente testes, repetições, persistência, validações externas e [ocorrências](bugs_encontrados.md#hera-sus). Antes da migration de desenvolvimento, confira a soma SHA-256, o inventário e a leitura integral do backup. Compare o conteúdo anterior após a mudança. Verifique saúde, Swagger e arquivos em 3000. Guarde os relatórios sanitizados no [controle](controle_de_execucao.md#hera-sus).
 
 A avaliação em hardware móvel, teclado e leitor de tela, Safari, GPS físico, abertura do PDF em leitor sem rede e a medição de carga na VPS são verificações complementares. Marque como pendente o que não foi executado.
+
+## Etapa 07 · HERA Insights e Barreiras
+
+Executar os [57 casos de verificação](casos_de_teste_hera_insights.md) agrupados por objetivo. Usar as fixtures sintéticas da suíte, aplicação isolada em 3300, banco hera_test para integração e instância de demonstração sem persistência. Antes de qualquer alteração em desenvolvimento exigir backup verificável, conforme [implementação](../../docs/IMPLEMENTACAO.md#etapa-07--insights-e-barreiras).
+
+A regressão inclui os 91 cenários anteriores, permissões por papel, concorrência e revogação, testes de grupos limítrofes e complementos, renderização, relatórios e persistência. Bloqueiam a entrega a leitura individual pela gestão, a promoção pelo perfil, a gravação de dados sintéticos na base de desenvolvimento e uma regressão funcional confirmada. A [metodologia](../../docs/METODOLOGIA_INDICADORES.md) orienta a revisão de fórmulas. Repetir teclado e telas pequenas em navegadores e aparelhos físicos antes do uso institucional.

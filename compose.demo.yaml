@@ -1,0 +1,4 @@
+services:
+  backend:
+    environment:
+      HERA_DEMO: "1"

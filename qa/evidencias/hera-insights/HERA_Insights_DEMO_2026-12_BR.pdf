@@ -1,0 +1,69 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1732 >>
+stream
+0.22 0.15 0.25 rg 0 772 595 70 re f 1 1 1 rg BT /F1 17 Tf 42 800 Td (HERA Insights    /    DEMO - Dados sintéticos) Tj ET
+0.22 0.15 0.25 rg BT /F1 10 Tf 42 36 Td (Agregados protegidos     /     1 de 1) Tj ET
+BT /F1 11 Tf 0.27 0.08 0.17 rg 42 740 Td 18 TL
+(Ambiente de demonstração - dados sintéticos / ) Tj T*
+(CNES local de 18/12/2026) Tj T*
+(Período 2026-12 · Brasil · referência 19/12/2026) Tj T*
+(Gerado em 19/12/2026, 17:34:39 \(São Paulo\)) Tj T*
+(Dados autorrelatados. Não representam filas ) Tj T*
+(oficiais do SUS.) Tj T*
+(Contagens em grupos de cinco, com pelo menos dez ) Tj T*
+(pessoas distintas e proteção de complementos. ) Tj T*
+(Traço indica ausência ou supressão, nunca zero.) Tj T*
+(Pedidos por mês da solicitação. Espera até ) Tj T*
+(atendimento ou referência. Percentuais sobre ) Tj T*
+(pessoas arredondadas, com múltiplas respostas.) Tj T*
+(Amostra voluntária da HERA, sem estimativa de ) Tj T*
+(prevalência ou previsão de atendimento.) Tj T*
+() Tj T*
+(Participantes autorizadas · 9.985 pessoas) Tj T*
+(Ativas no mês · 3.070 pessoas) Tj T*
+(Sintomas recorrentes · 600 pessoas) Tj T*
+(Solicitações · 1.655 pedidos) Tj T*
+(Aguardando · 1.045 pedidos) Tj T*
+(Atendimentos realizados · 565 pedidos) Tj T*
+(Mediana concluída · 5 dias) Tj T*
+(Mediana em aberto · 5 dias) Tj T*
+(Relataram barreiras · 730 pessoas) Tj T*
+(Estabelecimentos CNES · 49.005 unidades) Tj T*
+(Participantes do diário · 2.125 pessoas) Tj T*
+(Responderam sobre barreiras · 1.275 pessoas) Tj T*
+(Canceladas · 20 pedidos) Tj T*
+(Interrompidas · 20 pedidos) Tj T*
+(Percentil 75 · 10 dias) Tj T*
+(Percentil 90 · 10 dias) Tj T*
+() Tj T*
+(Medianas a partir de 20 participantes, P75 com ) Tj T*
+(40 e P90 com 100. Aproximação em cinco dias.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000338 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2121
+%%EOF

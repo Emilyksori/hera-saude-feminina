@@ -1,0 +1,49 @@
+SERVICE    STATUS                    PORTS
+backend    Up 36 seconds (healthy)   127.0.0.1:4000->4000/tcp
+frontend   Up 30 seconds (healthy)   127.0.0.1:3000->3000/tcp
+postgres   Up 34 minutes (healthy)   5432/tcp
+Datasource "db": PostgreSQL database "hera", schema "public" at "postgres:5432"
+
+8 migrations found in prisma/migrations
+
+Database schema is up to date!
+ok
+{"ok":true}
+contribution [ 'get', 'post' ]
+sus/barrier [ 'get', 'post' ]
+dignity [ 'get', 'post' ]
+observatory [ 'get' ]
+demo/observatory [ 'get' ]
+Demonstração sintética true 27 UFs
+Gestão anônima HTTP 401
+
+> hera-hackathon@1.0.0 verificar
+> node scripts/verify.mjs http://localhost:3000
+
+OK index.html
+OK style.css
+OK account.js
+OK support.js
+OK community.js
+OK app.js
+OK sus.js
+OK jornada.js
+OK localiza.js
+OK gestao.js
+OK barreiras.js
+OK insights.css
+OK uf-ibge.json
+OK care.js
+OK hera-ai.js
+OK visao.js
+OK vision-parser.js
+OK vision-reader.js
+OK vision-charts.js
+OK ocr/por.traineddata
+OK ocr/pdf.min.mjs
+OK ocr/pdf.worker.min.mjs
+OK ocr/tesseract.min.js
+OK ocr/worker.min.js
+OK ocr/tesseract-core-lstm.js
+OK ocr/tesseract-core-lstm.wasm
+OK ocr/eng.traineddata

@@ -63,3 +63,15 @@ Consulte [instalação, privacidade e medições](docs/HERA_AI.md), [testes isol
 Em **SUS**, abra uma jornada, registre etapas e consulte **Minha espera**. Os prazos vêm das datas que você informa. O HERA Localiza usa uma cópia local de dados públicos do CNES e do IBGE. A cobertura é parcial. Confirme acesso, referência e horários com a rede municipal. Não há conexão com filas oficiais ou necessidade de Ollama.
 
 O catálogo já está em `backend/data/cnes.pack`. Faça backup verificável do PostgreSQL antes de atualizar uma instalação existente. A migration `202612190007_sus` é incremental. Consulte [arquitetura, fontes e atualização](docs/HERA_SUS.md), [API](docs/API.md#hera-sus) e [roteiro isolado](docs/TESTES.md#qa-do-hera-sus).
+
+## Etapa 07 · HERA Insights e Barreiras
+
+Abra o [observatório sintético](http://localhost:3000/#demo) na pilha local com a opção de demonstração. Para uma instalação existente, faça backup verificável antes da migration incremental `202612190008_observatorio`. Em ambiente preparado, use Node 24 e execute na raiz.
+
+```sh
+docker compose -f compose.yaml -f compose.override.yaml -f compose.demo.yaml up -d --build --wait
+```
+
+A demonstração calcula dados de 10.000 participantes sintéticas em memória e dispensa Ollama. Se já usa a IA local configurada, inclua também `-f compose.ai.yaml` antes de `up` para preservar o adaptador. A titular encontra as perguntas em **SUS** e as autorizações em **Perfil e configurações**. O painel real exige papel de gestão atribuído previamente.
+
+Consulte [Insights](docs/HERA_INSIGHTS.md), [Barreiras](docs/HERA_BARREIRAS.md), [metodologia](docs/METODOLOGIA_INDICADORES.md), [roteiro de QA](docs/TESTES.md#etapa-07) e [evidências](qa/evidencias/hera-insights/).
