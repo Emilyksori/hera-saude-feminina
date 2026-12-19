@@ -75,3 +75,15 @@ dialog:has(.vision){width:min(680px,95%)}
 @keyframes carePulse{to{background-position:200%}}
 @media(prefers-reduced-motion:no-preference){.careTrack i{transform-origin:left;animation:careGrow .45s ease-out}.careLoading{animation:carePulse 1.8s linear infinite}}
 @media(max-width:780px){.careColumns{grid-template-columns:minmax(0,1fr)}.careFilters div{flex-basis:100%}}
+
+/* HERA AI */
+#heraAI,#aiSelection,#aiStep,#aiResult{min-width:0;overflow-wrap:anywhere}
+#heraAI .careFlower{border-radius:50%;max-width:74px}
+.aiItems{max-height:240px;overflow:auto;padding:6px}
+.aiItems label{min-height:42px}
+#heraAI label.row{align-items:flex-start}
+#heraAI input[type=checkbox]{flex-shrink:0}
+#heraAI button:disabled{opacity:.55;cursor:not-allowed}
+#aiText{min-height:300px;line-height:1.5}
+.aiWorking{padding:14px;border-radius:16px;background:linear-gradient(100deg,var(--soft),white,var(--soft));background-size:200%}
+@media(prefers-reduced-motion:no-preference){.aiWorking{animation:carePulse 1.8s linear infinite}}

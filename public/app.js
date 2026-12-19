@@ -166,7 +166,6 @@ let s = {},
   options = {},
   question = '',
   pendingPhoto,
-  preview,
   historyTab = 0,
   source = 0
 function avatar(size = 43) {
@@ -199,6 +198,7 @@ async function finish(t) {
   if (await save()) toast(t)
 }
 function render() {
+  aiReset()
   document.body.classList.toggle('companion', page === 8)
   if (page === 8) return renderCompanion()
   document.body.classList.toggle('manager', page === 11)
@@ -890,16 +890,15 @@ function updateReport() {
   let q = $('#question').value.trim()
   if (q) lines.push('', 'Perguntas', q)
   lines.push('', 'Relato pessoal. Sem triagem ou diagnóstico.')
-  preview = lines.join('\n')
-  $('#preview').textContent = preview
+  $('#preview').textContent = lines.join('\n')
 }
 function pdf() {
   const draft = $('#consultationDraft')
   if (draft) {
     if (!draft.value.trim()) return toast('Revise o resumo antes de baixar.')
-    preview = draft.value
     pdfBars = []
   } else updateReport()
+  const preview = draft ? draft.value : $('#preview').textContent
   let lines = preview.split('\n').flatMap((l) => l.match(/.{1,48}(?:\s|$)|.{1,48}/gu) || ['']),
     pages = [lines.splice(0, pdfBars.length ? 31 : 36)]
   while (lines.length) pages.push(lines.splice(0, 36))
@@ -927,6 +926,7 @@ function pdf() {
               .replaceAll('μ', 'µ')
               .replaceAll('≤', '<=')
               .replaceAll('≥', '>=')
+              .replaceAll('—', '-')
               .replace(/[^\x20-\xff]/gu, '?')
               .replace(/[()\\]/g, (x) => '\\' + x) +
             ') Tj T*',

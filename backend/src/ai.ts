@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { InvalidResponse, localModel, type LocalModel, type Prompt } from './ollama.js'
 
 // Somente a ordem de blocos pode mudar. Nunca repassamos o conteúdo ao provedor.
 export interface Provider {
@@ -52,4 +53,55 @@ export async function sectionOrder(
     }
   }
   return [...careSections]
+}
+
+// Um serviço por processo, sem fila. A recusa nunca impede a leitura do Care.
+export function localWriter(
+  provider: LocalModel | undefined = localModel(),
+  timeout = Number(process.env.HERA_AI_TIMEOUT_MS),
+) {
+  const budget = Number.isInteger(timeout) && timeout > 0 && timeout <= 60000 ? timeout : 45000
+  let busy = false
+  const calls = new Map<string, { n: number; until: number }>()
+  async function ready() {
+    if (!provider) return false
+    try {
+      return await provider.ready(AbortSignal.timeout(1500))
+    } catch {
+      return false
+    }
+  }
+  return {
+    ready,
+    async generate<T>(user: string, prompt: Prompt, signal: AbortSignal, validate: (value: unknown) => T) {
+      if (signal.aborted) return { reason: 'cancelled' } as const
+      if (!provider) return { reason: 'offline' } as const
+      if (busy) return { reason: 'busy' } as const
+      const now = Date.now()
+      for (const [key, counter] of calls) if (counter.until <= now) calls.delete(key)
+      const counter = calls.get(user) ?? { n: 0, until: now + 60000 }
+      calls.set(user, counter)
+      if (++counter.n > 6) return { reason: 'limit' } as const
+      busy = true
+      const deadline = AbortSignal.timeout(budget)
+      const stop = AbortSignal.any([signal, deadline])
+      try {
+        const cancelled = new Promise<never>((_, reject) =>
+          stop.addEventListener('abort', () => reject(Error('Interrompido')), { once: true }),
+        )
+        const value = await Promise.race([provider.write(prompt, stop), cancelled])
+        stop.throwIfAborted()
+        try {
+          return { text: validate(value) } as const
+        } catch {
+          return { reason: 'invalid' } as const
+        }
+      } catch (err) {
+        if (err instanceof InvalidResponse) return { reason: 'invalid' } as const
+        return { reason: signal.aborted ? 'cancelled' : deadline.aborted ? 'timeout' : 'offline' } as const
+      } finally {
+        busy = false
+      }
+    },
+  }
 }

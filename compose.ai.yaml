@@ -1,0 +1,16 @@
+# Complemento local para o Ollama nativo. Apenas o backend lê o socket.
+services:
+  backend:
+    environment:
+      CARE_LOCAL_AI: "true"
+      HERA_OLLAMA_SOCKET: /run/hera-ai/ollama.sock
+      HERA_OLLAMA_MODEL: ${HERA_OLLAMA_MODEL:-qwen3:4b}
+      HERA_AI_TIMEOUT_MS: ${HERA_AI_TIMEOUT_MS:-45000}
+    volumes:
+      - type: bind
+        source: ${HOME}/.local/share/hera-ai/run
+        target: /run/hera-ai
+        read_only: true
+        bind:
+          create_host_path: false
+

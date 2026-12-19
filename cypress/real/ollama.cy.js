@@ -1,0 +1,35 @@
+import { click, seed } from '../support/care.js'
+// Sem interceptação. O caso falha se o backend entregar o fallback.
+it('AI 18 · inferência local real nas três modalidades e PDF revisado', () => {
+  seed()
+  cy.get('#aiHealth').should('contain', 'IA local disponível')
+  for (const name of ['aiE1', 'aiE2', 'aiPain', 'aiDuration', 'aiImpact', 'aiX0'])
+    cy.get('[name=' + name + ']').check()
+  for (const goal of ['summary', 'explain', 'consultation']) {
+    cy.get('#aiGoal').select(goal)
+    click('Conferir seleção')
+    cy.get('#aiConsent').check()
+    cy.get('#aiGenerate').click()
+    cy.get('#aiProgress', { timeout: 62000 }).should('contain', 'Rascunho gerado por IA local')
+    cy.get('#aiText').should((el) => {
+      const text = el.val()
+      for (const term of ['4,5 mmol/L', '5/10', 'Cólica', 'Cansaço', '2 h']) expect(text).to.include(term)
+      for (const term of ['SEGREDO', 'PRIVADO', 'HDL', 'TEXTO OCR']) expect(text).not.to.include(term)
+      if (goal === 'consultation') expect(text).to.include('?')
+    })
+  }
+  cy.get('#aiText').should('have.attr', 'spellcheck', 'false')
+  cy.get('#aiText').type('{end} REVISAOLOCAL')
+  cy.screenshot('ai-consulta-real', { capture: 'viewport' })
+  click('Levar ao Passaporte')
+  cy.get('#consultationDraft').should((el) => expect(el.val()).to.include('REVISAOLOCAL'))
+  cy.get('#consultationDraft').should('have.attr', 'spellcheck', 'false')
+  click('Baixar PDF')
+  cy.readFile(Cypress.config('downloadsFolder') + '/HERA_Passaporte.pdf', 'latin1')
+    .should('include', 'REVISAOLOCAL')
+    .and('include', '4,5 mmol/L')
+    .and((pdf) => expect(pdf.replaceAll(') Tj T*\n(', '')).to.include('- 1 dia.'))
+    .and('not.include', 'SEGREDO')
+    .and('not.include', 'HDL')
+  cy.request('/api/state').its('body.revision').should('eq', 1)
+})

@@ -155,3 +155,38 @@ Confira o marcador de teste. Execute o bloco de integração na mesma sessão. U
 - Em **Preparar minha consulta**, selecione um episódio, um exame e uma pergunta. Deixe notas privadas desmarcadas. Gere, edite e baixe o PDF. Confira seu texto. Altere a seleção e verifique que o rascunho anterior desapareceu.
 
 O [controle de execução](../qa/docs/controle_de_execucao.md#hera-care), a [matriz](../qa/docs/matriz_rastreabilidade.md) e os [casos CT-CARE](../qa/docs/casos_de_teste_hera_care.md) distinguem automação, persistência e verificações manuais pendentes.
+
+## QA do HERA AI
+
+Use a [pilha isolada de 3300](#quando-as-portas-de-desenvolvimento-já-estiverem-ocupadas) com `CARE_LOCAL_AI=false`, SMTP vazio e o modelo fora do Compose. Confira `test: true` em 3300. Preserve a porta 3000 para desenvolvimento. Execute as verificações sem banco e o bloco de integração em `hera_test`. Consulte os [casos CT-AI](../qa/docs/casos_de_teste_hera_ai.md) e o [controle](../qa/docs/controle_de_execucao.md#hera-ai).
+
+### Testes sem inferência
+
+O Vitest injeta um provedor simulado ou usa um socket Unix temporário. O Cypress padrão intercepta respostas de IA nos testes de cancelamento e indisponibilidade. A especificação separada `offline` testa o backend sem adaptador, sem interceptação. Execute na mesma sessão de 3300.
+
+```sh
+npm test -- --reporter=verbose
+npm run test:e2e
+npm run test:e2e -- --config specPattern=cypress/real/offline.cy.js
+npm run test:persistence
+```
+
+O Cypress substitui as capturas na execução seguinte. Copie as evidências sintéticas antes de mudar de suíte. Se uma captura travar, confira os erros de `cy.screenshot()` e repita em uma cópia temporária com dependências instaladas por `npm ci`, preservando `CYPRESS_BASE_URL`. A persistência usa o Compose na raiz do projeto.
+
+### Testes com inferência local
+
+Com o [Ollama instalado](HERA_AI.md#instalação-no-arch-linux) e o Qwen3 disponível, mantenha as variáveis do roteiro de 3300 e o arquivo temporário `$ports`. Para medir a partida a frio, confirme que `status` lista o modelo instalado, mas não carregado. Se estiver em uso, aguarde sua liberação. O benchmark mede o adaptador diretamente, enquanto consulta a saúde do backend de teste. O último cenário percorre a aplicação inteira, sem interceptações.
+
+```sh
+bash scripts/ollama-local.sh start
+bash scripts/ollama-local.sh status
+node --import tsx scripts/benchmark-ai.mjs > /tmp/hera-benchmark-local.json
+bash scripts/ollama-local.sh status
+export COMPOSE_FILE="compose.yaml:compose.override.yaml:compose.ai.yaml:$ports"
+docker compose -p hera-test up -d --wait
+curl -fsS "$APP_ORIGIN/api/health/db"
+npm run test:e2e -- --config specPattern=cypress/real/ollama.cy.js
+docker compose -p hera-test stop
+```
+
+O cenário real exige origem Ollama nas três modalidades, confere fatos, edita e lê o PDF. A revisão da conta deve permanecer inalterada. Em caso de erro, pare apenas o projeto de teste e mantenha os volumes. Encerre a sessão de teste para descartar suas variáveis.

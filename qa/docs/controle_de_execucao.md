@@ -97,3 +97,24 @@ O Cypress verificou 20 combinações de largura e paleta no Care. Amostras da ja
 ⏳ Persistem as pendências físicas do Vision, incluindo câmera, iPhone e Safari. Também aguardam execução manual a leitura do Care com tecnologia assistiva e a revisão do PDF no Safari móvel. Nenhuma dessas verificações recebe aprovação por emulação.
 
 </details>
+
+## HERA AI
+
+**19/12/2026 · feature/fullstack-implementation** · Base Git `7bdad17` com alterações locais. Os [22 casos CT-AI](casos_de_teste_hera_ai.md) incluem 20 testes novos, uma verificação de persistência e um benchmark. As duas últimas verificações ficam fora do total da suíte.
+
+| Verificação | Resultado | Evidência |
+| --- | --- | --- |
+| Ambiente limpo | Node 24.19.0, npm ci pelo cache, setup, build, lint e typecheck concluídos em cópia temporária. | [Execução local](../evidencias/hera-ai/local.txt) |
+| Servidor e Vitest | 3 testes do servidor e 39 unitários, incluindo 13 novos. Transporte simulado, sem inferência. | [Resultados](../evidencias/hera-ai/local.txt#L62) |
+| Integração | 14 testes em hera_test, incluindo 2 novos com provedor simulado. Seis migrations em dia. | [Integração](../evidencias/hera-ai/integracao.txt) |
+| Cypress padrão | 14 cenários em Electron, incluindo 3 novos, com a aplicação em 3300. | [Regressão](../evidencias/hera-ai/regressao.txt) e [22 arquivos](../evidencias/hera-ai/arquivos-3300.txt) |
+| Cypress sem IA | 1 cenário adicional sem adaptador e sem interceptações. | [Sem Ollama](../evidencias/hera-ai/offline.txt) |
+| Cypress com IA real | 1 cenário adicional com as três modalidades, revisão e leitura do PDF. | [Ollama](../evidencias/hera-ai/ollama.txt) e [captura](../evidencias/hera-ai/ai-consulta-real.png) |
+| Total sem contar repetições | **72 aprovados**, correspondentes a 52 anteriores e 20 novos. | [Matriz](matriz_rastreabilidade.md#hera-ai) |
+| Persistência | Reinício e recriação em hera-test com preservação do volume, sessão e registros sintéticos após novo login. | [Execução](../evidencias/hera-ai/persistencia.txt) |
+| Benchmark | Sete respostas com os fatos verificados e alocação integral em GPU. | [Medições](../evidencias/hera-ai/benchmark-19.json), [GPU](../evidencias/hera-ai/gpu.txt) e [método](../../docs/HERA_AI.md#benchmark-local-de-19122026) |
+| Desenvolvimento | Três serviços saudáveis, banco atualizado, socket acessível, rota anônima recusada e 22 arquivos conferidos. | [Verificação em 3000](../evidencias/hera-ai/desenvolvimento.txt) |
+
+Na primeira rodada, duas capturas de tela de AI e Care excederam o limite de 30 s no Electron. A suíte completa passou na cópia temporária com os mesmos cenários e a mesma API. A causa do timeout permanece indeterminada. Os logs arquivados são da execução concluída, sem códigos de cor e com caminhos locais abreviados. Persistem os avisos de depreciação do pg e do ESLint 9 e o aviso do npm sobre scripts de instalação.
+
+O CT-AI-016 verificou largura em cinco tamanhos e quatro paletas. Amostras em [360](../evidencias/hera-ai/ai-360-tema-0.png), [390](../evidencias/hera-ai/ai-390-tema-1.png), [430](../evidencias/hera-ai/ai-430-tema-2.png), [768](../evidencias/hera-ai/ai-768-tema-2.png) e [1280 px](../evidencias/hera-ai/ai-1280-tema-3.png). O Electron pode ajustar a resolução da captura. Permanecem pendentes as verificações físicas em celular, Safari e leitor de tela. A execução usou apenas dados sintéticos. A pilha de teste foi parada com o volume preservado.

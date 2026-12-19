@@ -88,3 +88,33 @@ Somente `revision` e `end` são obrigatórios no esquema. Sem `start`, considera
 Erros incluem 400 para seleção inválida ou vazia, 401 para sessão ausente, 403 para perfil ou origem sem autorização, 409 para revisão divergente ou registros indisponíveis no recorte e 429 para excesso de requisições.
 
 O `PATCH /api/state` aceita `events[].phase` opcional ou nulo. Os códigos são 0 para ciclo, 1 para gestação, 2 para pós-parto, 3 para menopausa e 4 para saúde geral. Ao substituir a coleção, preserve o valor dos episódios existentes.
+
+## HERA AI
+
+As três rotas são exclusivas da titular autenticada, sem parâmetros na URL. As escritas exigem a origem configurada, JSON e `X-Hera: 1`. Todas as respostas usam `Cache-Control: no-store`. A API não aceita instruções livres, URLs de provedor nem identificador de conta no corpo.
+
+| Operação | Contrato |
+| --- | --- |
+| `GET /api/ai/health` | Retorna `available` booleano. Verifica se o modelo está na lista local sem iniciar uma geração. |
+| `POST /api/ai/preview` | Valida a seleção abaixo. Retorna `records` para revisão, `facts` com contagens, `insufficient`, `ticket` e `expires` em milissegundos Unix. A prévia não consulta o modelo. |
+| `POST /api/ai/generate` | Repita a seleção exata com `ticket`, `expires` e `consent: true`. Retorna `text` e `source` igual a `ollama` ou `care`. No segundo caso, `reason` indica `insufficient`, `offline`, `invalid`, `timeout`, `busy` ou `limit`. |
+
+Exemplo sintético de prévia. Use a revisão e as posições de exames da sessão atual, a partir de zero. Os identificadores dos episódios são positivos.
+
+```json
+{
+  "goal": "consultation",
+  "revision": 1,
+  "start": "2026-01-01",
+  "end": "2026-01-31",
+  "eventIds": [1],
+  "examPositions": [0],
+  "fields": ["duration", "pain", "impact"]
+}
+```
+
+Todos os campos são obrigatórios. Escolha `summary`, `consultation` ou `explain`. As datas são inclusivas, de 1900-01-01 até hoje em São Paulo. Cada lista de registros aceita no máximo 100 itens distintos. Escolha pelo menos um item entre ambas. Use `fields: []` para omitir detalhes opcionais.
+
+A assinatura da prévia vale dez minutos no processo que a criou. A geração relê a seleção e confere titular, revisão, período, objetivo, campos, conteúdo e validade. Mudanças exigem nova prévia. Cada solicitação requer o aceite. O ticket não é de uso único. Para cancelar, interrompa a requisição. A desconexão interrompe a espera e descarta o retorno.
+
+Erros HTTP incluem 400 para dados inválidos ou falta de aceite, 401 sem sessão, 403 sem permissão, 409 para divergência ou expiração e 429 acima de 15 solicitações de geração por minuto por IP. O limite interno de seis tentativas por minuto por conta retorna o texto por regras. Ver [arquitetura e limites](HERA_AI.md).

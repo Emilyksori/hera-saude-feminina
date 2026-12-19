@@ -40,7 +40,7 @@ const interval = (end: string, start?: string) => ({
   gte: start ? new Date(start) : undefined,
   lte: new Date(end),
 })
-async function owner(req: FastifyRequest) {
+export async function owner(req: FastifyRequest) {
   const u = await account(req)
   if (u.role !== 'USER') throw error(403, 'Acesso reservado à titular.')
   return u.id

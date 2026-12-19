@@ -44,3 +44,16 @@ Abra [localhost:3000](http://localhost:3000) com a origem padrão. O endereço d
 - [Preparação da futura VPS HostGator](deploy/VPS.md)
 
 Os scripts clássicos são carregados na ordem de `public/index.html`. Mantenha as ilustrações, animações e o conteúdo de `public/ocr/`, inclusive suas licenças. O calendário usa `America/Sao_Paulo`. O [HERA Vision](docs/HERA_VISION.md) lê imagens e PDFs no navegador, com OCR em português e inglês. A usuária revisa e seleciona os resultados antes de salvar. A geração do passaporte também é local.
+
+## HERA AI local
+
+Em **Início → HERA Care → Ver análise completa → HERA AI**, escolha os registros e confira a prévia antes de autorizar cada geração. O resumo, a preparação da consulta e a explicação usam o Qwen3 4B local quando habilitado. O Care continua funcionando por regras sem o modelo.
+
+Com o Ollama nativo e o modelo já instalados, execute os comandos abaixo após entrar no Arch Linux.
+
+```sh
+bash scripts/ollama-local.sh start
+docker compose -f compose.yaml -f compose.override.yaml -f compose.ai.yaml up -d --wait
+```
+
+Consulte [instalação, privacidade e medições](docs/HERA_AI.md), [testes isolados](docs/TESTES.md#qa-do-hera-ai) e [casos CT-AI](qa/docs/casos_de_teste_hera_ai.md). O Compose padrão mantém a IA desativada.

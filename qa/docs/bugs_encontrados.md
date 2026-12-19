@@ -40,3 +40,11 @@ As ocorrências foram identificadas durante a implementação e a revisão do c�
 A primeira ocorrência foi observada na revisão visual e a segunda na revisão do motor. As evidências arquivadas mostram a versão corrigida.
 
 </details>
+
+## HERA AI
+
+| ID | Reprodução ou observação | Tratamento | Evidência |
+| --- | --- | --- | --- |
+| BUG-AI-001 | O adaptador classificava JSON quebrado, ferramenta e resposta truncada como serviço fora do ar. | Corrigido. O transporte distingue resposta inválida de socket indisponível. Ambos preservam o texto por regras. | [CT-AI-020](../evidencias/hera-ai/local.txt#L74) |
+| BUG-AI-002 | O filtro de caracteres do PDF convertia o travessão antes da quantidade de dias em interrogação. | Corrigido. O PDF usa hífen para esse caractere. O teste real lê o texto exportado e verifica o separador. | [CT-AI-018](../evidencias/hera-ai/ollama.txt#L24) e [asserção](../../cypress/real/ollama.cy.js) |
+| QA-AI-001 | A primeira execução do Cypress excedeu 30 s em duas capturas, nos cenários de paletas de AI e Care. | Intermitência de ambiente em investigação. A repetição da suíte completa em cópia temporária passou sem aumentar o limite ou desativar as capturas. | [Primeira tentativa](../evidencias/hera-ai/capturas-timeout.txt) e [nova execução](../evidencias/hera-ai/regressao.txt) |

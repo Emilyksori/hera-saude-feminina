@@ -38,6 +38,7 @@ function careChoose(value) {
   if (value !== 'custom') loadCare()
 }
 async function loadCare() {
+  aiReset()
   const node = $('#careData'),
     range = $('#carePeriod').value
   const params = new URLSearchParams(
@@ -53,6 +54,7 @@ async function loadCare() {
     if (!node.isConnected || token !== node.requestId) return
     if (data.revision !== revision || dirty) throw Error('Seus registros mudaram. Recarregue a página.')
     node.innerHTML = careContent(data)
+    aiHealth()
   } catch (err) {
     if (token === node.requestId)
       node.innerHTML = card(
@@ -378,6 +380,7 @@ function careContent(data) {
   return (
     '<div class="careColumns"><div class="stack">' +
     hero +
+    aiPanel(w.current) +
     symptoms +
     impact +
     cycle +
@@ -436,17 +439,22 @@ async function generateConsultation(button) {
       question: $('#question').value,
     })
     if (!area.isConnected || area.requestId !== token) return
-    $('#preview').hidden = true
-    $('#summaries').hidden = true
-    area.innerHTML =
-      '<label>Revise e edite o texto do PDF<textarea id="consultationDraft"></textarea></label><small>Alterar a seleção ou gerar novamente descarta as edições.</small>' +
-      link('Voltar à prévia simples', 'updateReport()')
-    $('#consultationDraft').value = data.text
-    $('#consultationDraft').focus()
+    editPassportDraft(data.text)
   } catch (err) {
     if (area.requestId === token) area.textContent = err.message
   } finally {
     button.disabled = false
     if (area.isConnected && area.requestId === token) $('#passControls button').disabled = false
   }
+}
+
+function editPassportDraft(text) {
+  const area = $('#draftArea')
+  $('#preview').hidden = true
+  $('#summaries').hidden = true
+  area.innerHTML =
+    '<label>Revise e edite o texto do PDF<textarea id="consultationDraft" autocomplete="off" spellcheck="false"></textarea></label><small>Alterar a seleção ou gerar novamente descarta as edições.</small>' +
+    link('Voltar à prévia simples', 'updateReport()')
+  $('#consultationDraft').value = text
+  $('#consultationDraft').focus()
 }

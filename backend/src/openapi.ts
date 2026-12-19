@@ -1,3 +1,4 @@
+import { previewInput, generateInput } from './ai-routes.js'
 import type { SwaggerTransformObject } from '@fastify/swagger'
 import { z } from 'zod'
 import { credentials, signup } from './auth.js'
@@ -5,6 +6,8 @@ import { action } from './support.js'
 import { change } from './validation.js'
 import { ranges, selection } from './care.js'
 const schemas: Record<string, z.ZodType> = {
+  'ai/preview': previewInput,
+  'ai/generate': generateInput,
   'care/consultation-summary': selection,
   register: signup,
   login: credentials,

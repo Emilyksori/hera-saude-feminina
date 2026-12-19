@@ -47,7 +47,10 @@ export function makeServer() {
           response.pipe(res)
         },
       )
-      upstream.setTimeout(30000, () => upstream.destroy())
+      res.once('close', () => {
+        if (!res.writableFinished) upstream.destroy()
+      })
+      upstream.setTimeout(req.url === '/api/ai/generate' ? 65000 : 30000, () => upstream.destroy())
       upstream.on('error', () => {
         if (!res.headersSent) res.writeHead(503)
         res.end()

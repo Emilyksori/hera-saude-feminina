@@ -1,0 +1,47 @@
+2026-12-19T11:21:59-03:00
+NAME              IMAGE                  COMMAND                  SERVICE    CREATED        STATUS                 PORTS
+hera-backend-1    hera-backend           "docker-entrypoint.s…"   backend    23 hours ago   Up 3 hours (healthy)   127.0.0.1:4000->4000/tcp
+hera-frontend-1   hera-frontend          "docker-entrypoint.s…"   frontend   23 hours ago   Up 3 hours (healthy)   127.0.0.1:3000->3000/tcp
+hera-postgres-1   postgres:17-bookworm   "docker-entrypoint.s…"   postgres   28 hours ago   Up 3 hours (healthy)   5432/tcp
+Datasource "db": PostgreSQL database "hera", schema "public" at "postgres:5432"
+
+6 migrations found in prisma/migrations
+
+Database schema is up to date!
+ok
+{"ok":true}
+[ '/api/ai/health', '/api/ai/preview', '/api/ai/generate' ]
+GET /api/ai/health sem sessão HTTP 401
+Modelos pelo socket [ 'qwen3:4b' ]
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+LISTEN 0      4096       127.0.0.1:11434      0.0.0.0:*
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3070 Laptop GPU, 620.85.02, 8192 MiB
+Docker Compose version 5.8.1
+29.10.2
+
+> hera-hackathon@1.0.0 verificar
+> node scripts/verify.mjs
+
+OK index.html
+OK style.css
+OK account.js
+OK support.js
+OK community.js
+OK app.js
+OK sus.js
+OK gestao.js
+OK care.js
+OK hera-ai.js
+OK visao.js
+OK vision-parser.js
+OK vision-reader.js
+OK vision-charts.js
+OK ocr/por.traineddata
+OK ocr/pdf.min.mjs
+OK ocr/pdf.worker.min.mjs
+OK ocr/tesseract.min.js
+OK ocr/worker.min.js
+OK ocr/tesseract-core-lstm.js
+OK ocr/tesseract-core-lstm.wasm
+OK ocr/eng.traineddata

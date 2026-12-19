@@ -1,4 +1,6 @@
-# 🧭 Matriz de rastreabilidade do HERA Care
+# 🧭 Matriz de rastreabilidade da HERA
+
+## HERA Care
 
 <details open>
 <summary>✅ Requisitos funcionais e verificações automatizadas</summary>
@@ -56,3 +58,32 @@
 ⏳ As verificações manuais em dispositivos físicos estão no [controle](controle_de_execucao.md#hera-care) e não integram os resultados aprovados.
 
 </details>
+
+## HERA AI
+
+Os números de seção correspondem à solicitação da etapa 05. As evidências de configuração do host e do ambiente local estão na [verificação de desenvolvimento](../evidencias/hera-ai/desenvolvimento.txt). Consulte também a [documentação técnica](../../docs/HERA_AI.md), os [defeitos](bugs_encontrados.md#hera-ai) e o [controle de execução](controle_de_execucao.md#hera-ai).
+
+| Seção | Caso | Fluxo | Camada | Evidência |
+| --- | --- | --- | --- | --- |
+| 03, 04 | [CT-AI-001](casos_de_teste_hera_ai.md#ct-ai-001) | Geração simulada | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L62) |
+| 02, 03 | [CT-AI-002](casos_de_teste_hera_ai.md#ct-ai-002) | Adaptador desligado ou URL externa | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L63) |
+| 03 | [CT-AI-003](casos_de_teste_hera_ai.md#ct-ai-003) | Tempo esgotado | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L64) |
+| 03, 07 | [CT-AI-004](casos_de_teste_hera_ai.md#ct-ai-004) | Ocupação e cancelamento | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L65) |
+| 03 | [CT-AI-005](casos_de_teste_hera_ai.md#ct-ai-005) | Limite por titular | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L66) |
+| 03, 05 | [CT-AI-006](casos_de_teste_hera_ai.md#ct-ai-006) | Estrutura obrigatória | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L67) |
+| 04, 05 | [CT-AI-007](casos_de_teste_hera_ai.md#ct-ai-007) | Fatos inventados e instruções clínicas | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L68) |
+| 05, 06 | [CT-AI-008](casos_de_teste_hera_ai.md#ct-ai-008) | Manipulação por texto | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L69) |
+| 04 | [CT-AI-009](casos_de_teste_hera_ai.md#ct-ai-009) | Unidades e precisão | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L70) |
+| 04 | [CT-AI-010](casos_de_teste_hera_ai.md#ct-ai-010) | Dados insuficientes | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L71) |
+| 03, 05 | [CT-AI-011](casos_de_teste_hera_ai.md#ct-ai-011) | Falha sem expor conteúdo | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L72) |
+| 04 | [CT-AI-012](casos_de_teste_hera_ai.md#ct-ai-012) | Zero e ausência | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L73) |
+| 03, 06 | [CT-AI-013](casos_de_teste_hera_ai.md#ct-ai-013) | Autorização e isolamento | Integração | [Integração](../evidencias/hera-ai/integracao.txt#L42) |
+| 03, 04 | [CT-AI-014](casos_de_teste_hera_ai.md#ct-ai-014) | Continuidade do Care | Integração | [Integração](../evidencias/hera-ai/integracao.txt#L43) |
+| 06, 07 | [CT-AI-015](casos_de_teste_hera_ai.md#ct-ai-015) | Conta vazia | Cypress | [Cypress](../evidencias/hera-ai/regressao.txt#L24) |
+| 06, 07 | [CT-AI-016](casos_de_teste_hera_ai.md#ct-ai-016) | Aceite, cancelamento e quatro paletas | Cypress | [Cypress](../evidencias/hera-ai/regressao.txt#L25) e [390 px](../evidencias/hera-ai/ai-390-tema-1.png) |
+| 03, 07 | [CT-AI-017](casos_de_teste_hera_ai.md#ct-ai-017) | Descarte do resumo por regras | Cypress | [Cypress](../evidencias/hera-ai/regressao.txt#L26) |
+| 04, 06, 07 | [CT-AI-018](casos_de_teste_hera_ai.md#ct-ai-018) | Geração real e PDF | Cypress real | [Cypress real](../evidencias/hera-ai/ollama.txt#L24) e [consulta](../evidencias/hera-ai/ai-consulta-real.png) |
+| 02, 03 | [CT-AI-019](casos_de_teste_hera_ai.md#ct-ai-019) | Aplicação sem Ollama | Cypress sem IA | [Cypress sem IA](../evidencias/hera-ai/offline.txt#L24) |
+| 03, 05 | [CT-AI-020](casos_de_teste_hera_ai.md#ct-ai-020) | Resposta inválida no socket | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L74) |
+| 08 | [CT-AI-021](casos_de_teste_hera_ai.md#ct-ai-021) | Persistência na recriação | Docker | [Docker](../evidencias/hera-ai/persistencia.txt#L37) |
+| 01, 02, 09 | [CT-AI-022](casos_de_teste_hera_ai.md#ct-ai-022) | GPU e fidelidade factual | Ollama | [Ollama](../evidencias/hera-ai/gpu.txt#L4) e [métricas](../evidencias/hera-ai/benchmark-19.json) |

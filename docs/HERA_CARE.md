@@ -7,7 +7,7 @@ Em **Início → HERA Care → Ver análise completa**, a titular pode revisar o
 - `backend/src/care-engine.ts` contém funções puras. Recebem datas civis e coleções explícitas. A camada de rotas em `backend/src/care.ts` lê PostgreSQL com Prisma em uma transação de leitura com isolamento `RepeatableRead`. Não há tabelas de agregados ou tarefas agendadas.
 - A API verifica sessão e perfil de titular. Todos os relacionamentos partem do identificador da sessão. As consultas analíticas leem apenas campos estruturados. A resposta contém a revisão e identificadores de episódios ou posições de exames para abrir os originais. O cliente rejeita análises com revisão divergente.
 - A migration aditiva `202612180006_care_phase` cria `Symptom.phase` opcional, com domínio 0 a 4. Antes existia apenas a preferência atual. Registros antigos conservam valor nulo até uma edição explícita. No formulário, confira a fase sugerida a partir da preferência, especialmente ao retroagir a data. Um relato rápido de hoje usa a fase atual.
-- `public/care.js` é um script clássico carregado depois dos demais. Reutiliza cartões, variáveis de tema, gráfico do Vision e editor de episódios. A análise ampliada usa janelas móveis. O cartão resumido anterior conserva seu recorte de meses do calendário.
+- `public/care.js` é um script clássico carregado antes de `public/hera-ai.js`. Reutiliza cartões, variáveis de tema, gráfico do Vision e editor de episódios. A análise ampliada usa janelas móveis. O cartão resumido anterior conserva seu recorte de meses do calendário.
 - As seis rotas, limites e formatos estão na [API](API.md#hera-care). A consulta e a geração do resumo não alteram dados. A aplicação não fornece a gestores ou acompanhantes as informações do Care.
 
 ## Regras de cálculo
@@ -39,7 +39,7 @@ O Passaporte aberto pelo Care começa sem itens selecionados. Confira período e
 
 ## Provedores opcionais
 
-O resumo usa textos parametrizados. Nenhum modelo ou cliente de rede está registrado. A interface `Provider` de `backend/src/ai.ts` permite injetar adaptadores. O único dado permitido para organização é a lista fixa de chaves `recorded`, `calculated` e `questions`, mesmo se algum bloco estiver vazio. A resposta aceita exclusivamente uma permutação completa dessas chaves. Valores, textos e cálculos não são delegados.
+O resumo padrão do Passaporte usa textos parametrizados. A organização das seções continua sem adaptador registrado. A geração opcional do [HERA AI](HERA_AI.md) usa rotas próprias e consentimento por solicitação. A interface `Provider` de `backend/src/ai.ts` permite injetar adaptadores. O único dado permitido para organização é a lista fixa de chaves `recorded`, `calculated` e `questions`, mesmo se algum bloco estiver vazio. A resposta aceita exclusivamente uma permutação completa dessas chaves. Valores, textos e cálculos não são delegados.
 
 | Variável | Padrão | Efeito |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ O resumo usa textos parametrizados. Nenhum modelo ou cliente de rede está regis
 | `ALLOW_REMOTE_AI` | `false` | Exige também autorização explícita por chamada e sinal de cancelamento. O consentimento de gestão não se aplica. |
 | `CARE_AI_TIMEOUT_MS` | `1500` | Tempo limite de 1 a 10000 ms por tentativa. Valores inválidos usam o padrão. |
 
-Ordem de tentativa local, externa e fixa. Há limite de dez chamadas por minuto por instância de provedor no processo. Revogação pelo sinal interrompe a espera e invalida a resposta. Erros, limite, timeout ou saída inválida preservam o funcionamento sem geração. As flags sozinhas não habilitam tráfego. Uma futura integração exigirá adaptador, interface própria de consentimento e revogação e avaliação de privacidade. Não há geração livre de texto.
+Ordem de tentativa local, externa e fixa. Há limite de dez chamadas por minuto por instância de provedor no processo. Revogação pelo sinal interrompe a espera e invalida a resposta. Erros, limite, timeout ou saída inválida preservam o funcionamento sem geração. As flags sozinhas não habilitam tráfego. Uma futura integração externa exigiria adaptador, interface própria de consentimento e revogação e avaliação de privacidade. Não há geração livre de texto.
 
 ## Segurança e validação
 

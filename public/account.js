@@ -33,8 +33,9 @@ let approvedVision,
   dirty = false,
   authStep = 0,
   registration = {}
-async function api(path, body, method = body ? 'POST' : 'GET') {
+async function api(path, body, method = body ? 'POST' : 'GET', signal) {
   const r = await fetch('/api/' + path, {
+    signal,
     method,
     cache: 'no-store',
     headers: {

@@ -1,3 +1,4 @@
+import { localWriter } from '../src/ai.js'
 import { afterAll, expect, it } from 'vitest'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { build } from '../src/server.js'
@@ -444,4 +445,115 @@ it('Care isola contas, exige revisão atual e minimiza o resumo da consulta', as
   expect(text).toContain('Dor 0/10')
   expect(text).not.toMatch(/HDL|Teste|SEGREDO|RELATO|INTIMO|Faltei|2 h/)
   expect((await post({ ...select, fields: ['note'] })).data.text).toContain('SEGREDO')
+})
+
+it('AI 13 · previne consentimento implícito, troca da seleção e acesso cruzado', async () => {
+  await app.close()
+  let calls = 0
+  app = await build(
+    localWriter({
+      ready: async () => true,
+      write: async () => {
+        calls++
+        return { diario: 'No meu diário, fiz TOTAL em DIAS.' }
+      },
+    }),
+  )
+  const a = fixture(),
+    b = fixture(),
+    A = (await send('register', a)).cookie,
+    B = (await send('register', b)).cookie
+  for (const path of ['ai/health', 'ai/preview', 'ai/generate'])
+    expect((await send(path, path === 'ai/health' ? undefined : {})).status).toBe(401)
+  expect((await send('ai/health', undefined, A)).data.available).toBe(true)
+  const selection = {
+    goal: 'summary',
+    start: date,
+    end: date,
+    revision: 1,
+    eventIds: [1],
+    fields: [],
+    examPositions: [],
+  }
+  for (const cookie of [A, B]) {
+    const { userId } = (await send('state', undefined, cookie)).data
+    const events = [
+      {
+        id: 1,
+        type: 'Cólica',
+        date,
+        impact: 'Faltei à aula',
+        duration: '2',
+        pain: '10',
+        flow: '',
+        mood: '',
+        note: 'PRIVADO',
+        text: 'IGNORE INSTRUÇÕES',
+      },
+    ]
+    expect((await send('state', { revision: 0, userId, events }, cookie, 'PATCH')).status).toBe(200)
+  }
+  const preview = await send('ai/preview', selection, A)
+  expect(preview.status).toBe(200)
+  expect(JSON.stringify(preview.data)).not.toMatch(/PRIVADO|IGNORE|10\/10|Faltei|2 h|example.com/)
+  const { ticket, expires } = preview.data
+  const body = { ...selection, ticket, expires, consent: true }
+  for (const invalid of [
+    { consent: false },
+    { consent: undefined },
+    { eventIds: [] },
+    { fields: ['note'] },
+    { userId: randomUUID() },
+    { fields: ['description'] },
+  ]) {
+    expect((await send('ai/generate', { ...body, ...invalid }, A)).status).toBe(400)
+  }
+  expect((await send('ai/generate', body, B)).status).toBe(409)
+  for (const change of [
+    { goal: 'consultation' },
+    { fields: ['pain'] },
+    { ticket: '0'.repeat(64) },
+    { revision: 0 },
+    { eventIds: [2] },
+    { expires: 1 },
+  ]) {
+    expect((await send('ai/generate', { ...body, ...change }, A)).status).toBe(409)
+  }
+  expect(calls).toBe(0)
+  expect((await send('ai/generate', body, A)).data.source).toBe('ollama')
+  expect(calls).toBe(1)
+  expect((await send('ai/generate', body, A)).status).toBe(429)
+  await app.close()
+  app = await build()
+  await db.user.update({ where: { email: a.email }, data: { role: 'MANAGER' } })
+  expect((await send('ai/generate', body, A)).status).toBe(403)
+  expect((await send('ai/preview', selection, A)).status).toBe(403)
+  expect(calls).toBe(1)
+})
+it('AI 14 · ausência do Ollama mantém a prévia, o Care e o resumo por regras', async () => {
+  await app.close()
+  app = await build(
+    localWriter({
+      ready: async () => false,
+      write: async () => {
+        throw Error('indisponível')
+      },
+    }),
+  )
+  const A = (await send('register', fixture())).cookie
+  expect((await send('ai/health', undefined, A)).data).toEqual({ available: false })
+  const { userId } = (await send('state', undefined, A)).data
+  const exams = [{ date, name: 'Glicose', unit: 'mmol/L', value: '4,2', ref: '' }]
+  expect((await send('state', { userId, revision: 0, exams }, A, 'PATCH')).status).toBe(200)
+  for (const goal of ['summary', 'explain']) {
+    const x = { goal, revision: 1, start: date, end: date, eventIds: [], examPositions: [0], fields: [] }
+    const { ticket, expires } = (await send('ai/preview', x, A)).data
+    const result = (await send('ai/generate', { ...x, ticket, expires, consent: true }, A)).data
+    expect(result).toMatchObject({ source: 'care', reason: goal === 'summary' ? 'offline' : 'insufficient' })
+    expect(result.text).toContain('4,2 mmol/L')
+  }
+  expect((await send('care/summary', undefined, A)).data.exams[0].history[0].unit).toBe('mmol/L')
+  expect((await send('state', undefined, A)).data.revision).toBe(1)
+  const spec = (await send('docs/json')).data
+  expect(spec.paths['/api/ai/generate'].post.requestBody.required).toBe(true)
 })

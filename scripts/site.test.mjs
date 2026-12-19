@@ -5,7 +5,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { Script } from 'node:vm'
 import { once } from 'node:events'
 test('Scripts da interface têm sintaxe válida', async () => {
-  for (const f of ['account', 'app', 'sus', 'visao', 'support', 'community', 'gestao', 'care'])
+  for (const f of ['account', 'app', 'sus', 'visao', 'support', 'community', 'gestao', 'care', 'hera-ai'])
     new Script(await readFile('public/' + f + '.js', 'utf8'))
 })
 test('Servidor entrega os arquivos da HERA e do OCR', async (t) => {

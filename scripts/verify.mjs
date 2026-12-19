@@ -12,6 +12,7 @@ for (const f of [
   'sus.js',
   'gestao.js',
   'care.js',
+  'hera-ai.js',
   'visao.js',
   'vision-parser.js',
   'vision-reader.js',
