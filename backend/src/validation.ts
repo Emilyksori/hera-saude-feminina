@@ -67,6 +67,7 @@ export const collections = z.strictObject({
   periods: z.array(past),
   exams: z.array(
     z.strictObject({
+      stableId: z.uuid().optional(),
       name: name.refine((v) => !!v.trim()),
       date: past,
       value: amount,

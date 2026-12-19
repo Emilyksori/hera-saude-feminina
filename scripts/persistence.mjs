@@ -82,6 +82,25 @@ const events = [
   },
 ]
 await api('state', { userId, revision, exams, docs, events, visionReviewed: true }, 'PATCH')
+const state = await api('state')
+const journey = await api('sus/journeys', {
+  title: 'Teste de persistência',
+  revision: state.revision,
+  eventIds: [1],
+  examKeys: [state.examKeys[1]],
+  checklist: [{ text: 'Teste', done: true }],
+})
+const step = await api('sus/steps', { ...journey, kind: 'Exame', name: 'Exame sintético', requested: today })
+async function checkJourney() {
+  const j = await api('sus/journeys/' + journey.id)
+  assert.equal(j.version, 2)
+  assert.equal(j.steps[0].id, step.stepId)
+  assert.deepEqual(j.detail.eventIds, [1])
+  assert.equal(j.detail.examKeys[0], (await api('state')).examKeys[1])
+  assert.equal(j.detail.checklist[0].done, true)
+  assert.equal(j.changes.length, 2)
+  console.log('Jornada, histórico, etapa, lista e vínculos preservados')
+}
 if (local) {
   console.log('Aguardando reinício local do PostgreSQL por 15 s')
   await delay(15000)
@@ -96,12 +115,14 @@ for (let n = 0; n < 60; n++) {
     await delay(1000)
   }
 }
+await checkJourney()
 assert.deepEqual((await api('state')).exams, exams)
 assert.deepEqual((await api('state')).docs, docs)
 assert.deepEqual((await api('state')).events, events)
 assert.equal((await api('care/summary')).now.pain.mean, 0)
 await api('logout', {})
 await api('login', { email, password })
+await checkJourney()
 assert.deepEqual((await api('state')).exams, exams)
 assert.deepEqual((await api('state')).docs, docs)
 assert.deepEqual((await api('state')).events, events)

@@ -190,3 +190,26 @@ docker compose -p hera-test stop
 ```
 
 O cenário real exige origem Ollama nas três modalidades, confere fatos, edita e lê o PDF. A revisão da conta deve permanecer inalterada. Em caso de erro, pare apenas o projeto de teste e mantenha os volumes. Encerre a sessão de teste para descartar suas variáveis.
+
+## QA do HERA SUS
+
+Consulte o [plano](../qa/docs/plano_de_testes.md), os [casos CT-SUS](../qa/docs/casos_de_teste_hera_sus.md) e o [controle](../qa/docs/controle_de_execucao.md#hera-sus). Use as verificações sem banco, a [pilha isolada em 3300](#quando-as-portas-de-desenvolvimento-já-estiverem-ocupadas) e a integração com `hera_test`. Aplique a migration 007 primeiro na pilha isolada. Confirme `test: true` e SMTP vazio. Não use 3000 para testes de escrita.
+
+```sh
+npm test -- --reporter=verbose
+npm run verificar -- "$APP_ORIGIN"
+npm run test:persistence
+npm run test:e2e
+```
+
+Use `npm run test:e2e -- --spec cypress/e2e/sus.cy.js` para isolar o SUS. O catálogo dos testes é sintético. O Cypress intercepta o GPS e as consultas de unidades. As integrações injetam um catálogo de teste. O teste de persistência também confere jornada, etapa, histórico, checklist e identificadores na sessão original e após novo login. Para a regressão da IA, copie as evidências do SUS antes de rodar os [cenários separados offline e Ollama](#qa-do-hera-ai). Pare a pilha com `docker compose -p hera-test stop` preservando os volumes.
+
+A validação de dados reais é separada e não cria contas. Execute `node --import tsx scripts/check-cnes.mjs` com o catálogo oficial. Para atualizá-lo, siga a [rotina de importação](HERA_SUS.md#atualização-e-recursos). Confira os links do Ministério pela resposta HTTP e pelo conteúdo das páginas.
+
+### Roteiro manual na pilha de teste
+
+1. Em **SUS → Encontrar unidade**, selecione SP e Sorocaba, filtre por UBS e bairro e abra a visualização de pontos. Negue o GPS. Teste coordenadas sintéticas, marque uma favorita, reabra e desmarque. Confira o destino do link externo sem abrir a rota com dados pessoais.
+2. Adicione um acompanhamento rápido. Use-o como início de uma jornada e confira que o original continua na tela. Crie uma segunda jornada. Vincule um episódio e um resultado sintético do Vision, edite a lista e salve.
+3. Registre um pedido de consulta e vá a **Minha espera**. Confira o número de dias. Agende e depois registre a realização. Em **Após a consulta**, anote as informações de teste e crie um retorno vinculado. Confira histórico e lembrete.
+4. Revise a seleção no Passaporte. Inclua frequência, alergias e uma pergunta, edite e baixe o PDF. Sem rede, abra o arquivo no leitor local e confira que as notas desmarcadas não aparecem. Descarte a cópia. Repita pela IA com consentimento e com a IA desligada.
+5. Finalize, arquive e reabra uma jornada. Confira a outra conta e o painel de espera. Navegue pelos oito programas oficiais. Repita com teclado, leitor de tela e redução de movimento em aparelho físico.

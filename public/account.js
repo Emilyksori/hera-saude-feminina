@@ -135,6 +135,9 @@ async function bootstrap() {
     const data = await api('state')
     const { preferences: p, profile: person, ...rest } = data
     s = { ...rest, ...person, ...p, ...p.settings }
+    s.exams.forEach((e, i) => {
+      e.stableId = data.examKeys[i]
+    })
     revision = data.revision
     previous = snapshot()
     if (s.role === 'COMPANION') page = 8

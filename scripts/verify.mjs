@@ -10,6 +10,8 @@ for (const f of [
   'community.js',
   'app.js',
   'sus.js',
+  'jornada.js',
+  'localiza.js',
   'gestao.js',
   'care.js',
   'hera-ai.js',

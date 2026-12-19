@@ -1,0 +1,61 @@
+PostgreSQL de desenvolvimento preservado.
+Contagens e hashes das 13 tabelas anteriores conferem, descontando a coluna nova.
+backend-1  | 7 migrations found in prisma/migrations
+backend-1  | Applying migration `202612190007_sus`
+backend-1  | The following migration(s) have been applied:
+backend-1  | migrations/
+backend-1  |     └─ migration.sql
+backend-1  | All migrations have been successfully applied.
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from backend/prisma/schema.prisma.
+Datasource "db": PostgreSQL database "hera", schema "public" at "postgres:5432"
+
+7 migrations found in prisma/migrations
+
+Database schema is up to date!
+NAME              IMAGE                  COMMAND                  SERVICE    CREATED         STATUS                   PORTS
+hera-backend-1    hera-backend           "docker-entrypoint.s…"   backend    4 minutes ago   Up 4 minutes (healthy)   127.0.0.1:4000->4000/tcp
+hera-frontend-1   hera-frontend          "docker-entrypoint.s…"   frontend   4 minutes ago   Up 3 minutes (healthy)   127.0.0.1:3000->3000/tcp
+hera-postgres-1   postgres:17-bookworm   "docker-entrypoint.s…"   postgres   28 hours ago    Up 4 hours (healthy)     5432/tcp
+ok
+{"ok":true}
+/api/sus/journeys sem sessão 401
+/api/sus/cities [ 'get' ]
+/api/sus/units [ 'get' ]
+/api/sus/favorites [ 'get', 'post' ]
+/api/sus/journeys [ 'get', 'post' ]
+/api/sus/journeys/{id} [ 'get' ]
+/api/sus/status [ 'post' ]
+/api/sus/steps [ 'post' ]
+/api/sus/waits [ 'get' ]
+Sorocaba no container 49
+[ 'qwen3:4b' ]
+
+> hera-hackathon@1.0.0 verificar
+> node scripts/verify.mjs
+
+OK index.html
+OK style.css
+OK account.js
+OK support.js
+OK community.js
+OK app.js
+OK sus.js
+OK jornada.js
+OK localiza.js
+OK gestao.js
+OK care.js
+OK hera-ai.js
+OK visao.js
+OK vision-parser.js
+OK vision-reader.js
+OK vision-charts.js
+OK ocr/por.traineddata
+OK ocr/pdf.min.mjs
+OK ocr/pdf.worker.min.mjs
+OK ocr/tesseract.min.js
+OK ocr/worker.min.js
+OK ocr/tesseract-core-lstm.js
+OK ocr/tesseract-core-lstm.wasm
+OK ocr/eng.traineddata

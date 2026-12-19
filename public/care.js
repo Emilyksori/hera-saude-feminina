@@ -435,6 +435,9 @@ async function generateConsultation(button) {
       docPositions: positions(s.docs, 'doc'),
       medicationPositions: positions(s.medications, 'med'),
       fields: ['pain', 'duration', 'impact', 'mood', 'flow', 'description', 'note'].filter(checked),
+      frequency: !!checked('frequency'),
+      allergies: $('#allergies').value,
+      info: $('#moreInfo').value,
       meds: $('#meds').value,
       question: $('#question').value,
     })

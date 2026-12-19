@@ -48,3 +48,19 @@ A primeira ocorrência foi observada na revisão visual e a segunda na revisão 
 | BUG-AI-001 | O adaptador classificava JSON quebrado, ferramenta e resposta truncada como serviço fora do ar. | Corrigido. O transporte distingue resposta inválida de socket indisponível. Ambos preservam o texto por regras. | [CT-AI-020](../evidencias/hera-ai/local.txt#L74) |
 | BUG-AI-002 | O filtro de caracteres do PDF convertia o travessão antes da quantidade de dias em interrogação. | Corrigido. O PDF usa hífen para esse caractere. O teste real lê o texto exportado e verifica o separador. | [CT-AI-018](../evidencias/hera-ai/ollama.txt#L24) e [asserção](../../cypress/real/ollama.cy.js) |
 | QA-AI-001 | A primeira execução do Cypress excedeu 30 s em duas capturas, nos cenários de paletas de AI e Care. | Intermitência de ambiente em investigação. A repetição da suíte completa em cópia temporária passou sem aumentar o limite ou desativar as capturas. | [Primeira tentativa](../evidencias/hera-ai/capturas-timeout.txt) e [nova execução](../evidencias/hera-ai/regressao.txt) |
+
+## HERA SUS
+
+Rodada de 19/12/2026. A revisão visual complementou os testes de largura.
+
+| ID | Como conferir | Impacto e correção | Evidência |
+| --- | --- | --- | --- |
+| BUG-SUS-01 | Abrir uma jornada na paleta vinho em 360 px | O título da linha do tempo herdava texto escuro sobre fundo escuro. Ajustamos no SUS a cor de títulos e controles fora dos cartões. O SUS 18 confere as cores do título, da lista e do retorno nessa paleta. | [Antes](../evidencias/hera-sus/antes-contraste-360.png), [depois](../evidencias/hera-sus/sus-360-tema-0.png) e [CT-SUS-038](casos_de_teste_hera_sus.md#ct-sus-038) |
+| REV-SUS-02 | Inspecionar o menu de ferramentas abaixo da navegação principal | O uso de um segundo elemento nav herdava as regras de posicionamento do menu móvel. A barra SUS usa navegação identificada por role e nome acessível, com estilo próprio. Achado na revisão do código. | [Painel](../evidencias/hera-sus/sus-painel.png) |
+| REV-SUS-03 | Seguir a entrada da jornada no Care | O carregamento padrão podia competir com a seleção de registros. A renderização chama apenas o carregamento pertinente e verifica a presença do painel depois da resposta. Achado na revisão do código. | [CT-SUS-037](casos_de_teste_hera_sus.md#ct-sus-037) |
+
+### Ocorrências da automação
+
+As duas primeiras execuções do SUS 14 falharam por expectativas incorretas no teste. A primeira usava um índice fixo para encontrar a unidade sem endereço na lista ordenada. A segunda esperava 11,1 km para 0,1° de longitude a 22° de latitude sul. O teste passou a localizar o cartão pelo nome e a conferir 10,3 km. A rotina de distância também foi verificada no equador em SUS 08.
+
+Após o ajuste de contraste, uma execução do SUS 18 excedeu 30 segundos em `cy.screenshot()` no Electron. A causa do timeout de captura permanece indeterminada. Os [trechos de falha](../evidencias/hera-sus/ocorrencias.txt) estão separados da [repetição dos cenários SUS](../evidencias/hera-sus/sus.txt).

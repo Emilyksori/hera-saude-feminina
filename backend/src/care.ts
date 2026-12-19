@@ -29,6 +29,9 @@ export const selection = z
       .array(z.enum(['pain', 'duration', 'impact', 'flow', 'mood', 'note', 'description']))
       .max(7)
       .default([]),
+    frequency: z.boolean().default(false),
+    allergies: z.string().max(400).default(''),
+    info: z.string().max(800).default(''),
     meds: z.string().max(400).default(''),
     question: z.string().max(800).default(''),
   })
@@ -196,9 +199,14 @@ async function consultation(req: FastifyRequest) {
     )
   }
   if (x.meds.trim()) recorded.push('Medicamentos relatados: ' + x.meds.trim())
+  if (x.allergies.trim()) recorded.push('Alergias informadas: ' + x.allergies.trim())
+  if (x.info.trim()) recorded.push('Outras informações: ' + x.info.trim())
   const m = metrics(events)
   const calculated: string[] = []
   if (m.episodes) calculated.push('Episódios: ' + m.episodes + ' | Dias distintos: ' + m.days)
+  if (x.frequency)
+    for (const f of symptoms(events).frequency)
+      calculated.push(f.name + ' | Episódios: ' + f.episodes + ' | Dias: ' + f.days)
   if (has('pain') && m.pain.mean !== null)
     calculated.push(
       'Dor média: ' + display(m.pain.mean) + '/10 em ' + m.pain.n + ' registros | Máxima: ' + m.pain.max,

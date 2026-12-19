@@ -87,3 +87,49 @@ Os números de seção correspondem à solicitação da etapa 05. As evidências
 | 03, 05 | [CT-AI-020](casos_de_teste_hera_ai.md#ct-ai-020) | Resposta inválida no socket | Vitest | [Vitest](../evidencias/hera-ai/local.txt#L74) |
 | 08 | [CT-AI-021](casos_de_teste_hera_ai.md#ct-ai-021) | Persistência na recriação | Docker | [Docker](../evidencias/hera-ai/persistencia.txt#L37) |
 | 01, 02, 09 | [CT-AI-022](casos_de_teste_hera_ai.md#ct-ai-022) | GPU e fidelidade factual | Ollama | [Ollama](../evidencias/hera-ai/gpu.txt#L4) e [métricas](../evidencias/hera-ai/benchmark-19.json) |
+
+## HERA SUS
+
+Os casos compartilham execuções quando uma mesma sequência verifica vários requisitos. As evidências de persistência e das fontes reais estão no [controle](controle_de_execucao.md#hera-sus).
+
+| Requisito | Caso de teste | Automação | Evidência |
+| --- | --- | --- | --- |
+| Espera | [CT-SUS-001 · Dia inicial](casos_de_teste_hera_sus.md#ct-sus-001) | [SUS 01](../../backend/tests/sus.test.ts) | [Vitest · SUS 01](../evidencias/hera-sus/local.txt#L66) |
+| Espera | [CT-SUS-002 · Ano bissexto e virada de ano](casos_de_teste_hera_sus.md#ct-sus-002) | [SUS 02](../../backend/tests/sus.test.ts) | [Vitest · SUS 02](../evidencias/hera-sus/local.txt#L67) |
+| Etapas | [CT-SUS-003 · Calendário inválido](casos_de_teste_hera_sus.md#ct-sus-003) | [SUS 03](../../backend/tests/sus.test.ts) | [Vitest · SUS 03](../evidencias/hera-sus/local.txt#L68) |
+| Etapas | [CT-SUS-004 · Cronologia da solicitação](casos_de_teste_hera_sus.md#ct-sus-004) | [SUS 03](../../backend/tests/sus.test.ts) | [Vitest · SUS 03](../evidencias/hera-sus/local.txt#L68) |
+| Pós-consulta | [CT-SUS-005 · Retorno e lembrete](casos_de_teste_hera_sus.md#ct-sus-005) | [SUS 04](../../backend/tests/sus.test.ts) | [Vitest · SUS 04](../evidencias/hera-sus/local.txt#L69) |
+| Espera | [CT-SUS-006 · Situações pessoais](casos_de_teste_hera_sus.md#ct-sus-006) | [SUS 05](../../backend/tests/sus.test.ts) | [Vitest · SUS 05](../evidencias/hera-sus/local.txt#L70) |
+| Jornada | [CT-SUS-007 · Entrada estrita](casos_de_teste_hera_sus.md#ct-sus-007) | [SUS 06](../../backend/tests/sus.test.ts) | [Vitest · SUS 06](../evidencias/hera-sus/local.txt#L71) |
+| Localiza | [CT-SUS-008 · Município inválido e arquivo ausente](casos_de_teste_hera_sus.md#ct-sus-008) | [SUS 07](../../backend/tests/sus.test.ts) | [Vitest · SUS 07](../evidencias/hera-sus/local.txt#L72) |
+| Localiza | [CT-SUS-009 · Distância em linha reta](casos_de_teste_hera_sus.md#ct-sus-009) | [SUS 08](../../backend/tests/sus.test.ts) | [Vitest · SUS 08](../evidencias/hera-sus/local.txt#L73) |
+| Localiza | [CT-SUS-010 · Bairro e categoria](casos_de_teste_hera_sus.md#ct-sus-010) | [SUS 09](../../backend/tests/sus.test.ts) | [Vitest · SUS 09](../evidencias/hera-sus/local.txt#L74) |
+| Privacidade | [CT-SUS-011 · Sessão e perfil](casos_de_teste_hera_sus.md#ct-sus-011) | [SUS 10](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 10](../evidencias/hera-sus/integracao.txt#L44) |
+| Localiza | [CT-SUS-012 · Município com e sem cobertura](casos_de_teste_hera_sus.md#ct-sus-012) | [SUS 10](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 10](../evidencias/hera-sus/integracao.txt#L44) |
+| Localiza | [CT-SUS-013 · Favoritos privados e revogáveis](casos_de_teste_hera_sus.md#ct-sus-013) | [SUS 10](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 10](../evidencias/hera-sus/integracao.txt#L44) |
+| API | [CT-SUS-014 · Contrato de gravação](casos_de_teste_hera_sus.md#ct-sus-014) | [SUS 10](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 10](../evidencias/hera-sus/integracao.txt#L44) |
+| Jornada | [CT-SUS-015 · Sintomas, exames e revisão](casos_de_teste_hera_sus.md#ct-sus-015) | [SUS 11](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 11](../evidencias/hera-sus/integracao.txt#L45) |
+| Privacidade | [CT-SUS-016 · Segunda conta](casos_de_teste_hera_sus.md#ct-sus-016) | [SUS 11](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 11](../evidencias/hera-sus/integracao.txt#L45) |
+| Jornada | [CT-SUS-017 · Edição concorrente e histórico](casos_de_teste_hera_sus.md#ct-sus-017) | [SUS 11](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 11](../evidencias/hera-sus/integracao.txt#L45) |
+| Vision | [CT-SUS-018 · Estabilidade após reordenação](casos_de_teste_hera_sus.md#ct-sus-018) | [SUS 11](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 11](../evidencias/hera-sus/integracao.txt#L45) |
+| Etapas | [CT-SUS-019 · Isolamento entre jornadas](casos_de_teste_hera_sus.md#ct-sus-019) | [SUS 12](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 12](../evidencias/hera-sus/integracao.txt#L46) |
+| Espera | [CT-SUS-020 · Atendimento e novo pedido](casos_de_teste_hera_sus.md#ct-sus-020) | [SUS 12](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 12](../evidencias/hera-sus/integracao.txt#L46) |
+| Etapas | [CT-SUS-021 · Origem vinculada](casos_de_teste_hera_sus.md#ct-sus-021) | [SUS 12](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 12](../evidencias/hera-sus/integracao.txt#L46) |
+| Jornada | [CT-SUS-022 · Arquivamento sem perda](casos_de_teste_hera_sus.md#ct-sus-022) | [SUS 12](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 12](../evidencias/hera-sus/integracao.txt#L46) |
+| Jornada | [CT-SUS-023 · Paginação](casos_de_teste_hera_sus.md#ct-sus-023) | [SUS 13](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 13](../evidencias/hera-sus/integracao.txt#L47) |
+| Care | [CT-SUS-024 · Informações adicionais](casos_de_teste_hera_sus.md#ct-sus-024) | [SUS 13](../../backend/tests/integration.test.ts) | [PostgreSQL · SUS 13](../evidencias/hera-sus/integracao.txt#L47) |
+| Localiza | [CT-SUS-025 · Busca manual e campos ausentes](casos_de_teste_hera_sus.md#ct-sus-025) | [SUS 14](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 14](../evidencias/hera-sus/sus.txt#L24) |
+| Localiza | [CT-SUS-026 · Permissão de localização](casos_de_teste_hera_sus.md#ct-sus-026) | [SUS 14](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 14](../evidencias/hera-sus/sus.txt#L24) |
+| Localiza | [CT-SUS-027 · Mapa, rota e favorito](casos_de_teste_hera_sus.md#ct-sus-027) | [SUS 14](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 14](../evidencias/hera-sus/sus.txt#L24) |
+| Localiza | [CT-SUS-028 · Catálogo indisponível](casos_de_teste_hera_sus.md#ct-sus-028) | [SUS 15](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 15](../evidencias/hera-sus/sus.txt#L25) |
+| Direitos | [CT-SUS-029 · Acesso sem credenciais](casos_de_teste_hera_sus.md#ct-sus-029) | [SUS 15](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 15](../evidencias/hera-sus/sus.txt#L25) |
+| Jornada | [CT-SUS-030 · Cadastro e checklist](casos_de_teste_hera_sus.md#ct-sus-030) | [SUS 16](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 16](../evidencias/hera-sus/sus.txt#L26) |
+| Espera | [CT-SUS-031 · Consulta agendada](casos_de_teste_hera_sus.md#ct-sus-031) | [SUS 16](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 16](../evidencias/hera-sus/sus.txt#L26) |
+| Pós-consulta | [CT-SUS-032 · Registro e criação de retorno](casos_de_teste_hera_sus.md#ct-sus-032) | [SUS 16](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 16](../evidencias/hera-sus/sus.txt#L26) |
+| Jornada | [CT-SUS-033 · Finalização, arquivo e reabertura](casos_de_teste_hera_sus.md#ct-sus-033) | [SUS 16](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 16](../evidencias/hera-sus/sus.txt#L26) |
+| Passaporte | [CT-SUS-034 · Seleção mínima](casos_de_teste_hera_sus.md#ct-sus-034) | [SUS 17](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 17](../evidencias/hera-sus/sus.txt#L27) |
+| Care | [CT-SUS-035 · Preparação sem Ollama](casos_de_teste_hera_sus.md#ct-sus-035) | [SUS 17](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 17](../evidencias/hera-sus/sus.txt#L27) |
+| Passaporte | [CT-SUS-036 · Revisão e PDF](casos_de_teste_hera_sus.md#ct-sus-036) | [SUS 17](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 17](../evidencias/hera-sus/sus.txt#L27) |
+| HERA AI | [CT-SUS-037 · Consentimento específico](casos_de_teste_hera_sus.md#ct-sus-037) | [SUS 17](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 17](../evidencias/hera-sus/sus.txt#L27) |
+| Interface | [CT-SUS-038 · Paletas e larguras](casos_de_teste_hera_sus.md#ct-sus-038) | [SUS 18](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 18](../evidencias/hera-sus/sus.txt#L28) |
+| Legado | [CT-SUS-039 · Acompanhamento rápido](casos_de_teste_hera_sus.md#ct-sus-039) | [SUS 19](../../cypress/e2e/sus.cy.js) | [Cypress · SUS 19](../evidencias/hera-sus/sus.txt#L29) |

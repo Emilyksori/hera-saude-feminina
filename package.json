@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "start": "node scripts/serve.mjs",
-    "test": "node --test scripts/site.test.mjs && vitest run backend/tests/unit.test.ts backend/tests/care.test.ts backend/tests/ai.test.ts",
+    "test": "node --test scripts/site.test.mjs && vitest run backend/tests/unit.test.ts backend/tests/care.test.ts backend/tests/ai.test.ts backend/tests/sus.test.ts",
     "verificar": "node scripts/verify.mjs",
     "setup": "node scripts/setup.mjs",
     "build": "prisma generate && tsc && node --check public/app.js",

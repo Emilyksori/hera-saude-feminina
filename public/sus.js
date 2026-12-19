@@ -10,9 +10,6 @@ const meus = 'https://meususdigital.saude.gov.br/login',
   faq = 'https://www.gov.br/saude/pt-br/composicao/saps/dignidade-menstrual/faq/',
   pharma =
     'https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/publicacoes/farmacias_credenciadas_pfpb_atualizada.xlsx/view',
-  ubs = 'https://saude.sorocaba.sp.gov.br/destaques/unidades-basicas-de-saude/',
-  upa = 'https://saude.sorocaba.sp.gov.br/destaques/pronto-atendimento-odontologico/',
-  hospital = 'https://saude.sorocaba.sp.gov.br/wp-content/uploads/2026/01/planodetrabalhosantalucinda.pdf',
   when =
     'https://www.gov.br/saude/pt-br/assuntos/noticias/2025/outubro/ubs-ou-upa-saiba-quando-procurar-a-unidade-mais-proxima-de-voce'
 const painItems = (a) => a.filter((e) => Number(e.pain) > 0),
@@ -138,6 +135,7 @@ function reviewDates() {
   )
 }
 function carePass() {
+  examIds = []
   start = rangeList(careRange)[0] + '-01'
   end = today
   sym = ''
@@ -168,6 +166,15 @@ function extendPass(lines, a, has) {
     graph = mm.map((m) => [shortMonth(m), a.filter((e) => e.date.startsWith(m)).length])
   pdfBars = graph
   let more = []
+  if (has('frequency')) {
+    const types = new Set(
+      a.map((e) => e.type).filter((t) => !['', 'Relato livre', 'Menstruação', 'Sem dor'].includes(t.trim())),
+    )
+    for (const t of types) {
+      const matches = a.filter((e) => e.type === t)
+      more.push(t + ' | Episódios: ' + matches.length + ' | Dias: ' + days(matches))
+    }
+  }
   if (has('pain'))
     more.push('Dias com dor: ' + days(painItems(a)) + ' | Intensidade média informada: ' + avgPain(a))
   if (has('impact'))
@@ -178,6 +185,8 @@ function extendPass(lines, a, has) {
     )
   more.push('Exames selecionados: ' + s.exams.filter((e, i) => has('x' + i)).length)
   if (graph.length) more.push('Registros por mês: ' + graph.map(([m, v]) => m + ' (' + v + ')').join(', '))
+  if ($('#allergies').value.trim()) more.push('Alergias informadas: ' + $('#allergies').value.trim())
+  if ($('#moreInfo').value.trim()) more.push('Outras informações: ' + $('#moreInfo').value.trim())
   if ($('#meds').value.trim()) more.push('Medicamentos relatados: ' + $('#meds').value.trim())
   s.docs.forEach((d, i) => {
     if (has('doc' + i))
@@ -188,131 +197,12 @@ function extendPass(lines, a, has) {
     ? '<b>Evolução dos registros selecionados</b>' + bars(graph)
     : '<small>Sem episódios selecionados.</small>'
 }
-const places = [
-  ['UBS', 'UBS Márcia Mendes', 'Rua José Augusto Rabello Júnior, 91', ubs],
-  ['UBS', 'UBS Simus', 'Alameda dos Lírios, 327', ubs],
-  ['UBS', 'UBS São Guilherme', 'Rua Belmiro Moreira Soares, 11', ubs],
-  ['UPA', 'UPA Zona Leste', 'Rua Cel. Nogueira Padilha, 2585', upa],
-  ['UPA', 'UPA Éden', 'Rua Miguel José Gimenez, 4235', upa],
-  ['UPA', 'UPA Zona Oeste', 'Av. General Carneiro, 1670', upa],
-  ['Hospital', 'Hospital Santa Lucinda', 'Rua Cláudio Manoel da Costa, 57', hospital],
-  ['Maternidade', 'Maternidade do Hospital Santa Lucinda', 'Rua Cláudio Manoel da Costa, 57', hospital],
-]
-const unitTypes = ['UBS', 'UPA', 'Hospital', 'Maternidade'],
-  serviceText = [
-    'Atendimento de rotina, acompanhamento de sintomas, prevenção e pré-natal. Confirme qual UBS atende seu endereço.',
-    'Atendimento de urgência que precisa de avaliação imediata. Em situação de emergência, ligue para o SAMU 192.',
-    'Atendimento hospitalar. Serviços e acesso por encaminhamento variam. Confirme com a rede local.',
-    'Para o parto, confirme a maternidade de referência com a equipe do pré-natal.',
-  ]
-let unitType = 0
-function findUnits() {
-  pop(
-    'Onde buscar atendimento?',
-    tabs(unitTypes, unitType, 'switchUnit') +
-      '<p>' +
-      serviceText[unitType] +
-      '</p>' +
-      field(
-        'Cidade ou bairro para busca no mapa',
-        'local',
-        s.city || 'Sorocaba, SP',
-        'text',
-        'id="area" oninput="locations()" maxlength="70"',
-      ) +
-      '<div id="locations" class="stack"></div><small>Ao abrir o mapa, a busca será enviada ao Google e poderá incluir serviços privados. Confirme a referência, o horário e o acesso pelo SUS. O HERA não consulta vagas.</small>' +
-      outbound('Rede de saúde no Meu SUS Digital', meus) +
-      outbound('UBS ou UPA? Ministério da Saúde', when),
-  )
-  locations()
-}
-function switchUnit(i) {
-  let a = $('#area').value
-  unitType = i
-  findUnits()
-  $('#area').value = a
-  locations()
-}
-function mapLink(q) {
-  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q)
-}
-function locations() {
-  let q = $('#area').value.trim(),
-    t = unitTypes[unitType]
-  $('#locations').innerHTML =
-    outbound('Buscar ' + t + ' no mapa', mapLink(t + ' SUS ' + q)) +
-    (clean(q).includes('sorocaba')
-      ? '<b>Exemplos em Sorocaba, SP</b>' +
-        places
-          .filter((x) => x[0] === t)
-          .map(
-            ([k, n, a, u]) =>
-              '<div class="soft stack mini"><b>' +
-              n +
-              '</b>' +
-              a +
-              '<div class="row">' +
-              outbound('Abrir mapa', mapLink(n + ' ' + a + ' Sorocaba SP')) +
-              outbound(k === 'UPA' ? 'Endereços do atendimento odontológico' : 'Fonte municipal', u) +
-              '</div></div>',
-          )
-          .join('')
-      : '')
-}
 const steps = [
   'Documento com foto e CPF, se disponíveis',
   'Cartão SUS ou Meu SUS Digital, se disponível',
   'Exames, receitas e encaminhamentos anteriores',
   'Medicamentos em uso e perguntas para a equipe',
 ]
-function journey() {
-  return (
-    title(
-      'Minha jornada SUS',
-      'Organize sua próxima consulta e acompanhe os retornos.',
-      btn('Encontrar unidade', 'findUnits()', 'btn', 21),
-    ) +
-    '<div class="stack home">' +
-    careTop(
-      card(
-        '<h2>Antes de sair</h2>' +
-          steps
-            .map((t, i) =>
-              check(t, 'step' + i, s.prep[i]).replace(
-                '<input',
-                '<input onchange="s.prep[' + i + ']=this.checked;save()"',
-              ),
-            )
-            .join('') +
-          '<small>Lista sugerida. Confirme as orientações da unidade.</small>',
-      ),
-    ).replace(link('Ver jornada', 'go(10)'), '') +
-    '<div class="grid">' +
-    tracking() +
-    medicationPanel() +
-    card(
-      '<h2>Serviços e orientações</h2>' +
-        unitTypes
-          .map(
-            (t, i) =>
-              '<details><summary>' +
-              t +
-              '</summary><p>' +
-              serviceText[i] +
-              '</p>' +
-              link('Procurar unidade', 'unitType=' + i + ';findUnits()') +
-              '</details>',
-          )
-          .join('') +
-        outbound('Abrir Meu SUS Digital', meus) +
-        outbound('Como escolher entre UBS e UPA', when) +
-        link('Dignidade Menstrual', 'need()'),
-    ) +
-    '</div>' +
-    careChart() +
-    '</div>'
-  )
-}
 const statusList = ['Aguardando', 'Agendado', 'Concluído']
 function trackForm(i = -1) {
   let d = s.follow[i] || {}
@@ -347,9 +237,9 @@ function tracks() {
 }
 function tracking() {
   return card(
-    '<div class="between wrap"><h2>Consultas e encaminhamentos</h2>' +
+    '<div class="between wrap"><h2>Acompanhamentos rápidos</h2>' +
       btn('Adicionar', 'trackForm()', 'pill', 7) +
-      '</div><small>Informações pessoais, sem conexão com a fila oficial.</small>' +
+      '</div><small>Registros avulsos. Para acompanhar os dias de espera, crie uma jornada e informe a data do pedido.</small>' +
       tracks()
         .map(
           (d) =>
@@ -358,14 +248,15 @@ function tracking() {
             ')"><b>' +
             esc(d.name) +
             '</b><small>' +
-            d.kind +
+            esc(d.kind) +
             ' · ' +
             fmt(d.date) +
             ' · ' +
             d.status +
             '</small>' +
             esc(d.place) +
-            '</button>',
+            '</button>' +
+            link('Usar como início de jornada', 'journeyEditor(false,' + d.i + ')'),
         )
         .join(''),
   )
@@ -399,7 +290,7 @@ function need() {
       outbound('Abrir Meu SUS Digital', meus) +
       outbound('Lista oficial de farmácias credenciadas', pharma) +
       outbound('Perguntas frequentes do Ministério da Saúde', faq) +
-      btn('Localizar UBS', 'unitType=0;findUnits()', 'pill'),
+      btn('Localizar UBS', 'findUnits(&quot;UBS&quot;)', 'pill'),
   )
 }
 

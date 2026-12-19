@@ -50,8 +50,9 @@ export function journal(app: FastifyInstance) {
         pain: pain === null ? '' : String(pain),
       })),
       periods: u.periods.map((p) => day(p.date)),
+      examKeys: u.results.map((e) => e.stableId),
       exams: u.results.map(
-        ({ userId, position, date, documentId, origin, readValue, readUnit, ...rest }) => ({
+        ({ userId, stableId, position, date, documentId, origin, readValue, readUnit, ...rest }) => ({
           ...rest,
           date: day(date),
           ...(origin && { origin }),

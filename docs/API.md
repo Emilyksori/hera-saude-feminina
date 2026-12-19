@@ -118,3 +118,62 @@ Todos os campos são obrigatórios. Escolha `summary`, `consultation` ou `explai
 A assinatura da prévia vale dez minutos no processo que a criou. A geração relê a seleção e confere titular, revisão, período, objetivo, campos, conteúdo e validade. Mudanças exigem nova prévia. Cada solicitação requer o aceite. O ticket não é de uso único. Para cancelar, interrompa a requisição. A desconexão interrompe a espera e descarta o retorno.
 
 Erros HTTP incluem 400 para dados inválidos ou falta de aceite, 401 sem sessão, 403 sem permissão, 409 para divergência ou expiração e 429 acima de 15 solicitações de geração por minuto por IP. O limite interno de seis tentativas por minuto por conta retorna o texto por regras. Ver [arquitetura e limites](HERA_AI.md).
+
+## HERA SUS
+
+Todas as operações exigem a titular autenticada. Os POSTs usam as mesmas verificações de origem e JSON do restante da aplicação. A conta é determinada pela sessão. A documentação interativa em `/api/docs/` inclui os corpos dos POSTs e os parâmetros de caminho e consulta. As telas nunca enviam a localização pessoal para estas rotas.
+
+| Operação | Entrada e resultado |
+| --- | --- |
+| `GET /api/sus/cities` | `summary` inclui data e totais do catálogo. `cities` contém código de seis dígitos, UF e nome. |
+| `GET /api/sus/units?city=355220` | `units` com CNES, nome, categorias, bairro, endereço, telefone, turno, serviços e ponto opcional. Busca sem resultado devolve lista vazia. Filtros locais e páginas de oito no navegador. |
+| `GET /api/sus/favorites` | `favorites` com cidade, CNES e nome disponível. |
+| `POST /api/sus/favorites` | `city` de seis dígitos, `cnes` de sete e `active` booleano. Ativar valida a unidade na cidade. Desativar preserva a linha. |
+| `GET /api/sus/journeys` | Filtros `status` (Ativa, Finalizada, Arquivada) e `page`. Lista título, situação, versão, dados da próxima ação, contagens e próxima etapa. Padrão Ativa. |
+| `GET /api/sus/journeys/{id}` | Jornada com detalhes privados, etapas por data de pedido e histórico por versão decrescente. `page` pagina o histórico. |
+| `POST /api/sus/journeys` | Cria ou atualiza título e detalhes completos. Envie `id` e `version` apenas na edição. Requer `revision` atual do diário. Retorna UUID e versão. |
+| `POST /api/sus/status` | `id`, `version` e `status`. Finalizadas ou arquivadas precisam ser reabertas antes da edição. |
+| `POST /api/sus/steps` | Envie UUID e versão da jornada. Para edição, inclua o `stepId` retornado na criação e mantenha o vínculo `from`, se houver. A resposta inclui nova versão e UUID da etapa. |
+| `GET /api/sus/waits` | `page` pagina pedidos de jornadas ativas. Retorna `waiting`, `completed`, `longest` (nulo se não há espera) e `items` com situação e dias. Não inclui notas ou orientações. |
+
+As listas paginadas retornam dez itens por página, a partir de 1. As listagens de jornadas e esperas incluem `total`, `page` e `size`. O histórico usa a versão como número de mudanças. Uma conta sem registros começa com listas vazias.
+
+Exemplo de criação com dados sintéticos. Envie listas e textos atuais ao editar, pois campos opcionais omitidos voltam ao padrão vazio.
+
+```json
+{
+  "revision": 0,
+  "title": "Consulta de teste",
+  "specialty": "Especialidade de teste",
+  "unit": "Unidade sintética",
+  "note": "",
+  "next": "Conferir horário",
+  "eventIds": [],
+  "examKeys": [],
+  "checklist": [{"text":"Separar documentos","done":false}]
+}
+```
+
+Cada lista de vínculos aceita até 100 identificadores distintos e a lista de preparo até 40 itens. O GET de estado acrescenta `examKeys`, na ordem de `exams`. Para manter a identidade, o cliente reenvia a chave no campo `stableId` de cada exame no PATCH de estado, inclusive ao reordenar ou corrigir. O Vision cria UUIDs para novas leituras. Para clientes antigos que omitem a chave, cada linha recriada recebe uma nova e vínculos anteriores podem ficar indisponíveis. A API confere a existência dos exames e dos episódios na conta ao gravar os vínculos.
+
+Exemplo de etapa. Substitua a identificação e a versão pelos valores da jornada da sessão.
+
+```json
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "version": 1,
+  "kind": "Consulta",
+  "name": "Atendimento sintético",
+  "requested": "2026-01-05",
+  "scheduled": "2026-01-12",
+  "attended": "2026-01-12",
+  "reminder": null,
+  "after": {"pending":"Conferir retorno","returnDate":"2026-02-02"}
+}
+```
+
+Tipos permitidos incluem Necessidade, Consulta, Encaminhamento, Exame e Retorno. Os campos opcionais `unit`, `specialty` e `note` pertencem à etapa. `after` aceita `guidance`, `exams`, `referral`, `prescribed`, `returnDate` e `pending` apenas em consulta ou retorno realizado. `from` identifica uma etapa realizada da mesma jornada. A nova solicitação não pode preceder a realização vinculada. Solicitação e realização devem estar no passado ou no dia corrente em São Paulo. Agendamento, realização e lembrete não podem anteceder o pedido. Uma necessidade não tem agendamento. A realização encerra o lembrete e a data de retorno não pode preceder o atendimento.
+
+A API rejeita entrada inválida com 400, falta de sessão com 401, origem ou perfil indevido com 403, detalhe ausente ou alheio com 404 e edição conflitante ou seleção indisponível com 409. Limite de tráfego retorna 429 e indisponibilidade do catálogo ou do serviço retorna 503. Não há rota de exclusão de jornada ou sincronização com o governo.
+
+O resumo do Care também aceita `frequency` booleano, `allergies` até 400 caracteres e `info` até 800. O texto adicional só entra quando preenchido e não integra o prompt da IA.

@@ -1,0 +1,58 @@
+
+> hera-hackathon@1.0.0 test:e2e
+> cypress run --config specPattern=cypress/real/ollama.cy.js
+
+
+================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        15.21.2                                                                        │
+  │ Browser:        Electron 138 (headless)                                                        │
+  │ Node Version:   v24.19.0 (<home>/.nvm/versions/node/v24.19.0/bin/node)                    │
+  │ Specs:          1 found (ollama.cy.js)                                                         │
+  │ Searched:       cypress/real/ollama.cy.js                                                      │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  ollama.cy.js                                                                    (1 of 1)
+
+
+  ✓ AI 18 · inferência local real nas três modalidades e PDF revisado (18117ms)
+
+  1 passing (18s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        1                                                                                │
+  │ Passing:      1                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  1                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     18 seconds                                                                       │
+  │ Spec Ran:     ollama.cy.js                                                                     │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  <temporario>/app/cypress/screenshots/ollama.cy.js/ai-consulta-real.png       (360x719)
+
+
+================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ ✔  ollama.cy.js                             00:18        1        1        -        -        - │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    ✔  All specs passed!                        00:18        1        1        -        -        -

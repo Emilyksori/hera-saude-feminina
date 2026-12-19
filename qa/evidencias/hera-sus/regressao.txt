@@ -1,0 +1,211 @@
+
+> hera-hackathon@1.0.0 test:e2e
+> cypress run
+
+
+================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        15.21.2                                                                        │
+  │ Browser:        Electron 138 (headless)                                                        │
+  │ Node Version:   v24.19.0 (<home>/.nvm/versions/node/v24.19.0/bin/node)                    │
+  │ Specs:          5 found (ai.cy.js, care.cy.js, core.cy.js, sus.cy.js, vision.cy.js)            │
+  │ Searched:       cypress/e2e/**/*.cy.{js,jsx,ts,tsx}                                            │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  ai.cy.js                                                                        (1 of 5)
+
+
+  ✓ AI 15 · sem registros e sem seleção não inicia geração (367ms)
+  ✓ AI 16 · consentimento, cancelamento e paletas com resposta simulada (3860ms)
+  ✓ AI 17 · indisponibilidade simulada identificada e descarte do rascunho (773ms)
+
+  3 passing (5s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        3                                                                                │
+  │ Passing:      3                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  5                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     5 seconds                                                                        │
+  │ Spec Ran:     ai.cy.js                                                                         │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  <temporario>/app/cypress/screenshots/ai.cy.js/ai-360-tema-0.png              (360x719)
+  -  <temporario>/app/cypress/screenshots/ai.cy.js/ai-390-tema-1.png              (390x719)
+  -  <temporario>/app/cypress/screenshots/ai.cy.js/ai-430-tema-2.png              (430x719)
+  -  <temporario>/app/cypress/screenshots/ai.cy.js/ai-768-tema-2.png              (768x719)
+  -  <temporario>/app/cypress/screenshots/ai.cy.js/ai-1280-tema-3.png            (1279x719)
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  care.cy.js                                                                      (2 of 5)
+
+
+  ✓ Care vazio, falha recuperável, filtro personalizado e retorno aos sete dias (1200ms)
+  ✓ Care abre registros, compara leituras e cabe nas cinco larguras e quatro paletas (1537ms)
+  ✓ Care exporta apenas a seleção revisada e descarta o rascunho se a seleção mudar (1512ms)
+  ✓ Care registra a fase do episódio e mantém o zero após recarregar (926ms)
+
+  4 passing (5s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        4                                                                                │
+  │ Passing:      4                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  5                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     5 seconds                                                                        │
+  │ Spec Ran:     care.cy.js                                                                       │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  <temporario>/app/cypress/screenshots/care.cy.js/care-360-tema-0.png          (360x719)
+  -  <temporario>/app/cypress/screenshots/care.cy.js/care-390-tema-1.png          (390x719)
+  -  <temporario>/app/cypress/screenshots/care.cy.js/care-430-tema-2.png          (430x719)
+  -  <temporario>/app/cypress/screenshots/care.cy.js/care-768-tema-2.png          (768x719)
+  -  <temporario>/app/cypress/screenshots/care.cy.js/care-1280-tema-3.png        (1279x719)
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  core.cy.js                                                                      (3 of 5)
+
+
+  ✓ conta, perfil, sintomas, ciclo, unidade original, PDF e novo login (12393ms)
+  ✓ convite, compartilhamento seletivo, resposta e revogação entre duas contas (17395ms)
+
+  2 passing (30s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        2                                                                                │
+  │ Passing:      2                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  0                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     29 seconds                                                                       │
+  │ Spec Ran:     core.cy.js                                                                       │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  sus.cy.js                                                                       (4 of 5)
+
+
+  ✓ SUS 14 · busca manual, localização negada, distância, mapa e filtros (2532ms)
+  ✓ SUS 15 · fonte indisponível, direitos e conta vazia (466ms)
+  ✓ SUS 16 · jornada, lista, edição, espera, pós-consulta e retorno vinculado (7146ms)
+  ✓ SUS 17 · seleção, consulta sem IA, revisão e PDF privado (4466ms)
+  ✓ SUS 18 · quatro paletas e cinco larguras no painel e na linha do tempo (4893ms)
+  ✓ SUS 19 · acompanhamento rápido preservado, sem inventar a solicitação (979ms)
+
+  6 passing (21s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        6                                                                                │
+  │ Passing:      6                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  7                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     20 seconds                                                                       │
+  │ Spec Ran:     sus.cy.js                                                                        │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  <temporario>/app/cypress/screenshots/sus.cy.js/sus-localiza.png              (360x719)
+  -  <temporario>/app/cypress/screenshots/sus.cy.js/sus-360-tema-0.png            (360x719)
+  -  <temporario>/app/cypress/screenshots/sus.cy.js/sus-390-tema-1.png            (390x719)
+  -  <temporario>/app/cypress/screenshots/sus.cy.js/sus-430-tema-2.png            (430x719)
+  -  <temporario>/app/cypress/screenshots/sus.cy.js/sus-768-tema-2.png            (768x719)
+  -  <temporario>/app/cypress/screenshots/sus.cy.js/sus-1280-tema-3.png          (1279x719)
+  -  <temporario>/app/cypress/screenshots/sus.cy.js/sus-painel.png                (390x719)
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  vision.cy.js                                                                    (5 of 5)
+
+
+  ✓ Vision PDF textual, revisão, persistência, gráficos e passaporte seletivo (4986ms)
+  ✓ Vision PDF digitalizado, imagem inclinada e documento ilegível (10498ms)
+  ✓ Vision limita páginas e tamanho e separa texto integral do passaporte (3006ms)
+  ✓ Vision guarda só o texto autorizado sem expor resultados desmarcados ao exportar o documento (1630ms)
+  ✓ Vision combina texto e OCR no mesmo PDF e preserva a origem da medição corrigida (9446ms)
+
+  5 passing (30s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        5                                                                                │
+  │ Passing:      5                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  2                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     29 seconds                                                                       │
+  │ Spec Ran:     vision.cy.js                                                                     │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  <temporario>/app/cypress/screenshots/vision.cy.js/vision-revisao.png         (390x719)
+  -  <temporario>/app/cypress/screenshots/vision.cy.js/vision-evolucao.png        (360x719)
+
+
+================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ ✔  ai.cy.js                                 00:05        3        3        -        -        - │
+  ├────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ ✔  care.cy.js                               00:05        4        4        -        -        - │
+  ├────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ ✔  core.cy.js                               00:29        2        2        -        -        - │
+  ├────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ ✔  sus.cy.js                                00:20        6        6        -        -        - │
+  ├────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ ✔  vision.cy.js                             00:29        5        5        -        -        - │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    ✔  All specs passed!                        01:30       20       20        -        -        -

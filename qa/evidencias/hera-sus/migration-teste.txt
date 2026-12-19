@@ -1,0 +1,22 @@
+ Container hera-test-backend-run-688cda682f99 Creating
+ Container hera-test-backend-run-688cda682f99 Created
+
+> hera-hackathon@1.0.0 migrate
+> prisma migrate deploy
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from backend/prisma/schema.prisma.
+Datasource "db": PostgreSQL database "hera_test", schema "public" at "postgres:5432"
+
+7 migrations found in prisma/migrations
+
+Applying migration `202612190007_sus`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202612190007_sus/
+    └─ migration.sql
+
+All migrations have been successfully applied.

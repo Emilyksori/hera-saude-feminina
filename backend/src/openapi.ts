@@ -1,3 +1,5 @@
+import { journeyInput, stepInput, statusInput } from './sus-engine.js'
+import { favoriteInput } from './localiza.js'
 import { previewInput, generateInput } from './ai-routes.js'
 import type { SwaggerTransformObject } from '@fastify/swagger'
 import { z } from 'zod'
@@ -6,6 +8,10 @@ import { action } from './support.js'
 import { change } from './validation.js'
 import { ranges, selection } from './care.js'
 const schemas: Record<string, z.ZodType> = {
+  'sus/journeys': journeyInput,
+  'sus/steps': stepInput,
+  'sus/status': statusInput,
+  'sus/favorites': favoriteInput,
   'ai/preview': previewInput,
   'ai/generate': generateInput,
   'care/consultation-summary': selection,
@@ -28,7 +34,22 @@ export const describe: SwaggerTransformObject = (doc) => {
       const key = path.slice(5)
       if (!['get', 'post', 'patch', 'delete'].includes(method)) continue
       const params = []
-      if (key === 'attachments/{id}')
+      if (method === 'get' && ['sus/journeys', 'sus/journeys/{id}', 'sus/waits'].includes(key))
+        params.push({ in: 'query', name: 'page', schema: { type: 'integer', minimum: 1, default: 1 } })
+      if (method === 'get' && key === 'sus/journeys')
+        params.push({
+          in: 'query',
+          name: 'status',
+          schema: { type: 'string', enum: ['Ativa', 'Finalizada', 'Arquivada'] },
+        })
+      if (key === 'sus/units')
+        params.push({
+          in: 'query',
+          name: 'city',
+          required: true,
+          schema: { type: 'string', pattern: '^[0-9]{6}$' },
+        })
+      if (key === 'attachments/{id}' || key === 'sus/journeys/{id}')
         params.push({
           in: 'path',
           required: true,

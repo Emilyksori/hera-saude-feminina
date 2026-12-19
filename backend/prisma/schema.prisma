@@ -29,6 +29,8 @@ model User {
   periods      Period[]
   results      Result[]
   appointments Appointment[]
+  journeys     SusJourney[]
+  favorites    SusFavorite[]
   attachments  Attachment[]
   invites      Support[]     @relation("owner")
   received     Support[]     @relation("partner")
@@ -162,6 +164,7 @@ model Period {
 }
 
 model Result {
+  stableId   String   @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId     String   @db.Uuid
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   position   Int
@@ -200,4 +203,57 @@ model Attachment {
   image  Bytes
 
   @@id([userId, id])
+}
+
+model SusJourney {
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String      @db.Uuid
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  status    String      @default("Ativa")
+  version   Int         @default(1)
+  detail    Json
+  updatedAt DateTime    @updatedAt
+  steps     SusStep[]
+  changes   SusChange[]
+
+  @@index([userId, status, updatedAt])
+}
+
+model SusStep {
+  id        String     @id @default(uuid()) @db.Uuid
+  journeyId String     @db.Uuid
+  journey   SusJourney @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  kind      String
+  name      String
+  specialty String
+  unit      String
+  requested DateTime   @db.Date
+  scheduled DateTime?  @db.Date
+  attended  DateTime?  @db.Date
+  reminder  DateTime?  @db.Date
+  detail    Json
+  updatedAt DateTime   @updatedAt
+
+  @@index([journeyId, requested])
+}
+
+model SusChange {
+  journeyId   String     @db.Uuid
+  journey     SusJourney @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  version     Int
+  at          DateTime   @default(now())
+  description String
+
+  @@id([journeyId, version])
+}
+
+model SusFavorite {
+  userId String  @db.Uuid
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city   String
+  cnes   String
+  active Boolean @default(true)
+
+  @@id([userId, cnes])
 }

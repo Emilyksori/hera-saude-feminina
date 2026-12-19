@@ -179,7 +179,7 @@ function avatar(size = 43) {
     '">'
   )
 }
-function go(p) {
+function go(p, careSelection) {
   if (p === 8) sub = 0
   if (p === 1 && page !== 1) {
     view = 0
@@ -189,7 +189,7 @@ function go(p) {
   }
   page = p
   dlg.close()
-  render()
+  render(careSelection)
   scrollTo(0, 0)
 }
 async function finish(t) {
@@ -197,7 +197,7 @@ async function finish(t) {
   render()
   if (await save()) toast(t)
 }
-function render() {
+function render(careSelection) {
   aiReset()
   document.body.classList.toggle('companion', page === 8)
   if (page === 8) return renderCompanion()
@@ -252,7 +252,8 @@ function render() {
     link('Sair', 'leave()') +
     '</div>'
   if (page === 9) updateReport()
-  if (page === 12) loadCare()
+  if (page === 12) careSelection ? susCare(careSelection) : loadCare()
+  if (page === 10) loadJourneys()
 }
 
 function cycleDay() {
@@ -785,7 +786,11 @@ function report() {
           .map((e, i) =>
             e.date > end || e.date < start
               ? ''
-              : check(esc(e.name + ' · ' + e.value + ' ' + e.unit) + ' · ' + fmt(e.date), 'x' + i),
+              : check(
+                  esc(e.name + ' · ' + e.value + ' ' + e.unit) + ' · ' + fmt(e.date),
+                  'x' + i,
+                  examIds.includes(i),
+                ),
           )
           .join('') +
         docChecks() +
@@ -800,6 +805,7 @@ function report() {
     card(
       '<h2>Campos do resumo</h2><div class="pair">' +
         Object.entries({
+          frequency: 'Frequência por sintoma',
           pain: 'Intensidade',
           duration: 'Duração',
           impact: 'Impacto',
@@ -814,12 +820,14 @@ function report() {
         '' +
         '</textarea></label>' +
         link('Incluir medicamentos cadastrados', 'includeMeds()') +
+        '<label>Alergias que desejo informar<textarea id="allergies" maxlength="400" autocomplete="off" spellcheck="false"></textarea></label><label>Outras informações relevantes<textarea id="moreInfo" maxlength="800" autocomplete="off" spellcheck="false"></textarea></label>' +
         '<label>Perguntas para a consulta<textarea maxlength="800" id="question" placeholder="O que devo observar até o retorno?"></textarea></label><small>Conte quando os sintomas começaram e como afetaram sua rotina. O HERA não realiza triagem nem diagnóstico.</small>',
     ) +
     card(
       '<h2>Prévia do PDF</h2><div id="summaries"></div><div id="preview" style="white-space:pre-wrap" class="soft"></div>' +
         btn('Gerar resumo editável', 'generateConsultation(this)', 'pill') +
         '<div id="draftArea" aria-live="polite"></div>' +
+        '<small>O PDF funciona sem internet e ficará salvo no aparelho. Evite baixar em dispositivos compartilhados. Após o uso, remova o arquivo e esvazie a lixeira.</small>' +
         '<div id="passControls">' +
         btn('Baixar PDF', 'pdf()', 'btn', 4) +
         '</div>',

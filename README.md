@@ -57,3 +57,9 @@ docker compose -f compose.yaml -f compose.override.yaml -f compose.ai.yaml up -d
 ```
 
 Consulte [instalação, privacidade e medições](docs/HERA_AI.md), [testes isolados](docs/TESTES.md#qa-do-hera-ai) e [casos CT-AI](qa/docs/casos_de_teste_hera_ai.md). O Compose padrão mantém a IA desativada.
+
+## HERA SUS
+
+Em **SUS**, abra uma jornada, registre etapas e consulte **Minha espera**. Os prazos vêm das datas que você informa. O HERA Localiza usa uma cópia local de dados públicos do CNES e do IBGE. A cobertura é parcial. Confirme acesso, referência e horários com a rede municipal. Não há conexão com filas oficiais ou necessidade de Ollama.
+
+O catálogo já está em `backend/data/cnes.pack`. Faça backup verificável do PostgreSQL antes de atualizar uma instalação existente. A migration `202612190007_sus` é incremental. Consulte [arquitetura, fontes e atualização](docs/HERA_SUS.md), [API](docs/API.md#hera-sus) e [roteiro isolado](docs/TESTES.md#qa-do-hera-sus).

@@ -118,3 +118,26 @@ O Cypress verificou 20 combinações de largura e paleta no Care. Amostras da ja
 Na primeira rodada, duas capturas de tela de AI e Care excederam o limite de 30 s no Electron. A suíte completa passou na cópia temporária com os mesmos cenários e a mesma API. A causa do timeout permanece indeterminada. Os logs arquivados são da execução concluída, sem códigos de cor e com caminhos locais abreviados. Persistem os avisos de depreciação do pg e do ESLint 9 e o aviso do npm sobre scripts de instalação.
 
 O CT-AI-016 verificou largura em cinco tamanhos e quatro paletas. Amostras em [360](../evidencias/hera-ai/ai-360-tema-0.png), [390](../evidencias/hera-ai/ai-390-tema-1.png), [430](../evidencias/hera-ai/ai-430-tema-2.png), [768](../evidencias/hera-ai/ai-768-tema-2.png) e [1280 px](../evidencias/hera-ai/ai-1280-tema-3.png). O Electron pode ajustar a resolução da captura. Permanecem pendentes as verificações físicas em celular, Safari e leitor de tela. A execução usou apenas dados sintéticos. A pilha de teste foi parada com o volume preservado.
+
+## HERA SUS
+
+Execução em 19/12/2026 sobre a base `82e4183`. Node 24.19.0, PostgreSQL 17, Cypress 15.21.2 e Electron 138. A pilha isolada respondeu em 3300. A regressão usou dados sintéticos, sem depender das fontes públicas ao vivo. Os [39 casos CT-SUS](casos_de_teste_hera_sus.md) agrupam verificações de 19 testes novos. A soma contabiliza cada teste uma vez.
+
+| Rodada | Resultado | Evidência |
+| --- | --- | --- |
+| Instalação e qualidade | npm ci com cache local, setup, build, lint e typecheck concluídos | [Execução local](../evidencias/hera-sus/local.txt) |
+| Site e unidades | 3 testes do site e 48 do Vitest, incluindo os 9 novos | [Testes](../evidencias/hera-sus/local.txt#L55) |
+| Banco isolado | Migration 007 aplicada e 18 integrações aprovadas, incluindo 4 novas | [Migration](../evidencias/hera-sus/migration-teste.txt) e [integração](../evidencias/hera-sus/integracao.txt) |
+| Cypress padrão | 20 testes aprovados, incluindo 6 novos, em cinco especificações | [Regressão](../evidencias/hera-sus/regressao.txt) e [arquivos servidos](../evidencias/hera-sus/arquivos-3300.txt) |
+| Cypress com IA desligada | 1 teste adicional do Care e Passaporte | [Sem Ollama](../evidencias/hera-sus/offline.txt) |
+| Cypress com IA local | 1 teste adicional com as três modalidades e revisão do PDF | [Ollama](../evidencias/hera-sus/ollama.txt) |
+| Total sem repetições | **91 aprovados**, incluindo os 72 anteriores e 19 novos | [Matriz](matriz_rastreabilidade.md#hera-sus) |
+| Repetição após ajuste de contraste | 6 de 6 aprovados com GPS simulado autorizado e negado, limpeza da localização, larguras e cores | [Cypress SUS](../evidencias/hera-sus/sus.txt) e [ocorrências](bugs_encontrados.md#hera-sus) |
+| Persistência | Reinício e recriação da pilha com volume preservado. Estado, sessão, jornada, etapa, checklist, histórico e vínculos conferidos também após novo login | [Persistência](../evidencias/hera-sus/persistencia.txt) |
+| Conferências externas separadas | 49.005 CNES únicos em 5.517 municípios com resultados, 27 UFs, 49 unidades em Sorocaba. Oito páginas com HTTP 200 | [Catálogo e hashes](../evidencias/hera-sus/catalogo.txt) e [programas](../evidencias/hera-sus/programas.txt) |
+| Desenvolvimento | Backup lido e verificado. Sete migrations em dia, 13 tabelas anteriores conferidas, três serviços saudáveis, rotas no Swagger e 24 arquivos conferidos em 3000 | [Backup](../evidencias/hera-sus/backup.txt) e [ambiente](../evidencias/hera-sus/desenvolvimento.txt) |
+| Encerramento da pilha de teste | Três serviços de teste parados, ambos os volumes preservados | [Docker](../evidencias/hera-sus/parada.txt) |
+
+Amostras do [painel](../evidencias/hera-sus/sus-painel.png), [Localiza](../evidencias/hera-sus/sus-localiza.png) e linha do tempo em [360](../evidencias/hera-sus/sus-360-tema-0.png), [390](../evidencias/hera-sus/sus-390-tema-1.png), [430](../evidencias/hera-sus/sus-430-tema-2.png), [768](../evidencias/hera-sus/sus-768-tema-2.png) e [1280 px](../evidencias/hera-sus/sus-1280-tema-3.png). As capturas são amostras. O Electron pode ajustar a resolução do arquivo. A largura foi medida no DOM em quatro paletas e cinco larguras em cada uma das duas telas.
+
+Os logs tiveram caminhos locais abreviados e sequências de cor removidas. Permanecem avisos de depreciação de pg e ESLint 9 e de scripts de instalação do npm. A leitura do PDF na automação confere o arquivo gerado. A abertura sem rede em leitor externo, teclado e leitor de tela em aparelho físico, GPS real, Safari e carga na VPS continuam pendentes.

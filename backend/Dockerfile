@@ -17,6 +17,7 @@ RUN node_modules/.bin/tsc && npm prune --omit=dev && npx prisma generate
 FROM base AS production
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/backend/data ./backend/data
 COPY prisma.config.ts ./
 COPY backend/prisma ./backend/prisma
 USER node

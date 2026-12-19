@@ -1,3 +1,4 @@
+import { susRoutes } from './sus.js'
 import { aiRoutes } from './ai-routes.js'
 import { care } from './care.js'
 import { describe } from './openapi.js'
@@ -12,7 +13,10 @@ import { ZodError } from 'zod'
 import { db, error } from './db.js'
 import { auth } from './auth.js'
 import { journal } from './journal.js'
-export async function build(writer?: Parameters<typeof aiRoutes>[1]) {
+export async function build(
+  writer?: Parameters<typeof aiRoutes>[1],
+  directory?: Parameters<typeof susRoutes>[1],
+) {
   const app = Fastify({
     logger: process.env.NODE_ENV !== 'test',
     logController: new Fastify.LogController({ disableRequestLogging: true }),
@@ -86,6 +90,7 @@ export async function build(writer?: Parameters<typeof aiRoutes>[1]) {
   auth(app)
   journal(app)
   care(app)
+  susRoutes(app, directory)
   aiRoutes(app, writer)
   support(app)
   insights(app)

@@ -557,3 +557,134 @@ it('AI 14 · ausência do Ollama mantém a prévia, o Care e o resumo por regras
   const spec = (await send('docs/json')).data
   expect(spec.paths['/api/ai/generate'].post.requestBody.required).toBe(true)
 })
+
+it('SUS 10 · catálogo sintético, favoritos e rotas restritas à titular', async () => {
+  await app.close()
+  const unit = {
+    id: '0000001',
+    name: 'Unidade de teste',
+    kinds: ['UBS'],
+    address: '',
+    area: '',
+    phone: '',
+    shift: '',
+    point: null,
+    services: [],
+  }
+  app = await build(undefined, {
+    cities: async () => ({
+      summary: { date, total: 1 },
+      cities: [{ id: '000001', name: 'Cidade teste', uf: 'SP' }],
+    }),
+    units: async (code) => (code === '000001' ? [unit] : []),
+  })
+  const a = fixture(),
+    A = (await send('register', a)).cookie,
+    B = (await send('register', fixture())).cookie
+  for (const k of ['cities', 'units', 'favorites', 'journeys', 'waits'])
+    expect((await send('sus/' + k)).status).toBe(401)
+  for (const k of ['journeys', 'status', 'steps', 'favorites'])
+    expect((await send('sus/' + k, {})).status).toBe(401)
+  expect((await send('sus/units?city=000001', undefined, A)).data.units).toEqual([unit])
+  expect((await send('sus/units?city=000002', undefined, A)).data.units).toEqual([])
+  const fav = { city: '000001', cnes: '0000001', active: true }
+  expect((await send('sus/favorites', { ...fav, city: '000002' }, A)).status).toBe(400)
+  expect((await send('sus/favorites', fav, A)).status).toBe(200)
+  expect((await send('sus/favorites', undefined, A)).data.favorites).toHaveLength(1)
+  expect((await send('sus/favorites', undefined, B)).data.favorites).toEqual([])
+  await send('sus/favorites', { ...fav, active: false }, A)
+  expect((await send('sus/favorites', undefined, A)).data.favorites).toEqual([])
+  await db.user.update({ where: { email: a.email }, data: { role: 'MANAGER' } })
+  expect((await send('sus/journeys', undefined, A)).status).toBe(403)
+  expect((await send('sus/steps', {}, A)).status).toBe(403)
+  const spec = (await send('docs/json')).data
+  expect(spec.paths['/api/sus/steps'].post.requestBody.required).toBe(true)
+})
+it('SUS 11 · vínculos da conta, reordenação de exames, versão e histórico', async () => {
+  const A = (await send('register', fixture())).cookie,
+    B = (await send('register', fixture())).cookie
+  const userId = (await send('state', undefined, A)).data.userId
+  const episode = {
+    date,
+    id: 88,
+    type: 'Sintoma sintético',
+    pain: '0',
+    duration: '',
+    impact: '',
+    flow: '',
+    mood: '',
+    note: '',
+    text: '',
+  }
+  const exams = ['Teste A', 'Teste B'].map((name) => ({ date, name, value: '2', unit: 'u', ref: '' }))
+  const follow = [{ kind: 'Exame', name: 'Anterior', status: 'Aguardando', date, place: 'Unidade antiga' }]
+  await send('state', { revision: 0, userId, events: [episode], exams, follow }, A, 'PATCH')
+  const keys = (await send('state', undefined, A)).data.examKeys
+  const base = { title: 'Nova', revision: 1, eventIds: [88], examKeys: [keys[1]], note: 'Somente A' }
+  for (const d of [{ eventIds: [89] }, { examKeys: [randomUUID()] }, { revision: 0 }])
+    expect((await send('sus/journeys', { ...base, ...d }, A)).status).toBe(409)
+  expect((await send('sus/journeys', { ...base, revision: 0 }, B)).status).toBe(409)
+  const j = (await send('sus/journeys', base, A)).data
+  expect(j.version).toBe(1)
+  expect((await send('sus/journeys/' + j.id, undefined, B)).status).toBe(404)
+  expect((await send('sus/status', { ...j, status: 'Arquivada' }, B)).status).toBe(409)
+  expect((await send('sus/journeys', { ...base, ...j, title: 'Editada' }, A)).data.version).toBe(2)
+  expect((await send('sus/journeys', { ...base, ...j }, A)).status).toBe(409)
+  const reordered = exams.map((e, i) => ({ ...e, stableId: keys[i] })).reverse()
+  expect((await send('state', { revision: 1, userId, exams: reordered }, A, 'PATCH')).status).toBe(200)
+  const state = (await send('state', undefined, A)).data
+  expect(state.follow).toEqual(follow)
+  const detail = (await send('sus/journeys/' + j.id, undefined, A)).data
+  expect(detail.title).toBe('Editada')
+  expect(detail.changes).toHaveLength(2)
+  expect(detail.detail.examKeys[0]).toBe(state.examKeys[0])
+  expect((await send('sus/journeys', undefined, B)).data.items).toEqual([])
+})
+it('SUS 12 · datas, realização, espera encerrada, origem e isolamento de etapas', async () => {
+  const A = (await send('register', fixture())).cookie,
+    B = (await send('register', fixture())).cookie
+  const j = (await send('sus/journeys', { title: 'Primeira', revision: 0 }, A)).data
+  const k = (await send('sus/journeys', { title: 'Outra', revision: 0 }, A)).data
+  const request = { ...j, kind: 'Consulta', name: 'Atendimento', requested: '2024-02-28' }
+  const step = (body: object, cookie = A) => send('sus/steps', body, cookie)
+  expect((await step(request, B)).status).toBe(409)
+  expect((await step({ ...request, attended: '2024-02-27' })).status).toBe(400)
+  const first = (await step(request)).data
+  expect(first.version).toBe(2)
+  expect((await send('sus/waits', undefined, A)).data.waiting).toBe(1)
+  expect((await send('sus/waits', undefined, B)).data.total).toBe(0)
+  expect((await step({ ...request, ...k, stepId: first.stepId })).status).toBe(404)
+  const done = (
+    await step({ ...request, ...first, attended: '2024-03-01', after: { exams: 'Teste sintético' } })
+  ).data
+  expect(done.version).toBe(3)
+  const child = { ...request, version: 3, kind: 'Exame', from: first.stepId, requested: '2024-03-01' }
+  expect((await step({ ...child, ...k })).status).toBe(400)
+  expect((await step(child)).data.version).toBe(4)
+  expect((await step({ ...request, ...first, version: 4 })).status).toBe(400)
+  const waits = (await send('sus/waits', undefined, A)).data
+  expect(waits).toMatchObject({ waiting: 1, total: 2, completed: 1 })
+  expect(waits.items[1].days).toBe(2)
+  expect(waits.items[0]).not.toHaveProperty('detail')
+  expect((await send('sus/journeys/' + j.id, undefined, A)).data.steps[1].detail.from).toBe(first.stepId)
+  const archived = await send('sus/status', { id: j.id, version: 4, status: 'Arquivada' }, A)
+  expect(archived.data.version).toBe(5)
+  expect((await step({ ...request, version: 5 })).status).toBe(409)
+  expect((await send('sus/waits', undefined, A)).data.total).toBe(0)
+  expect((await send('sus/journeys/' + j.id, undefined, A)).data.steps).toHaveLength(2)
+  expect((await send('sus/journeys/' + k.id, undefined, A)).data.version).toBe(1)
+})
+it('SUS 13 · paginação de jornadas e seleção de alergias no resumo', async () => {
+  const A = (await send('register', fixture())).cookie
+  for (let i = 0; i < 11; i++)
+    expect((await send('sus/journeys', { title: 'Jornada ' + i, revision: 0 }, A)).status).toBe(200)
+  expect((await send('sus/journeys?page=0', undefined, A)).status).toBe(400)
+  expect((await send('sus/journeys?page=2', undefined, A)).data.items).toHaveLength(1)
+  const r = await send(
+    'care/consultation-summary',
+    { revision: 0, end: date, allergies: 'Item de teste', info: 'Conteúdo sintético' },
+    A,
+  )
+  expect(r.data.text).toContain('Item de teste')
+  expect(r.data.text).toContain('Conteúdo sintético')
+})

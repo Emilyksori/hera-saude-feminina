@@ -172,6 +172,7 @@ function updateVision(event) {
   }
 }
 function finishVision(message) {
+  for (const e of s.exams) e.stableId ??= crypto.randomUUID()
   approvedVision = JSON.stringify([s.docs, s.exams])
   return finish(message)
 }
