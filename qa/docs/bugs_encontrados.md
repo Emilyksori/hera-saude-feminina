@@ -79,3 +79,15 @@ Após o ajuste de contraste, uma execução do SUS 18 excedeu 30 segundos em `cy
 | Captura longa repetia o cabeçalho fixo do Electron | Registrar apenas a área visível e posicionar o mapa antes da captura | [Painel](../evidencias/hera-insights/painel.txt) |
 
 Um build Docker encontrou ETXTBSY na instalação de esbuild e passou ao repetir. A execução de integração registrou um aviso de depreciação de consultas concorrentes do driver pg. Rever antes de atualizar para pg 9. A aprovação local não substitui a revisão de divulgação estatística nem testes em aparelhos físicos.
+
+## Etapa 10 · 20/12/2026
+
+| Registro | Observação | Tratamento e verificação |
+| --- | --- | --- |
+| SUP-01 | O fluxo pontual consultava todas as relações enquanto se acompanhava uma titular | Separação do fluxo antigo e descarte da projeção na troca. Exercitado em três contextos |
+| SUP-02 | No bordô, texto de alerta e botões do menu inferior tinham contraste insuficiente nas primeiras capturas | Ajustados fundo, texto, ícones e classes das ações. Inspeção visual das novas capturas. Validação de acessibilidade em aparelho ainda pendente |
+| SUP-03 | Reserva poderia aparecer na prévia ou seguir bloqueando o presente após revogação | Mascarados estado e versão. Verificada nova reserva por outro vínculo em PostgreSQL |
+| SUP-04 | Aceite da presença antiga podia permanecer após mudança de data na Jornada | Sincronização transacional, novos recibos e bloqueio de resposta cancelada. Regressão de integração aprovada |
+| SUP-05 | Edição poderia alterar o prazo. Na correção, lint detectou retorno antecipado que ocultava o seletor | Opção de manter o vencimento, correção do retorno e novas verificações de formulário e de timestamp no banco |
+| SUP-06 | Cápsula de autoria do acompanhante podia ficar sem comando de exclusão após favoritamento | Usada a versão do item para autoria e da entrega para favorito. Fluxo inverso testado |
+| SUP-07 | O driver pg emite aviso de depreciação de consultas sobrepostas durante a integração | Sem falha na versão atual. Rastrear a origem antes de atualizar para pg 9 |

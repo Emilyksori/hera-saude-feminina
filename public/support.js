@@ -10,8 +10,7 @@ async function loadSupport() {
 }
 async function refreshSupport() {
   try {
-    await loadSupport()
-    render()
+    await Net.refresh(true)
   } catch (e) {
     toast(e.message)
   }
@@ -77,7 +76,12 @@ function links() {
               ' · Brasília</small>' +
               (r.response ? '<p>Resposta · ' + esc(r.response) + '</p>' : '') +
               (!r.mine ? btn('Responder', 'reply(' + i + ')') : '')
-          if (r.mine) body += btn('Pedir apoio', 'askSupport(' + i + ')')
+          if (r.mine)
+            body +=
+              btn('Pedir apoio', 'askSupport(' + i + ')') +
+              '<button class="pill" data-net="policy" data-arg="' +
+              r.id +
+              '">Ativar permissões individuais</button>'
         }
         if (['ACCEPTED', 'PENDING'].includes(r.status)) body += link('Revogar acesso', action('revoke'))
         return card('<h2>' + esc(r.nick) + '</h2>' + body, 'stack blush')
@@ -86,25 +90,7 @@ function links() {
   )
 }
 function bond() {
-  return (
-    title(
-      'Minha rede de apoio',
-      'Apenas os itens autorizados serão compartilhados.',
-      btn('Atualizar', 'refreshSupport()', 'pill'),
-    ) +
-    '<div class="grid">' +
-    card(
-      '<h2>Convidar acompanhante</h2>' +
-        form(
-          field('E-mail da conta acompanhante', 'email', '', 'email', 'required') +
-            '<small>A pessoa verá seu apelido e o convite na conta dela.</small>',
-          'invitePartner',
-          'Enviar convite',
-        ),
-    ) +
-    links() +
-    '</div>'
-  )
+  return Net.panel()
 }
 function linkFields(r) {
   return (
@@ -179,48 +165,5 @@ function sendReply(x) {
   act(x.id, +x.version, 'reply', { message: x.message })
 }
 function renderCompanion() {
-  document.body.dataset.theme = s.theme
-  $('header').innerHTML =
-    '<div class="bar">' +
-    btn(logo + 'HERA', 'navigateAlex(0)', 'brand') +
-    '<nav aria-label="Acompanhante">' +
-    sections
-      .map((n, i) =>
-        btn(n, 'navigateAlex(' + i + ')', 'nav ' + (i === sub ? 'on' : ''), [0, 16, 15, 17, 18][i]),
-      )
-      .join('') +
-    '</nav>' +
-    btn('Sair', 'leave()', 'pill') +
-    avatar(36) +
-    '</div>'
-  const banner =
-    '<div class="love"><div><b>Acompanhante</b><h1>Olá, ' +
-    esc(s.nick) +
-    '</h1></div>' +
-    img('hearts', 'art') +
-    '</div>'
-  main.innerHTML =
-    [
-      () => banner + '<div class="alexGrid">' + links() + giftOverview(current()) + '</div>',
-      () => title('Pedidos', '', btn('Atualizar', 'refreshSupport()', 'pill')) + links(),
-      alexGifts,
-      learn,
-      () => settings().replace('go(0)', 'navigateAlex(0)').replace('go(0)', 'navigateAlex(0)'),
-    ][sub]() +
-    '<div class="foot">' +
-    link('Minha conta', 'securityPanel()') +
-    '</div>'
+  Net.companion()
 }
-setInterval(async () => {
-  if (!s.userId || ![5, 8].includes(page) || document.hidden) return
-  const old = JSON.stringify(relationships)
-  try {
-    await loadSupport()
-  } catch {
-    relationships = []
-  }
-  if (old !== JSON.stringify(relationships) && [5, 8].includes(page) && (page !== 8 || sub !== 4)) {
-    dlg.close()
-    render()
-  }
-}, 10000)

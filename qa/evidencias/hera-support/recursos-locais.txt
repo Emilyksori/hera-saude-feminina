@@ -1,0 +1,19 @@
+2026-12-20T08:01:06-03:00
+Notebook · amostra durante ensaio sintético em 3300. Desenvolvimento em 3000 sem carga de teste.
+Processos de QA em ordem de inicialização (API 4300 e web 3300)
+    PID COMMAND           RSS %CPU     ELAPSED
+  11800 MainThread      266712 2.9       00:57
+  11801 MainThread      67204  0.3       00:57
+NAME CPU % MEM USAGE / LIMIT
+hera10-postgres-test 0.01% 36.04MiB / 15.39GiB
+hera-postgres-1 0.00% 26.42MiB / 15.39GiB
+hera-frontend-1 0.00% 28.31MiB / 15.39GiB
+hera-backend-1 6.43% 142.4MiB / 15.39GiB
+               total        used        free      shared  buff/cache   available
+Mem:           15759        6121        3189        1061        7119        9637
+Swap:           7880           0        7880
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p6   53G   46G  4.8G  91% /
+healthz 200 0.000503 s
+api/health 200 0.000989 s
+api/health/db 200 0.002252 s

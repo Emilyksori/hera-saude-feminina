@@ -75,3 +75,11 @@ docker compose -f compose.yaml -f compose.override.yaml -f compose.demo.yaml up 
 A demonstração calcula dados de 10.000 participantes sintéticas em memória e dispensa Ollama. Se já usa a IA local configurada, inclua também `-f compose.ai.yaml` antes de `up` para preservar o adaptador. A titular encontra as perguntas em **SUS** e as autorizações em **Perfil e configurações**. O painel real exige papel de gestão atribuído previamente.
 
 Consulte [Insights](docs/HERA_INSIGHTS.md), [Barreiras](docs/HERA_BARREIRAS.md), [metodologia](docs/METODOLOGIA_INDICADORES.md), [roteiro de QA](docs/TESTES.md#etapa-07) e [evidências](qa/evidencias/hera-insights/).
+
+## Etapa 10 · HERA Support e HERA Alerta
+
+Versão local em [localhost:3000](http://localhost:3000). Em **Apoio**, crie convites com código, link ou QR, confira a identidade e escolha permissões por pessoa. Compartilhe somente dados fictícios. O painel reúne check-in, pedidos, tarefas, calendário SUS, preferências e cápsulas. **Preciso de ajuda** registra pedidos entre pessoas e não substitui os serviços de emergência.
+
+Abra o laboratório separado com `npm run lab:support` e use [localhost:3300](http://localhost:3300) em perfis de navegador distintos. Para interromper sem remover o volume, use `npm run lab:support -- stop`.
+
+O simulador exige os complementos locais de demonstração e treinamento, dois aceites e uma sessão temporária. Fica indisponível em produção. Não depende de Ollama. Consulte [operação da rede](docs/HERA_SUPPORT.md), [privacidade](docs/PRIVACIDADE_REDE_APOIO.md), [laboratório de alertas](docs/HERA_ALERTA.md), [roteiro da banca e QA](docs/TESTES.md#etapa-10) e [progresso](docs/PROGRESSO_ETAPA_10.md). Esta etapa não foi publicada.

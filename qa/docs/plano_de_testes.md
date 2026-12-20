@@ -30,3 +30,13 @@ A avaliação em hardware móvel, teclado e leitor de tela, Safari, GPS físico,
 Executar os [57 casos de verificação](casos_de_teste_hera_insights.md) agrupados por objetivo. Usar as fixtures sintéticas da suíte, aplicação isolada em 3300, banco hera_test para integração e instância de demonstração sem persistência. Antes de qualquer alteração em desenvolvimento exigir backup verificável, conforme [implementação](../../docs/IMPLEMENTACAO.md#etapa-07--insights-e-barreiras).
 
 A regressão inclui os 91 cenários anteriores, permissões por papel, concorrência e revogação, testes de grupos limítrofes e complementos, renderização, relatórios e persistência. Bloqueiam a entrega a leitura individual pela gestão, a promoção pelo perfil, a gravação de dados sintéticos na base de desenvolvimento e uma regressão funcional confirmada. A [metodologia](../../docs/METODOLOGIA_INDICADORES.md) orienta a revisão de fórmulas. Repetir teclado e telas pequenas em navegadores e aparelhos físicos antes do uso institucional.
+
+## Etapa 10 · Support e Alerta
+
+O [catálogo](casos_de_teste_hera_support.md) organiza 89 verificações em cinco famílias, das quais seis são exclusivamente manuais. Prioridade para autorização negativa, vínculo concorrente, divulgação mínima, ausência de recibos presumidos, remarcação, interrupção e reconexão. Os testes não utilizam a versão publicada.
+
+- Usar Node 24, PostgreSQL 17 de QA com dois bancos isolados, Cypress e Chromium. Desabilitar SMTP e chamadas externas. Não testar com registros clínicos reais. Seguir [TESTES](../../docs/TESTES.md#etapa-10).
+- Executar a regressão, contratos e integridade da sessão. Conferir retorno HTTP e campos ausentes no servidor. Simular prazos alterando apenas registros gerados pelos próprios testes.
+- Em contextos separados, verificar alertas, atualização sem recarga, alternância de pessoa e retirada de acessos. Evidências não devem conter QR, código, cookie, e-mail de login ou segredo.
+- Medir localmente e separar dados de laboratório de medições em produção. Os testes de largura verificam transbordamento no painel e devem ser complementados por Safari, teclado, contraste, som e acessibilidade.
+- Bloquear qualquer publicação da funcionalidade de laboratório, entrega não autorizada ou uso de dados históricos para alertas reais. A homologação manual ainda está pendente.

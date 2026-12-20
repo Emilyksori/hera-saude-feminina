@@ -28,7 +28,7 @@ export function support(app: FastifyInstance) {
   app.get('/api/support', async (req) => {
     const u = await account(req)
     const links = await db.support.findMany({
-      where: { OR: [{ ownerId: u.id }, { partnerId: u.id }] },
+      where: { managed: false, OR: [{ ownerId: u.id }, { partnerId: u.id }] },
       include: {
         owner: { select: { profile: { select: { nick: true } } } },
         partner: { select: { profile: { select: { nick: true } } } },
@@ -62,7 +62,18 @@ export function support(app: FastifyInstance) {
       if (found && ['REVOKED', 'DECLINED'].includes(found.status))
         await db.support.update({
           where: { id: found.id, version: found.version },
-          data: { status: 'PENDING', version: { increment: 1 } },
+          data: {
+            managed: false,
+            confirmed: false,
+            paused: false,
+            scopes: [],
+            cycle: { increment: 1 },
+            expires: null,
+            demoOffered: null,
+            demoJoined: null,
+            status: 'PENDING',
+            version: { increment: 1 },
+          },
         })
       else if (!found) await db.support.create({ data: pair })
       return { ok: true }
@@ -71,7 +82,7 @@ export function support(app: FastifyInstance) {
   app.post('/api/support', async (req) => {
     const u = await account(req)
     const x = action.parse(req.body)
-    const where: Prisma.SupportWhereInput = { id: x.id, version: x.version }
+    const where: Prisma.SupportWhereInput = { managed: false, id: x.id, version: x.version }
     const data: Prisma.SupportUpdateManyMutationInput = { version: { increment: 1 } }
     if (x.action === 'share') {
       Object.assign(where, { ownerId: u.id, status: 'ACCEPTED' })

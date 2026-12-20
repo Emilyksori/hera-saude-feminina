@@ -49,6 +49,7 @@ await api('register', {
     },
   },
 })
+const { id: invitation } = await api('network/connect', { op: 'create', relation: 'Familiar', scopes: [] })
 const { userId, revision, today } = await api('state')
 const exams = [{ date: today, name: 'Exame de teste', value: '4,2', unit: 'mmol/L', ref: '' }]
 const documentId = randomUUID()
@@ -96,6 +97,10 @@ await api('sus/barrier', { stepId: step.stepId, version: 0, removed: false, choi
 await api('contribution', { version: 0, purposes: ['barriers'], municipality: null })
 await api('dignity', { version: 0, answers })
 async function checkJourney() {
+  const network = await api('network')
+  assert.equal(network.codes[0]?.id, invitation)
+  assert.equal(network.codes[0]?.code, undefined)
+  console.log('Convite pendente preservado sem reexibir código')
   assert.deepEqual((await api('sus/barrier?stepId=' + step.stepId)).choices, [0, 2])
   assert.deepEqual((await api('contribution')).purposes, ['barriers'])
   assert.deepEqual((await api('dignity')).answers, answers)

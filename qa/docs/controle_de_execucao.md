@@ -158,3 +158,20 @@ Os logs tiveram caminhos locais abreviados e sequências de cor removidas. Perma
 A [persistência](../evidencias/hera-insights/persistencia.txt) passou após reinício, recriação e novo login. O [painel foi repetido](../evidencias/hera-insights/painel.txt) após ajuste da grade em desktop. A instalação foi feita com npm ci offline, setup preservando .env e geração do Prisma. A conferência dos 27 arquivos passou em [3300](../evidencias/hera-insights/arquivos.txt) e [3000](../evidencias/hera-insights/desenvolvimento.txt). O ambiente de teste foi [parado sem excluir os volumes](../evidencias/hera-insights/parada.txt).
 
 Amostras da [visão geral](../evidencias/hera-insights/insights-geral.png), [mapa](../evidencias/hera-insights/insights-mapa.png), [celular](../evidencias/hera-insights/insights-360.png), [questionário](../evidencias/hera-insights/barreiras-360.png), [PDF](../evidencias/hera-insights/HERA_Insights_DEMO_2026-12_BR.pdf), [CSV](../evidencias/hera-insights/HERA_Insights_DEMO_2026-12_BR.csv) e [PNG](../evidencias/hera-insights/HERA_Insights_DEMO_2026-12_BR.png). Caminhos locais nos logs foram abreviados. Veja [ocorrências](bugs_encontrados.md#etapa-07--hera-insights-e-barreiras) e [desempenho](desempenho_hera_insights.md).
+
+## Etapa 10 · 20/12/2026
+
+Base 1a1fe6f, alterações locais, Node 24.19.0 e PostgreSQL 17. Apenas massas sintéticas. [Saída selecionada dos comandos](../evidencias/hera-support/suite.txt).
+
+| Grupo | Anteriores | Novos | Aprovados |
+| --- | ---: | ---: | ---: |
+| Node e arquivos estáticos | 3 | 0 | 3 |
+| Vitest de unidade | 67 | 26 | 93 |
+| Integração PostgreSQL | 26 | 24 | 50 |
+| Cypress original, sete arquivos | 28 | 0 | 28 |
+| Cypress com e sem IA local, separados | 2 | 0 | 2 |
+| Total dos executores acima | 126 | 50 | 176 |
+
+Não somados como novos testes unitários, o script de persistência ampliado e o novo roteiro de [navegadores independentes](../evidencias/hera-support/duas-sessoes.txt) também passaram. O primeiro confirmou o convite, as jornadas e a sessão após reiniciar somente hera10-postgres-test e entrar novamente. O segundo registrou check-in, transporte, pedido manual, cápsula, dois eventos, resposta, reconexão, privacidade e troca entre duas titulares. A criação de contas é pela API de QA e a interação com a rede ocorre pelo navegador. O terceiro contexto prepara o segundo vínculo também via API. Não houve ligação ou envio externo.
+
+Os [89 casos rastreáveis](casos_de_teste_hera_support.md) são verificações funcionais, várias agrupadas no mesmo teste. Seis permanecem manuais. O ensaio de tamanho confere a largura do documento no painel do acompanhante em Chromium nas vinte combinações, sem certificação de acessibilidade ou equivalência ao Safari. Não houve teste em produção. [Desempenho](desempenho_hera_support.md).

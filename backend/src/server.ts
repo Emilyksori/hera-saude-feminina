@@ -1,3 +1,4 @@
+import { network } from './network.js'
 import { contributions } from './contributions.js'
 import { susRoutes } from './sus.js'
 import { aiRoutes } from './ai-routes.js'
@@ -97,6 +98,7 @@ export async function build(
   susRoutes(app, directory)
   aiRoutes(app, writer)
   support(app)
+  network(app)
   contributions(app)
   insights(app)
   observatory(app)

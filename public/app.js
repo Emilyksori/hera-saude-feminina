@@ -180,6 +180,7 @@ function avatar(size = 43) {
   )
 }
 function go(p, careSelection) {
+  Net.route(p)
   if (p === 8) sub = 0
   if (p === 1 && page !== 1) {
     view = 0
@@ -1585,7 +1586,7 @@ paths.push(
 
 let sub = 0,
   giftFilter = 0
-const sections = ['Hoje', 'Pedidos', 'Presentes', 'Guia', 'Perfil'],
+const sections = ['Hoje', 'Pedidos', 'Carinho', 'Guia', 'Perfil'],
   blocks = ['Como ela está', 'Pedido de hoje', 'Saúde compartilhada', 'Ideias de presentes'],
   alexGoals = ['Apoio emocional', 'Ajuda prática', 'Aprender sobre saúde', 'Momentos a dois']
 
@@ -1730,6 +1731,7 @@ function home() {
     '<div class="stack home">' +
     careTop(cycle) +
     quickLinks() +
+    Net.homeBox() +
     visionChart() +
     careChart() +
     reminderPanel() +

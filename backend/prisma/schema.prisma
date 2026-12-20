@@ -37,6 +37,10 @@ model User {
   audit        Access[]
   decisions    ConsentDecision[]
   dignity      Dignity[]
+  accessCodes  SupportCode[]
+  networkItems NetworkItem[]
+  notices      NetworkNotice[]
+  networkPrefs Json?
 }
 
 model Profile {
@@ -126,6 +130,18 @@ model Support {
   until     DateTime?
   response  String?
   version   Int        @default(0)
+
+  relation    String            @default("Pessoa de apoio")
+  managed     Boolean           @default(false)
+  confirmed   Boolean           @default(false)
+  paused      Boolean           @default(false)
+  scopes      String[]          @default([])
+  expires     DateTime?
+  cycle       Int               @default(0)
+  demoOffered DateTime?
+  demoJoined  DateTime?
+  deliveries  NetworkDelivery[]
+  drills      TrainingAlert[]
 
   @@unique([ownerId, partnerId])
   @@index([partnerId, status])
@@ -301,4 +317,85 @@ model Dignity {
 
   @@id([userId, month])
   @@index([month, userId])
+}
+
+model SupportCode {
+  id       String    @id @default(uuid()) @db.Uuid
+  ownerId  String    @db.Uuid
+  owner    User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  digest   String    @unique
+  relation String
+  scopes   String[]
+  expires  DateTime
+  closed   DateTime?
+
+  @@index([ownerId, expires])
+}
+
+model NetworkItem {
+  id         String            @id @db.Uuid
+  ownerId    String            @db.Uuid
+  owner      User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  kind       String
+  body       Json
+  created    DateTime          @default(now())
+  changed    DateTime          @updatedAt
+  expires    DateTime?
+  status     String            @default("open")
+  version    Int               @default(1)
+  deliveries NetworkDelivery[]
+
+  @@index([ownerId, changed])
+}
+
+model NetworkDelivery {
+  itemId   String      @db.Uuid
+  item     NetworkItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  linkId   String      @db.Uuid
+  link     Support     @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  cycle    Int
+  scopes   String[]
+  received DateTime?
+  seen     DateTime?
+  answer   String?
+  state    String      @default("sent")
+  favorite Boolean     @default(false)
+  version  Int         @default(1)
+
+  @@id([itemId, linkId])
+  @@index([linkId, cycle])
+}
+
+model NetworkNotice {
+  id       String    @id @default(uuid()) @db.Uuid
+  userId   String    @db.Uuid
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category String
+  action   String
+  linkId   String?   @db.Uuid
+  itemId   String?   @db.Uuid
+  at       DateTime  @default(now())
+  seen     DateTime?
+
+  @@index([userId, at])
+  @@index([userId, itemId])
+}
+
+model TrainingAlert {
+  id        String    @db.Uuid
+  linkId    String    @db.Uuid
+  link      Support   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  cycle     Int
+  session   DateTime
+  scenario  String
+  showValue Boolean
+  created   DateTime  @default(now())
+  available DateTime
+  received  DateTime?
+  seen      DateTime?
+  assisted  DateTime?
+  closed    DateTime?
+
+  @@id([id, linkId])
+  @@index([linkId, session, created])
 }

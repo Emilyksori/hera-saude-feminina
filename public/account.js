@@ -146,7 +146,7 @@ async function bootstrap() {
     revision = data.revision
     previous = snapshot()
     if (s.role === 'COMPANION') page = 8
-    await loadSupport().catch(() => toast('Rede de apoio indisponível.'))
+    await Net.init().catch(() => toast('Rede de apoio indisponível.'))
     render()
   } catch (err) {
     authScreen(0)

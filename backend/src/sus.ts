@@ -1,3 +1,4 @@
+import { syncAppointments } from './network-items.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { Prisma, type SusStep } from '@prisma/client'
@@ -184,9 +185,22 @@ export function susRoutes(
   app.post('/api/sus/status', async (req) => {
     const userId = await owner(req),
       x = statusInput.parse(req.body)
-    return db.$transaction((tx) =>
-      update(tx, userId, x.id, x.version, { status: x.status }, 'Situação alterada para ' + x.status, true),
-    )
+    return db.$transaction(async (tx) => {
+      const result = await update(
+        tx,
+        userId,
+        x.id,
+        x.version,
+        { status: x.status },
+        'Situação alterada para ' + x.status,
+        true,
+      )
+      if (x.status !== 'Ativa') {
+        const steps = await tx.susStep.findMany({ where: { journeyId: x.id }, select: { id: true } })
+        for (const step of steps) await syncAppointments(tx, userId, step.id, null, 'cancelled')
+      }
+      return result
+    })
   })
   app.post('/api/sus/steps', async (req) => {
     const userId = await owner(req),
@@ -238,6 +252,15 @@ export function susRoutes(
         if (child && (!dates.attended || child.requested < dates.attended))
           throw error(400, 'Há uma etapa posterior vinculada a este atendimento.')
         await tx.susStep.update({ where: { id: stepId, journeyId: id }, data })
+        if (dates.closed || dates.attended || iso(old.scheduled) !== iso(dates.scheduled)) {
+          await syncAppointments(
+            tx,
+            userId,
+            stepId,
+            iso(dates.scheduled),
+            dates.closed ? 'cancelled' : dates.attended ? 'done' : dates.scheduled ? 'open' : 'cancelled',
+          )
+        }
         return { ...result, stepId }
       }
       const created = await tx.susStep.create({ data: { journeyId: id, ...data } })

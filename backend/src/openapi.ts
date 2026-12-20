@@ -1,3 +1,4 @@
+import { networkSchemas } from './network-contract.js'
 import { consentInput, dignityInput, barrierInput } from './contributions.js'
 import { journeyInput, stepInput, statusInput } from './sus-engine.js'
 import { favoriteInput } from './localiza.js'
@@ -9,6 +10,7 @@ import { action } from './support.js'
 import { change } from './validation.js'
 import { ranges, selection } from './care.js'
 const schemas: Record<string, z.ZodType> = {
+  ...networkSchemas,
   contribution: consentInput,
   dignity: dignityInput,
   'sus/barrier': barrierInput,
@@ -38,6 +40,20 @@ export const describe: SwaggerTransformObject = (doc) => {
       const key = path.slice(5)
       if (!['get', 'post', 'patch', 'delete'].includes(method)) continue
       const params = []
+      if (key === 'network')
+        params.push(
+          {
+            in: 'query',
+            name: 'summary',
+            schema: { type: 'string', enum: ['1'] },
+            description: 'Somente pedidos de assistência da titular em aberto, sem histórico ou simulações.',
+          },
+          ...['link', 'preview', 'page'].map((name) => ({
+            in: 'query',
+            name,
+            schema: name === 'page' ? { type: 'integer', minimum: 1 } : { type: 'string', format: 'uuid' },
+          })),
+        )
       if (method === 'get' && ['sus/journeys', 'sus/journeys/{id}', 'sus/waits'].includes(key))
         params.push({ in: 'query', name: 'page', schema: { type: 'integer', minimum: 1, default: 1 } })
       if (method === 'get' && key === 'sus/journeys')

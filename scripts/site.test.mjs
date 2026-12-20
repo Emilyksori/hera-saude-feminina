@@ -13,6 +13,8 @@ test('Scripts da interface têm sintaxe válida', async () => {
     'jornada',
     'visao',
     'support',
+    'network',
+    'support-guide',
     'community',
     'gestao',
     'barreiras',

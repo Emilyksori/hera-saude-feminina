@@ -194,3 +194,22 @@ As operações da titular exigem papel USER, sessão e propriedade no servidor. 
 | GET /api/demo/observatory | Mesmos filtros, somente leitura sintética com HERA_DEMO=1 fora de produção. Nenhuma consulta a contas. Fora desse modo responde 404 |
 
 Para gestão, GET /api/state devolve apenas role. O observatório devolve demo, month, through, reference, filtros, stats, groups, series, states, cities, cnes e catalogDate. Cada item de grupo contém label, people, base, count e percent. Valores protegidos ou ausentes são nulos. A lista de municípios só aparece preenchida na UF selecionada. A consulta antiga GET /api/insights não habilita o observatório. Relatórios são montados no navegador a partir de nova consulta aos agregados. Veja [fórmulas e supressão](METODOLOGIA_INDICADORES.md).
+
+## Rede de apoio
+
+Rotas autenticadas para USER e COMPANION. Toda escrita requer cabeçalhos e sessão conforme a seção Acesso. O [Swagger de desenvolvimento](http://localhost:3000/api/docs/) usa os contratos estritos em `backend/src/network-contract.ts`. O suporte por e-mail anterior só manipula pares fora da nova gestão. As permissões e regras de projeção estão [nesta matriz](PRIVACIDADE_REDE_APOIO.md).
+
+| Rota | Contrato principal |
+| --- | --- |
+| GET `/api/network` | Retorna vínculos, convites sem código, avisos, preferências, itens, acessos e eventos da titular. `page` começa em 1, com até 30 itens, 30 avisos e 20 acessos. `summary=1` reduz os itens aos pedidos manuais abertos e omite histórico de acessos e simulações. |
+| GET `/api/network?link=UUID` | Projeção do vínculo selecionado pela pessoa acompanhante. Sem autorização ativa, itens e alertas ficam vazios. Um vínculo de terceiros é recusado. |
+| GET `/api/network?preview=UUID` | Prévia da titular, sem recibos ou reservas. |
+| POST `/api/network/connect` | `create` recebe relation e scopes, aceita replace e devolve código, link e QR uma única vez. `inspect` e `accept` recebem code, com agree explícito no aceite. `cancel` usa id. Limite de 12 chamadas por minuto na rota. |
+| POST `/api/network/access` | `policy` exige id, version, relation, scopes, minutes e verified. `pause`, `resume`, `revoke`, `offer`, `join` e `leave` exigem vínculo e versão. `all` usa confirm. `read` recebe o id do aviso. `preferences` grava categorias silenciadas, som, vibração e favoritos. |
+| POST `/api/network/items` | id UUID, links distintos de 1 a 15, minutes e body discriminado por kind. Edição exige version. Uma única entrega para tarefa ou cápsula. `reading` exige posição e revisão da titular, `exam` exige identificador estável do resultado. |
+| POST `/api/network/reply` | id do item, link e version. Operações received, seen, answer, cancel, finish, favorite, reserve e release. A resposta individual aceita accepted, going, call, later, refused, custom, started e done. later e custom exigem mensagem. |
+| POST `/api/network/training` | Só no laboratório. start exige UUID, links e cenário autorizado. Opcional secondary entre os participantes. received, seen, assist e close exigem evento e vínculos válidos. Nenhum campo para valor livre. |
+
+Os tipos persistidos incluem check, help, request, appointment, task, preference, wish, moment, profile, phase, period, pregnancy, measurement e historical. O servidor materializa os dois últimos a partir de registros da titular. `minutes` positivo conta a partir da escrita, `null` indica prazo aberto quando permitido e `keep` preserva o vencimento válido na edição. Check-in e pedido manual têm teto de 24 horas. Envie instantes ISO em UTC e datas civis no calendário de São Paulo.
+
+O servidor evita repetição por UUID e restringe mutações por versão, chave de entrega e transação. Uma escrita concorrente pode retornar 409 ou recusa de autorização por versão inválida. Consulte o estado atual antes de reenviar. Leituras privadas usam `Cache-Control: no-store`. Nunca inclua convite em parâmetro de consulta, log ou evidência.

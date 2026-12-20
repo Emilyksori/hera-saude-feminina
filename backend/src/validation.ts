@@ -124,6 +124,7 @@ export const collections = z.strictObject({
       name: z.enum([
         'Sono',
         'Batimentos',
+        'Energia',
         'Glicose',
         'Peso',
         'Pressão sistólica',

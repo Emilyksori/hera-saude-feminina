@@ -14,3 +14,5 @@ coverage/
 cypress/screenshots/
 cypress/videos/
 cypress/downloads/
+
+.local-backups/

@@ -377,6 +377,17 @@ function susTimeline(j) {
                   (parent ? '<small>Após ' + esc(parent.name) + '</small>' : '') +
                   susStepDates(v) +
                   barrierButton(v.id) +
+                  (active && !v.closed && !v.attended
+                    ? ['appointment', 'request', 'task']
+                        .map((k, i) =>
+                          btn(
+                            ['Compartilhar compromisso', 'Pedir companhia', 'Dividir tarefa'][i],
+                            "Net.sus('" + v.id + "','" + k + "','" + (v.scheduled || '') + "')",
+                            'pill',
+                          ),
+                        )
+                        .join('')
+                    : '') +
                   (v.detail.note ? '<p>' + esc(v.detail.note) + '</p>' : '') +
                   (after ? '<details><summary>Após a consulta</summary>' + after + '</details>' : '') +
                   (active
@@ -696,6 +707,17 @@ function loadWaits(page = 1) {
                   '</p>' +
                   susStepDates(v) +
                   barrierButton(v.id) +
+                  (!v.closed && !v.attended
+                    ? ['appointment', 'request', 'task']
+                        .map((k, i) =>
+                          btn(
+                            ['Compartilhar compromisso', 'Pedir companhia', 'Dividir tarefa'][i],
+                            "Net.sus('" + v.id + "','" + k + "','" + (v.scheduled || '') + "')",
+                            'pill',
+                          ),
+                        )
+                        .join('')
+                    : '') +
                   btn('Ver jornada', "openJourney('" + v.journeyId + "')", 'pill'),
               ),
             )

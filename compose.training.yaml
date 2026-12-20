@@ -1,0 +1,5 @@
+# Apenas na pilha local. Exige ainda HERA_DEMO e ambiente fora de produção.
+services:
+  backend:
+    environment:
+      HERA_TRAINING: "1"

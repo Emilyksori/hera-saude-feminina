@@ -189,6 +189,7 @@ async function answerSurvey(stepId) {
         if (f.isConnected) {
           dlg.close()
           toast(removed ? 'Respostas excluídas.' : 'Respostas salvas.')
+          if (stepId && !removed) Net.barriers(stepId, body.choices)
         }
       } catch (e) {
         f.querySelector('[role=alert]').textContent = e.message

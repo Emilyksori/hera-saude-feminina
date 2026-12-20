@@ -162,6 +162,7 @@ function measureForm() {
         sel('Medição', 'name', [
           'Sono',
           'Batimentos',
+          'Energia',
           'Glicose',
           'Peso',
           'Pressão sistólica',

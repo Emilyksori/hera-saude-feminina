@@ -1,0 +1,461 @@
+.net,
+.net * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.net [hidden],
+.netGuide[hidden] {
+  display: none !important;
+}
+.net {
+  gap: 18px;
+}
+.net .grid {
+  align-items: start;
+}
+.net .pill,
+.net .link,
+.net .btn,
+.netRow button,
+.susLine .pill {
+  white-space: normal;
+  min-height: 44px;
+  line-height: 1.25;
+}
+.net .btn,
+.netRow .btn,
+.companion .nav.on {
+  background: color-mix(in srgb, var(--a) 82%, var(--ink));
+  color: white;
+}
+.net .pill,
+.netRow .pill,
+.net .link,
+.netGuide a,
+.netSim a {
+  color: var(--ink);
+}
+.netRow,
+.netTabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.netRow label {
+  flex: 1 1 170px;
+}
+.netTabs {
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+}
+.netHero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 75% 58%, #fff8, transparent 42%),
+    linear-gradient(120deg, #fff, var(--soft) 53%, color-mix(in srgb, var(--b) 30%, white));
+  border: 1px solid #fff;
+  border-radius: 32px;
+  padding: clamp(20px, 4vw, 48px);
+  min-height: 225px;
+  box-shadow:
+    inset 0 1px 14px #ffffffb3,
+    0 14px 36px #5421400c;
+  color: var(--ink);
+}
+.netHero > div {
+  width: 57%;
+  display: grid;
+  gap: 12px;
+}
+.netHero b {
+  letter-spacing: 0.16em;
+  font-size: 12px;
+}
+.netHero h1 {
+  font-size: clamp(29px, 4.5vw, 49px);
+  letter-spacing: -0.04em;
+  line-height: 1.07;
+  color: inherit;
+}
+.netHero p {
+  color: inherit;
+  max-width: 45ch;
+  line-height: 1.45;
+}
+.netHero img {
+  position: absolute;
+  right: 2%;
+  width: 40%;
+  max-height: 96%;
+  object-fit: contain;
+  z-index: -1;
+  filter: drop-shadow(0 16px 13px #6b345521);
+  animation: netFloat 7s ease-in-out infinite;
+}
+.netHero:before {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  right: 4%;
+  width: 32%;
+  aspect-ratio: 1;
+  background: linear-gradient(130deg, #fff9, #fff0);
+  border: 1px solid #fffb;
+  z-index: -2;
+}
+.net .card,
+.netTile,
+.netLegacy {
+  background: linear-gradient(145deg, #fff 25%, color-mix(in srgb, var(--soft) 36%, white));
+  box-shadow:
+    0 12px 38px #5620490c,
+    inset 0 1px #fff;
+  border: 1px solid #fffe;
+  border-radius: 24px;
+  color: var(--ink);
+}
+.netLegacy {
+  padding: 18px;
+}
+.netLegacy summary {
+  margin-bottom: 12px;
+}
+.netPick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.netPick label,
+.netChoice {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  min-height: 48px;
+  background: #fff;
+  color: var(--ink);
+}
+.netChoice {
+  flex-wrap: wrap;
+  margin-block: 8px;
+}
+.netChoice small {
+  flex-basis: 100%;
+}
+.netPick label:has(:checked),
+.netChoice:has(:checked) {
+  background: var(--soft);
+  border-color: var(--a);
+}
+.netPick input,
+.netChoice input {
+  flex: 0 0 auto;
+}
+.net fieldset {
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  padding: 12px;
+}
+.netCode {
+  letter-spacing: 0.08em;
+  word-break: break-all;
+  text-align: center;
+}
+.netQR,
+.netWish {
+  justify-self: center;
+  width: min(100%, 260px);
+  max-height: 265px;
+  object-fit: contain;
+  border-radius: 22px;
+}
+.netArt {
+  height: 92px;
+  width: 100px;
+  object-fit: contain;
+}
+.netMeasure {
+  display: grid;
+  gap: 6px;
+  border-left: 4px solid var(--b);
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 0 16px 16px 0;
+}
+.netMeasure strong,
+.netSim strong {
+  font-size: 1.5rem;
+}
+.netCalendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  align-items: center;
+  gap: 3px;
+}
+.netCalendar .pill,
+.netCalendar span {
+  padding: 8px 0;
+  min-height: 44px;
+}
+.netCalendar .pill {
+  font-weight: bold;
+  outline: 1px solid var(--a);
+}
+.netPriority,
+.netUrgent,
+.netWarn {
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff1e6;
+  color: #6c2119;
+  border: 1px solid #e9ad8a;
+}
+.net .netPriority {
+  border-left: 5px solid #ad3c18;
+}
+.netUrgent a {
+  display: block;
+  font-weight: bold;
+  color: inherit;
+  padding-block: 12px;
+}
+.netSim,
+.net .netSim {
+  display: grid;
+  gap: 12px;
+  background: #fff8e7;
+  border: 2px solid #cc833d;
+  padding: 17px;
+  color: #4c2714;
+  border-radius: 22px;
+}
+.netEnvelope {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  margin: 12px auto;
+  width: min(210px, 80%);
+  aspect-ratio: 1.72;
+  background: linear-gradient(135deg, #fff9, transparent), var(--flap, #ef9cb1);
+  border-radius: 12px;
+  box-shadow: 0 18px 25px #5321421e;
+}
+.env1 {
+  --flap: #99bff3;
+}
+.env2 {
+  --flap: #b9a3d9;
+}
+.env3 {
+  --flap: #90c2af;
+}
+.netEnvelope:before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: linear-gradient(#fff9, var(--flap, #ef9cb1));
+  clip-path: polygon(0 0, 100% 0, 50% 72%);
+  z-index: -1;
+  transform-origin: top;
+  transition: transform 0.5s;
+}
+.netEnvelope:hover:before {
+  transform: perspective(350px) rotateX(120deg);
+}
+.netPaper {
+  white-space: pre-line;
+  padding: 28px 18px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fffaf0, #fff);
+  animation: netOpen 0.5s ease-out;
+}
+body.companion main {
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+body.companion header nav {
+  position: fixed;
+  display: flex;
+  justify-content: space-around;
+  bottom: 0;
+  top: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 740px);
+  border-radius: 24px 24px 0 0;
+  background: #fffffff5;
+  backdrop-filter: blur(14px);
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  gap: 2px;
+  z-index: 15;
+  box-shadow: 0 -4px 34px #36092316;
+}
+body.companion nav .nav {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  flex-direction: column;
+  gap: 4px;
+  font-size: clamp(11px, 3vw, 14px);
+}
+body.companion .bar {
+  gap: 5px;
+}
+.net a {
+  color: inherit;
+}
+body[data-theme='0'] .netHero,
+body[data-theme='0'] .net .card,
+body[data-theme='0'] .netLegacy,
+body[data-theme='0'] .netSim {
+  color: #45132b;
+}
+body[data-theme='0'] .netHero p,
+body[data-theme='0'] .netHero b {
+  color: #45132b;
+}
+body[data-theme='0'] .netTabs,
+body[data-theme='0'] main > .net > p {
+  color: white;
+}
+@keyframes netFloat {
+  50% {
+    transform: translateY(-5px) rotate(1deg);
+  }
+}
+@keyframes netOpen {
+  from {
+    transform: translateY(20px) scale(0.92);
+    opacity: 0.3;
+  }
+}
+@media (max-width: 550px) {
+  .netHero {
+    padding: 18px;
+    min-height: 190px;
+    border-radius: 22px;
+  }
+  .netHero > div {
+    width: 61%;
+  }
+  .netHero img {
+    width: 39%;
+    right: -2%;
+  }
+  .netRow > .pill,
+  .netTabs > .pill,
+  .netTabs > .btn,
+  .netRow > .btn {
+    font-size: 14px;
+    padding: 10px 13px;
+  }
+  .netHero .netRow {
+    width: 163%;
+  }
+  .netPick label {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .netPick label svg {
+    width: 16px;
+  }
+  .netPick label:has(svg) {
+    flex-wrap: wrap;
+  }
+  .net .grid {
+    grid-template-columns: 1fr;
+  }
+  .companion .bar .pill {
+    font-size: 12px;
+    padding: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .net *,
+  .netHero img,
+  .netEnvelope:before,
+  .netPaper,
+  .net *:before {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.netHero img {
+  mask-image: radial-gradient(ellipse closest-side, black 57%, transparent 100%);
+}
+.netHero img[src*='gift'],
+.netHero img[src*='flower'],
+.netHero img[src*='pasta'] {
+  aspect-ratio: 1;
+  width: min(36%, 228px);
+  object-fit: cover;
+  right: 4%;
+  max-height: none;
+  border-radius: 50% 50% 45% 55%;
+  mask-image: none;
+  border: 5px solid #ffffffbf;
+  box-shadow: 0 8px 25px #6c354633;
+}
+.netRow:empty {
+  display: none;
+}
+body.companion header nav .nav:not(.on) {
+  color: var(--ink);
+}
+body.companion header nav .nav.on {
+  color: white;
+}
+body[data-theme='0'] main > .net > :is(details, .link),
+body[data-theme='0'] main > .net > .netRow > label,
+body[data-theme='0'] main > .net > .netRow > .link {
+  color: #fff7ef;
+}
+body[data-theme='0'] .net :is(.card, .netSim, .netLegacy, .soft) :is(p, small, label, summary) {
+  color: #50162a;
+}
+.net small,
+.netTile small {
+  color: color-mix(in srgb, var(--ink) 82%, white);
+}
+.net .tag {
+  color: var(--ink);
+}
+.net :focus-visible,
+body.companion .nav:focus-visible {
+  outline: 3px solid #0862b6;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px white;
+}
+.net .netSim strong {
+  font-size: clamp(1.15rem, 4vw, 1.55rem);
+}
+.net .netSim p {
+  line-height: 1.55;
+}
+.net .netSim .netWarn {
+  font-weight: 700;
+}
+.net .netSim h3 {
+  font-size: 1.25rem;
+}
+.net .netSim .btn {
+  background: #812d1d;
+}
+.net .netSim .pill {
+  background: white;
+  color: #532617;
+  border: 1px solid #e3b09c;
+}

@@ -147,3 +147,15 @@ Os casos compartilham execuções quando uma mesma sequência verifica vários r
 | Decisões, versões e revogação | CT-BAR-001 a 005 | contributions e barreiras · [PostgreSQL](../../backend/tests/integration.test.ts) |
 | Respostas, encerramentos e dignidade | CT-BAR-006 a 016 | sus-engine, jornada e contributions · [navegador](../../cypress/e2e/barreiras.cy.js) |
 | Persistência e sessão | CT-BAR-017 | persistence · [reinício](../evidencias/hera-insights/persistencia.txt) |
+
+## Etapa 10 · 20/12/2026
+
+| Requisito | Casos | Implementação e evidência |
+| --- | --- | --- |
+| 10A–B, 10D–E, 10S | CT-SUP-001–012, 022–025 e CT-PRIV-007–008 | Connect, painel, Playwright e [capturas](../evidencias/hera-support/) |
+| 10C, 10P, 10R | CT-PRIV-001–021 | network-policy, projeção, revisão de acesso e integração PostgreSQL. Localização adiada |
+| 10F–I | CT-SUP-013–021, CT-NOT-001–006 | network-items, sus, jornada, barreiras e integração |
+| 10J–K | CT-MOM-001–006, CT-SUP-025 | Mensagens, guia e favoritos. Revisão de conteúdo e acessibilidade manual complementar |
+| 10L–O | CT-ALERT-001–027 | training, network-training, integração e [três contextos](../evidencias/hera-support/duas-sessoes.txt) |
+| 10Q | CT-NOT-001–010 | NetworkNotice, API e Playwright |
+| 10T–W | Famílias acima e suíte legada | [Execução](controle_de_execucao.md), [roteiro](../../docs/TESTES.md#etapa-10) e [progresso](../../docs/PROGRESSO_ETAPA_10.md) |

@@ -253,3 +253,57 @@ docker compose -p hera-test stop
 3. Volte ao mês atual. Em Relatórios, teste CSV, PDF e PNG e confira origem, referência, região e identificação sintética.
 4. Para gravar respostas, use somente a pilha isolada em 3300 com conta sintética. Abra Perfil, verifique os sete controles desligados e autorize apenas barreiras. Em SUS, registre uma etapa e duas dificuldades, edite em Minha espera, exclua e recarregue. Responda uma pergunta de dignidade e revogue no perfil. Verifique o histórico.
 5. Confira navegação com teclado, foco, estados vazios e larguras de 360 e 390 px. Use perfis separados do navegador para as duas pilhas. O [catálogo de QA](../qa/docs/casos_de_teste_hera_insights.md) identifica a cobertura e as limitações.
+
+## Etapa 10
+
+### Abrir a demonstração no notebook
+
+Execute `npm run lab:support` na raiz com Docker local. O projeto Compose `hera-support-lab` usa [localhost na porta 3300](http://localhost:3300), banco e volume próprios e apenas a interface publicada em loopback. As senhas aleatórias ficam em `.env.support-lab` com modo 0600, fora do Git e da imagem. Preserve esse arquivo para reabrir o mesmo volume. A primeira compilação pode precisar de internet. O comando verifica o marcador de QA e a rota de simulação. Use perfis de navegador exclusivos, pois cookies de localhost podem ser compartilhados entre portas. Cadastre as contas fictícias na própria apresentação. Para parar, use `npm run lab:support -- stop`. Não remova o volume.
+
+Para repetir só a automação do navegador com o laboratório aberto, use `HERA_TEST=1 npm run test:support` após instalar o Chromium do Playwright. O roteiro completo de integração abaixo usa outro ambiente. Pare o laboratório antes de reutilizar a porta 3300. Não execute scripts de reinício da suíte no banco da apresentação.
+
+### Suíte completa em bancos de teste dedicados
+
+Use Node 24 e PostgreSQL 17 exclusivos de QA. Nunca aponte os testes para a porta 3000 de desenvolvimento ou para o domínio publicado. Use dois bancos de teste, um para integração e outro para navegação, ambos com nomes terminados em `_test`. O marcador da API não confirma sozinho o endereço do banco. Confira o destino antes de migrar. Não use reset, remoção de volumes ou cópia das contas de desenvolvimento.
+
+1. Após `npm ci`, `npm run setup` e `npm run build`, execute `npm test`, `npm run lint` e `npm run typecheck`. O teste de servidor precisa de permissão de loopback.
+2. Em terminal dedicado, configure `DATABASE_URL` do primeiro banco sintético por meio local seguro. Use `HERA_TEST=1` e `NODE_ENV=test`. Aplique as migrations incrementais com `npm run migrate` e execute `npm run test:integration`. As suítes rodam em sequência. Não compartilhe as credenciais.
+3. Em outro terminal configure o segundo banco e as variáveis abaixo. Aplique as migrations nele e inicie os servidores. Não reutilize uma conexão de desenvolvimento. O backend deve mostrar o marcador de teste em `http://localhost:3300/api/health/db`.
+
+```sh
+export HERA_TEST=1 NODE_ENV=development HERA_DEMO=1 HERA_TRAINING=1
+export API_HOST=127.0.0.1 HOST=127.0.0.1 API_PORT=4300 PORT=3300
+export APP_ORIGIN=http://localhost:3300 BACKEND_URL=http://127.0.0.1:4300
+export SMTP_URL='' MAIL_FROM='' CARE_LOCAL_AI=false ALLOW_REMOTE_AI=false
+npm run migrate
+npm run dev
+```
+
+4. Em terminal de testes sem segredos, execute em sequência. O Playwright requer o Chromium correspondente ao lockfile. Instale-o se necessário com `npx playwright install --only-shell chromium`. Preserve evidências anteriores antes de repetir o Cypress ou gerar novas capturas.
+
+```sh
+export HERA_TEST=1 HERA_TEST_PORT=3300 CYPRESS_BASE_URL=http://localhost:3300
+npm run test:support
+npm run test:e2e
+npm run test:e2e -- --config specPattern=cypress/real/offline.cy.js
+npm run test:persistence -- --local
+```
+
+Durante os 15 segundos indicados pelo último script, reinicie apenas o PostgreSQL dedicado aos testes. A verificação agora inclui o convite pendente depois do reinício e de novo login, sem recuperar o código. Para o teste real da IA siga a seção HERA AI com o mesmo destino de QA e o socket local. Não há dependência de IA na rede. O Playwright recusa API sem marcador, usa contas temporárias independentes, descarta só as que criou e grava [capturas e tempos](../qa/evidencias/hera-support/). Os tempos incluem o intervalo de polling. O plano detalhado está nos [casos de teste](../qa/docs/casos_de_teste_hera_support.md).
+
+### Roteiro para a banca
+
+1. Em navegadores independentes no ambiente isolado, crie contas fictícias de titular e acompanhante. Abra Apoio, escolha vínculo e marque emoção, necessidades, pedidos, tarefas, calendário, consultas, ajuda manual, alertas e glicose. Entregue o código sem projetá-lo. Aceite e confira a identidade na titular. Crie o check-in e observe a outra tela sem atualizar.
+2. No SUS, abra uma jornada sintética e registre uma consulta. Marque transporte em Barreiras. Revise e envie o pedido sugerido. Mostre o aceite na outra tela e o retorno à titular. Compartilhe o compromisso separadamente e remarque a data. O aceite da antiga data perde efeito.
+3. Na rede, convide a outra pessoa para o laboratório e aceite nas duas telas. Escolha glicose muito baixa. Mostre o aviso sintético de 48 mg/dL, simule contato, confirme assistência e confira o retorno. Simule outra medição e encerre cada evento manualmente. Nunca acione o discador.
+4. Retire só glicose mantendo o escopo de alertas e simule outra leitura. Mostre o evento sem o valor. Revogue o vínculo, aguarde o próximo ciclo, confirme a limpeza inclusive após reabrir a tela. Encerre as sessões e não mostre dados identificáveis ou códigos nas gravações.
+
+### Conferência manual em iPhone
+
+Use Safari em um aparelho físico com instalação de QA isolada e acessível por origem segura controlada. O endereço localhost no telefone é o próprio aparelho. Não exponha o banco, não abra a VPS e não use o domínio publicado para testar. A segunda conta pode usar outro navegador independente.
+
+- Conferir acesso, QR pela câmera e digitação alternativa, foco de formulários, teclado, zoom e rotação. Verificar menu inferior acima da área segura, textos longos e alvos de toque nas quatro cores.
+- Testar VoiceOver, reduzir movimento, marcar avisos e tentar som apenas com consentimento. Não depender de vibração.
+- Executar o roteiro da banca. Bloquear e desbloquear, testar perda de conexão, trocar de titular e conferir a revogação. Não inferir entrega quando a aba estiver fechada. Confirmar que o simulador não oferece discador e não realizar chamadas reais.
+
+Testes em Chromium com viewport ajustada não substituem essa conferência.
