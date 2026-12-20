@@ -1,0 +1,7 @@
+services:
+  frontend:
+    ports: !override ["127.0.0.1:3400:3000"]
+  backend:
+    ports: !reset []
+    environment:
+      HERA_BLOOM_DEMO: "1"

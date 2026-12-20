@@ -213,3 +213,24 @@ Rotas autenticadas para USER e COMPANION. Toda escrita requer cabeçalhos e sess
 Os tipos persistidos incluem check, help, request, appointment, task, preference, wish, moment, profile, phase, period, pregnancy, measurement e historical. O servidor materializa os dois últimos a partir de registros da titular. `minutes` positivo conta a partir da escrita, `null` indica prazo aberto quando permitido e `keep` preserva o vencimento válido na edição. Check-in e pedido manual têm teto de 24 horas. Envie instantes ISO em UTC e datas civis no calendário de São Paulo.
 
 O servidor evita repetição por UUID e restringe mutações por versão, chave de entrega e transação. Uma escrita concorrente pode retornar 409 ou recusa de autorização por versão inválida. Consulte o estado atual antes de reenviar. Leituras privadas usam `Cache-Control: no-store`. Nunca inclua convite em parâmetro de consulta, log ou evidência.
+## Bloom
+
+GET `/api/bloom` devolve somente o jardim da titular autenticada e inicializa o legado sob trava no primeiro acesso. A resposta contém versão, dia de São Paulo, modo de laboratório, configuração, produtos com unidades permitidas, registros e suas versões, itens visíveis, estágio, progresso, cuidados feitos no dia, metas, leituras e conquistas. Inventário é o conjunto com `at: null`. Nenhum ID de conta é aceito no corpo.
+
+POST `/api/bloom` recebe JSON com versão lida, chave UUID de idempotência e uma ação. Use sessão, Origin autorizado, X-Hera e X-Hera-User como no cliente. Exemplo de edição de uma conta sintética.
+
+```json
+{"version":0,"key":"0cef1c2c-54df-4ebb-b0ed-3123cb105830","action":{"op":"settings","name":"Luz na mata","motion":true,"biome":"Mata Atlântica","light":"Noite"}}
+```
+
+| op | Contrato |
+| --- | --- |
+| settings | nome, ambiente, luz e movimento |
+| entry | value e id apenas ao editar. Categoria, unidade, quantidade, município, destino, data, situação. Medicamentos exigem expiry e reviewed. Empresa usa company, end e target opcionais conforme registro |
+| layout | items com id próprio, at nulo ou [x,y] de 0 a 6, fixed e flip. Valida o terreno inteiro |
+| care, rename | id e kind de cuidado ou name |
+| goal | value e id se existente. Meta com início, fim opcional, estado, categoria, quantidade e unidade quando aplicável |
+| lesson | topic igual a bioma, apoio ou descarte |
+| sample, grow | Somente no laboratório Bloom local. Contagem predefinida como string ou id da planta |
+
+As duas operações usam no-store. O POST retorna a mesma representação da leitura. Erros 400 para esquema, item inválido, regra ou colisão, 401 sem login, 403 para papel sem autorização ou origem indevida, 409 para concorrência e 429 para limite de requisições. O [Swagger local](http://localhost:3000/api/docs/) inclui o esquema discriminado. A documentação interativa segue desligada em produção.

@@ -1,117 +1,17 @@
-const stages = ['Broto', 'Muda', 'Primeiros botões', 'Cerejeira em flor']
-const statuses = ['Planejada', 'Declarada', 'Cancelada']
 const declared = (a) => a.filter((d) => d.status === 'Declarada')
 const total = (a) => declared(a).reduce((v, d) => v + d.qty, 0)
-function contributions(kind) {
-  return (
-    s[kind]
-      .map(
-        (d, i) =>
-          '<div class="line stack"><b>' +
-          esc(d.name || 'Pessoal') +
-          ' · ' +
-          num(d.qty) +
-          ' absorventes</b><small>' +
-          fmt(d.date) +
-          ' · ' +
-          d.status +
-          '</small>' +
-          link('Alterar situação', "contribute('" + kind + "'," + i + ')') +
-          '</div>',
-      )
-      .reverse()
-      .join('') || '<p>Nenhuma contribuição.</p>'
-  )
-}
 function bloom() {
-  const n = declared(s.donations).length,
-    j = n ? 1 + ((n - 1) % 3) : 0,
-    count = Math.floor(n / 3),
-    amount = total(s.donations)
-  const garden = card(
-    '<div class="between"><h2>' +
-      stages[j] +
-      '</h2><span class="tag">' +
-      count +
-      ' em flor</span></div><div class="island">' +
-      Array.from({ length: Math.min(4, Math.max(0, count - (j === 3 ? 1 : 0))) }, (_, i) =>
-        img('tree3', 'orchard o' + i),
-      ).join('') +
-      img('tree' + j, 'sap sap' + j) +
-      '</div><div class="between levels">' +
-      stages
-        .map(
-          (t, i) => '<span class="' + (j === i ? 'current' : '') + '">' + img('tree' + i, '') + t + '</span>',
-        )
-        .join('') +
-      '</div><p>A cada três contribuições pessoais declaradas, uma cerejeira floresce.</p>',
-    'stack plot',
-  )
-  return (
-    title(
-      'Meu jardim Bloom',
-      'Contribuições físicas declaradas. Sem cobrança ou confirmação de entrega.',
-      btn('Preciso de absorventes', 'need()', 'pill', 5),
-    ) +
-    '<div class="grid"><div class="stack">' +
-    garden +
-    card(
-      '<h2>Meta pessoal</h2><div class="row">' +
-        img('pads') +
-        '<b>' +
-        num(amount) +
-        (s.plan ? ' de ' + num(s.plan) : '') +
-        ' absorventes</b></div>' +
-        (s.plan ? '<progress max="' + s.plan + '" value="' + amount + '"></progress>' : '') +
-        form(
-          field('Meta em absorventes', 'plan', s.plan, 'number', 'min="0" max="100000" required'),
-          'goalBloom',
-          'Salvar meta',
-        ),
-    ) +
-    '</div><div class="stack">' +
-    card(
-      '<h2>Minhas contribuições</h2>' +
-        btn('Doação avulsa', "contribute('donations')") +
-        contributions('donations'),
-    ) +
-    card(
-      '<h2>Campanhas empresariais</h2><p>' +
-        num(total(s.campaigns)) +
-        ' absorventes declarados por empresas</p>' +
-        btn('Registrar campanha', "contribute('campaigns')", 'pill') +
-        contributions('campaigns'),
-    ) +
-    '</div></div>'
-  )
-}
-function goalBloom(x) {
-  s.plan = +x.plan
-  finish('Meta salva')
-}
-function contribute(kind, i = -1) {
-  const d = s[kind][i] || {}
-  pop(
-    'Contribuição física',
-    form(
-      '<input type="hidden" name="kind" value="' +
-        kind +
-        '"><input type="hidden" name="i" value="' +
-        i +
-        '">' +
-        (kind === 'campaigns'
-          ? field('Empresa ou campanha', 'name', d.name, 'text', 'required maxlength="65"')
-          : '') +
-        field('Data', 'date', d.date || today, 'date', 'required max="' + today + '"') +
-        field('Quantidade', 'qty', d.qty, 'number', 'required min="1" max="100000"') +
-        sel('Situação', 'status', statuses, d.status),
-      'storeContribution',
-    ),
-  )
-}
-function storeContribution({ kind, i, ...d }) {
-  s[kind][i < 0 ? s[kind].length : +i] = { ...d, qty: +d.qty }
-  finish('Contribuição salva')
+  queueMicrotask(async () => {
+    const root = $('#bloom')
+    if (!root) return
+    try {
+      const view = await import('./bloom.js')
+      await view.openBloom(root)
+    } catch (err) {
+      root.textContent = err.message
+    }
+  })
+  return '<div id="bloom" class="bloom">Preparando o jardim…</div>'
 }
 function connect() {
   return (

@@ -41,6 +41,7 @@ model User {
   networkItems NetworkItem[]
   notices      NetworkNotice[]
   networkPrefs Json?
+  garden       Garden?
 }
 
 model Profile {
@@ -398,4 +399,12 @@ model TrainingAlert {
 
   @@id([id, linkId])
   @@index([linkId, session, created])
+}
+
+model Garden {
+  userId String @id @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  version Int @default(0)
+  state Json
+  updatedAt DateTime @updatedAt
 }

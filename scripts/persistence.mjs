@@ -96,7 +96,32 @@ const answers = ['Sim', '', 'Não', '', '']
 await api('sus/barrier', { stepId: step.stepId, version: 0, removed: false, choices: [0, 2], answers })
 await api('contribution', { version: 0, purposes: ['barriers'], municipality: null })
 await api('dignity', { version: 0, answers })
+const bloomEntry = await api('bloom', {
+  key: randomUUID(),
+  version: 0,
+  action: {
+    op: 'entry',
+    value: {
+      category: 'Absorventes',
+      date: today,
+      city: 'Sorocaba',
+      unit: 'Pacotes',
+      qty: 2,
+      destination: '',
+      status: 'Declarada',
+    },
+  },
+})
+const planted = await api('bloom', {
+  key: randomUUID(),
+  version: 1,
+  action: { op: 'layout', items: [{ id: bloomEntry.entries[0].id, at: [2, 4], fixed: true, flip: false }] },
+})
 async function checkJourney() {
+  const garden = await api('bloom')
+  assert.deepEqual(garden.entries, planted.entries)
+  assert.deepEqual(garden.items, planted.items)
+  console.log('Bloom · declaração, posição 2×4 e inventário preservados')
   const network = await api('network')
   assert.equal(network.codes[0]?.id, invitation)
   assert.equal(network.codes[0]?.code, undefined)

@@ -83,3 +83,8 @@ Versão local em [localhost:3000](http://localhost:3000). Em **Apoio**, crie con
 Abra o laboratório separado com `npm run lab:support` e use [localhost:3300](http://localhost:3300) em perfis de navegador distintos. Para interromper sem remover o volume, use `npm run lab:support -- stop`.
 
 O simulador exige os complementos locais de demonstração e treinamento, dois aceites e uma sessão temporária. Fica indisponível em produção. Não depende de Ollama. Consulte [operação da rede](docs/HERA_SUPPORT.md), [privacidade](docs/PRIVACIDADE_REDE_APOIO.md), [laboratório de alertas](docs/HERA_ALERTA.md), [roteiro da banca e QA](docs/TESTES.md#etapa-10) e [progresso](docs/PROGRESSO_ETAPA_10.md). Esta etapa não foi publicada.
+## Etapa 11 · HERA Bloom
+
+Acesse **Bloom** na navegação de titular em [desenvolvimento](http://localhost:3000). Cada entrega física pessoal declarada pode gerar uma planta virtual. Use somente dados de teste no protótipo. A migration aditiva 010 exige backup verificado antes de atualizar uma instalação existente.
+
+Para apresentar, use `npm run lab:bloom` com [laboratório próprio](http://localhost:3400) e contas fictícias. A pilha de Support em 3300 permanece separada. Leia [manual e roteiro](docs/HERA_BLOOM.md), [motor](docs/HERA_GARDEN.md), [doações responsáveis](docs/DOACOES_RESPONSAVEIS.md) e [testes](docs/TESTES.md#etapa-11).

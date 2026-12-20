@@ -40,3 +40,6 @@ O [catálogo](casos_de_teste_hera_support.md) organiza 89 verificações em cinc
 - Em contextos separados, verificar alertas, atualização sem recarga, alternância de pessoa e retirada de acessos. Evidências não devem conter QR, código, cookie, e-mail de login ou segredo.
 - Medir localmente e separar dados de laboratório de medições em produção. Os testes de largura verificam transbordamento no painel e devem ser complementados por Safari, teclado, contraste, som e acessibilidade.
 - Bloquear qualquer publicação da funcionalidade de laboratório, entrega não autorizada ou uso de dados históricos para alertas reais. A homologação manual ainda está pendente.
+## Bloom · 20/12/2026
+
+Reexecutar a base anterior sem alterar o limite de cadastros. Separar as integrações em banco exclusivo terminado em _test e o navegador em hera-bloom-lab. Nunca executar escritas na aplicação de desenvolvimento, no laboratório de Support ou no domínio público. Comparar hashes das migrations, reabrir sessão, verificar recusa entre contas e repetir persistência com recriação e o mesmo volume. Inspecionar manualmente a arte e registrar medições separadas de resultados funcionais. Consulte os [70 casos](casos_de_teste_hera_bloom.md) e o [procedimento](../../docs/TESTES.md#etapa-11).

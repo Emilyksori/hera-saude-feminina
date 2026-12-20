@@ -96,7 +96,7 @@ Compare a interface com as [referências](referencias/) em 360 e 390 px. Os cont
 | Diário e ciclo | Registre e edite um sintoma, altere o período do resumo e registre o primeiro dia de fluxo. Confira o círculo do ciclo e as anotações privadas ao mudar de fase. |
 | Exames e OCR | Use uma imagem sintética com “Especialidade: Ginecologia” e “Data: 10/12/2025”. Revise os campos. Teste salvar só o texto e, em outro documento, incluir a imagem. Exclua o documento e confira a linha do tempo. |
 | Consulta e SUS | Registre um resultado com unidade. Marque e desmarque o documento. Compare a prévia e o PDF, incluindo os campos privados somente quando escolhidos. Adicione um acompanhamento e confira os lembretes. |
-| Bloom e dispositivos | Campanha empresarial e contribuição cancelada não fazem a cerejeira avançar. Confira a animação com doações pessoais declaradas. Registre manualmente uma medição com unidade, horário e origem. |
+| Bloom e dispositivos | Campanha empresarial e contribuição cancelada não geram plantas pessoais ativas. Confira a animação com doações pessoais declaradas. Registre manualmente uma medição com unidade, horário e origem. |
 | Apoio | Use duas contas. Aceite o convite, confira a prévia com um campo desmarcado e envie o pedido. Teste resposta, vencimento, revogação e recusa. Atualize a tela da outra conta para confirmar. |
 | Gestão | Com perfil de gestão de teste, consulte mês e cidade sem dados. O CSV só aparece com agregados disponíveis. As integrações verificam grupos de 9, 10, 19 e 20 participantes e a retirada de consentimento. |
 | Concorrência | Abra a mesma conta em duas abas. Salve em uma e altere na outra. Confira o aviso de conflito e recarregue a segunda aba para ver a gravação confirmada. |
@@ -307,3 +307,15 @@ Use Safari em um aparelho físico com instalação de QA isolada e acessível po
 - Executar o roteiro da banca. Bloquear e desbloquear, testar perda de conexão, trocar de titular e conferir a revogação. Não inferir entrega quando a aba estiver fechada. Confirmar que o simulador não oferece discador e não realizar chamadas reais.
 
 Testes em Chromium com viewport ajustada não substituem essa conferência.
+## Etapa 11
+
+1. Use Node 24 e as dependências já instaladas. Para instalação limpa, siga o README. Antes de aplicar a migration 010 em banco existente, valide backup privado. Execute `npm run build`, `npm run lint`, `npm run typecheck` e `npm test`.
+2. Para as integrações use uma DATABASE_URL de PostgreSQL isolado com sufixo `_test`, HERA_TEST=1, NODE_ENV=test e SMTP desabilitado, conforme a seção inicial. Execute `npm run migrate` e `npm run test:integration`. Jamais aponte esse comando para as pilhas de desenvolvimento ou apresentação.
+3. `npm run lab:bloom` prepara um Compose local com banco e .env.bloom-lab privados. Para reusar imagens já atualizadas, use `HERA_REUSE_LOCAL=1 npm run lab:bloom`. Em [3400](http://localhost:3400/api/health/db) exija ok e test iguais a true. O endereço para o navegador é localhost, não uma origem externa. Use contas fictícias. A aceleração exige HERA_TEST=1, HERA_BLOOM_DEMO=1, APP_ORIGIN=http://localhost:3400 e ambiente fora de produção.
+4. Com Chromium do Playwright instalado, execute `HERA_TEST=1 npm run test:bloom`. Se necessário defina PLAYWRIGHT_BROWSERS_PATH para o cache do navegador. O teste cria contas sintéticas e salva capturas e medições em [evidências](../qa/evidencias/hera-bloom/). Use uma cópia isolada da suíte Cypress para não sobrescrever capturas anteriores. Execute separadamente de Playwright, com CYPRESS_BASE_URL=http://localhost:3400 e HERA_TEST_PORT=3400. Não desative o limitador. O teste real de Ollama exige outra pilha de teste com o socket local, como na seção de IA.
+5. Para persistência, use `HERA_TEST=1 HERA_TEST_PORT=3400 npm run test:persistence -- --local`. Ao aviso, reinicie apenas o PostgreSQL de hera-bloom-lab no segundo terminal. Para repetir a recriação use o mesmo projeto, arquivos Compose, secrets e variáveis do script bloom-lab.mjs, com `up -d --force-recreate --no-build --wait`. Confira os dois retornos da posição 2×4 e das demais áreas. Não remova volumes.
+6. Para encerrar somente a demonstração use `npm run lab:bloom -- stop`. Veja os [70 casos](../qa/docs/casos_de_teste_hera_bloom.md) e o [roteiro](HERA_BLOOM.md).
+
+### Conferência manual no iPhone
+
+Use uma instalação de teste isolada acessível ao dispositivo por origem segura. O loopback do telefone aponta para ele próprio. Não use a VPS para testar escrita. Com Safari, confira 360 ou 390 px equivalentes, safe areas, orientação horizontal, rolagem, toque, arraste, zoom e seleção em lista. Ative VoiceOver, aumento de texto e Reduzir Movimento. Valide a revisão de uma foto fictícia e o cancelamento da câmera. Confira os dois PNGs, omita todas as opções pessoais e cancele a folha de compartilhamento sem enviar. Teste login em outro navegador, cancelamento e meta por unidade.

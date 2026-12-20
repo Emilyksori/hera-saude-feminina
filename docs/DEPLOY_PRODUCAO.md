@@ -148,3 +148,11 @@ Esperado HTTP 308 para HTTPS e 200 nas leituras HTTPS. Confirme o certificado p�
 4. Em Preparar consulta, escolha os itens do Passaporte e confira a prévia e o PDF salvo em Arquivos. Confira a legibilidade e a ausência dos itens desmarcados.
 5. Em SUS, busque Sorocaba, SP, sem usar localização real. Registre uma jornada e uma solicitação de teste. Confira Minha espera e encerre a sessão.
 6. Abra o [painel da banca](https://herasaude.duckdns.org/#demo), confirme o aviso de dados sintéticos, altere o mês, toque em SP, filtre um município e abra os relatórios. Verifique PDF, CSV e PNG no Safari e em Arquivos. A validação em Chromium não substitui o teste no aparelho.
+## Bloom
+
+Planejamento para uma futura janela autorizada. Nenhuma ação remota na Etapa 11.
+
+1. Revalidar a versão realmente instalada e o histórico em _prisma_migrations. A versão pública pode anteceder a 009. Homologar também as migrations intermediárias na ordem, a partir de uma cópia isolada. Verificar cópia lógica privada, SHA-256, leitura integral e ensaio de restauração antes de migrar.
+2. Gerar imagens versionadas com schema, cliente Prisma e arte da mesma revisão. Excluir referências, evidências e arquivos de ambiente. Usar exclusivamente a composição de produção, sem os overrides locais. Manter HERA_TEST=0, NODE_ENV=production e HERA_BLOOM_DEMO ausente. Preservar Caddy, certificados e volumes. Não publicar o laboratório ou o Swagger.
+3. Validar `prisma migrate deploy` com a imagem da versão e conferir a 010 aditiva. Verificar saúde, sessão, importação e isolamento de uma conta sintética na homologação. Confirmar regras de doação e revisar retenção e privacidade antes da abertura.
+4. Antes da primeira escrita, manter as imagens anteriores como opção de reversão. Depois da importação, o cliente legado não conhece Garden. Suspender escritas de contribuições em caso de reversão e reconciliar registros antes de reabri-las. Preservar a tabela nova, volumes e histórico. Nunca restaurar uma cópia antiga sobre dados posteriores sem plano de recuperação.

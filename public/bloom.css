@@ -1,0 +1,530 @@
+.bloom {
+  --leaf: #245949;
+  --mist: #f0f7ef;
+  --wine: color-mix(in srgb, var(--a), #31172e 26%);
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+#bloom {
+  background: linear-gradient(130deg, #fffdf9f5, #fffffff5 48%, var(--soft));
+  padding: clamp(12px, 2.1vw, 27px);
+  border-radius: 32px;
+  box-shadow: 0 21px 55px #36234210;
+}
+.bloom * {
+  min-width: 0;
+}
+.bloom :is(button, a) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-weight: 650;
+  font-size: 14px;
+  border-radius: 16px;
+  padding: 9px 13px;
+  background: var(--soft);
+  color: var(--wine);
+  white-space: normal;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.bloom a {
+  display: inline;
+  padding: 0;
+  background: none;
+  text-decoration: underline;
+}
+.bloom button:hover {
+  box-shadow: 0 3px 12px #39264022;
+}
+.bloom button:focus-visible,
+.bloom select:focus-visible {
+  outline: 3px solid #225e69;
+  outline-offset: 2px;
+}
+.bloom .active,
+.bloom .bprimary {
+  color: white;
+  background: var(--wine);
+}
+.bloom svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.bloom :is(.btop, .binfo, .brow, .bentry, .btoolbar, .breward) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bloom .brow,
+.btop,
+.binfo,
+.bentry {
+  flex-wrap: wrap;
+}
+.bloom .brow {
+  justify-content: start;
+  gap: 6px;
+}
+.btop em {
+  font-family: Georgia, serif;
+  color: var(--wine);
+  font-size: 1.15em;
+  font-weight: 500;
+}
+.btop span,
+.bloom small {
+  font-size: 14px;
+  display: block;
+  color: color-mix(in srgb, var(--ink), #fff 25%);
+}
+.btabs {
+  display: flex;
+  gap: 3px;
+  background: var(--soft);
+  padding: 4px;
+  border-radius: 21px;
+}
+.btabs button {
+  flex: 1;
+  padding: 6px 3px;
+}
+.bgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(295px, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.bgrid.bwide {
+  grid-template-columns: 1fr;
+}
+.bhero,
+.bpanel {
+  border-radius: 26px;
+  background: #fffefa;
+  box-shadow: 0 8px 26px #3e304510;
+  border: 1px solid #46263812;
+  overflow: hidden;
+}
+.bpanel,
+.bside,
+.bmodal,
+.bform,
+.beditor {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.bpanel,
+.beditor {
+  padding: 19px;
+}
+.binfo {
+  padding: 19px 22px 0;
+}
+.binfo h2 {
+  font:
+    normal clamp(26px, 3vw, 38px)/1.15 Georgia,
+    serif;
+  letter-spacing: -0.8px;
+  color: var(--leaf);
+}
+.binfo small {
+  font-weight: 600;
+}
+.binfo select,
+.brow select {
+  width: auto;
+  min-height: 44px;
+  max-width: 100%;
+  background: #fff;
+  border: 1px solid #7b978a66;
+  padding: 6px 10px;
+  border-radius: 16px;
+}
+.bstats {
+  display: flex;
+  justify-content: space-around;
+  gap: 5px;
+  text-align: center;
+  color: #345f50;
+  font-size: 14px;
+  padding: 15px 8px;
+}
+.bstats b {
+  font-size: 21px;
+  line-height: 1.15;
+}
+.bstats span + span {
+  border-left: 1px solid #dae7d8;
+  padding-left: 6%;
+}
+.bview {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.bscene {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  cursor: pointer;
+  filter: none !important;
+}
+.bscene.editing {
+  touch-action: none;
+  cursor: grab;
+}
+.btools,
+.blight {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 5px;
+}
+.btools button,
+.blight {
+  background: #fffef2eb;
+  color: var(--leaf);
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: bold;
+  box-shadow: 0 4px 16px #26384016;
+}
+.btools button {
+  padding: 7px;
+  min-width: 44px;
+}
+.btools span {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+.blight {
+  right: auto;
+  left: 10px;
+  padding: 6px 12px;
+  pointer-events: none;
+}
+.btoolbar {
+  padding: 10px;
+}
+.btoolbar button {
+  flex: 1;
+  background: var(--mist);
+  color: var(--leaf);
+  padding: 8px 5px;
+}
+.bcta {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 7px;
+}
+.bcta button {
+  min-height: 54px;
+}
+.breward {
+  justify-content: start !important;
+}
+.breward canvas,
+.bhelp canvas {
+  width: 82px;
+  background: radial-gradient(closest-side, var(--soft), transparent);
+}
+.breward > div {
+  flex: 1;
+}
+.bloom progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--leaf);
+}
+.bloom .bdemo {
+  background: #ede8fc;
+  color: #49306f;
+  font-size: 13px;
+  padding: 7px 12px;
+  border-radius: 13px;
+  text-align: center;
+  position: sticky;
+  top: 65px;
+  z-index: 3;
+}
+.berror:empty {
+  display: none;
+}
+.berror {
+  color: #891438;
+}
+.bcards,
+.binventory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(146px, 100%), 1fr));
+  gap: 11px;
+}
+.bcards > button,
+.binventory > button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: linear-gradient(#faf6fc, var(--soft));
+  padding: 12px 6px;
+}
+.binventory {
+  grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+  max-height: 55vh;
+  overflow: auto;
+}
+.binventory canvas {
+  width: 76px;
+}
+.bcards > button canvas,
+.bportrait canvas {
+  width: min(100%, 140px);
+}
+.bportrait {
+  text-align: center;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at center, #fffcdb, #eaf4ed);
+}
+.blocked {
+  filter: grayscale(0.82);
+  opacity: 0.7;
+}
+.bhelp {
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
+.bentry {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.bentry details {
+  font-size: 14px;
+}
+.bchart {
+  display: flex;
+  gap: 4px;
+  overflow: auto;
+  padding: 4px;
+}
+.bchart button {
+  background: var(--mist);
+  color: var(--leaf);
+  flex: 1;
+  min-width: 64px;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 6px;
+  font-size: 12px;
+}
+.bchart i {
+  width: 25px;
+  display: block;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(#76ae92, var(--leaf));
+}
+.bmodal #bmed,
+.bmodal #bread {
+  display: grid;
+  gap: 12px;
+}
+.bmodal :is(#bmed, #bread):empty {
+  display: none;
+}
+@media (max-width: 920px) {
+  .bgrid {
+    grid-template-columns: 1fr;
+  }
+  .bwide .bview {
+    max-height: none;
+  }
+  .bwide .bhero {
+    position: fixed;
+    z-index: 30;
+    inset: 5vh 0 auto;
+    max-height: 88dvh;
+    overflow: auto;
+    box-shadow: 0 0 0 100vh #26163599;
+  }
+  .bwide .btoolbar {
+    padding-bottom: max(15px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 580px) {
+  #bloom {
+    padding: 10px;
+    gap: 12px;
+    margin: 0 -6px;
+    border-radius: 22px;
+  }
+  .btop {
+    padding: 4px 3px;
+  }
+  .btop span {
+    font-size: 12px;
+  }
+  .bloom button {
+    font-size: 13px;
+  }
+  .btop button {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .btabs button {
+    font-size: 12px;
+    line-height: 1.15;
+    letter-spacing: -0.2px;
+    padding: 4px 0;
+  }
+  .btabs button:nth-child(3) {
+    flex: 1.25;
+  }
+  .binfo {
+    padding: 14px 12px 0;
+  }
+  .bstats {
+    font-size: 12px;
+    padding: 12px 6px;
+  }
+  .bstats b {
+    display: block;
+    font-size: 19px;
+  }
+  .btoolbar {
+    padding: 7px;
+    gap: 4px !important;
+  }
+  .btoolbar button {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+  .btoolbar button:nth-child(2) {
+    flex: 0.55;
+  }
+  .bpanel,
+  .beditor {
+    padding: 13px;
+  }
+  .bcards:not(.bhelp) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bcards .bpanel {
+    padding: 10px;
+  }
+  .bcards h3 {
+    font-size: 16px;
+  }
+  .btools,
+  .blight {
+    top: 4px;
+  }
+  .btools {
+    right: 4px;
+  }
+  .blight {
+    left: 4px;
+  }
+  .bloom small {
+    font-size: 13px;
+  }
+  .binfo div {
+    flex: 1;
+  }
+  .bloom .bdemo {
+    top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bloom * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+#bloom {
+  gap: 12px;
+  padding: 16px;
+}
+.binfo {
+  padding-top: 12px;
+}
+.bstats {
+  padding-block: 9px;
+}
+.bhero > .brow {
+  justify-content: center;
+}
+.bhero .bscene {
+  aspect-ratio: 24/17;
+}
+@media (min-width: 921px) {
+  #bloom .bgrid:not(.bwide) {
+    grid-template-columns: minmax(0, 1.62fr) minmax(315px, 1fr);
+  }
+  #bloom .btop h1 {
+    font-size: 32px;
+  }
+  .btop > div:first-child {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  main:has(#bloom) {
+    padding-top: 15px;
+  }
+}
+@media (max-width: 580px) {
+  #bloom {
+    padding: 9px;
+    gap: 9px;
+  }
+  #bloom .btop {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+  }
+  .btop h1 {
+    font-size: 26px;
+  }
+  .btop > div:first-child span {
+    font-size: 11px;
+  }
+  .btop button {
+    width: 44px;
+  }
+  .btop button span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  main:has(#bloom) {
+    padding-top: 9px;
+  }
+  .btools button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .bloom .bdemo {
+    font-size: 12px;
+    padding-block: 5px;
+  }
+  .binfo h2 {
+    font-size: 23px;
+  }
+  .bstats {
+    padding-block: 7px;
+  }
+}

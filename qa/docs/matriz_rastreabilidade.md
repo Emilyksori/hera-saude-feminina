@@ -159,3 +159,15 @@ Os casos compartilham execuções quando uma mesma sequência verifica vários r
 | 10L–O | CT-ALERT-001–027 | training, network-training, integração e [três contextos](../evidencias/hera-support/duas-sessoes.txt) |
 | 10Q | CT-NOT-001–010 | NetworkNotice, API e Playwright |
 | 10T–W | Famílias acima e suíte legada | [Execução](controle_de_execucao.md), [roteiro](../../docs/TESTES.md#etapa-10) e [progresso](../../docs/PROGRESSO_ETAPA_10.md) |
+## Etapa 11
+
+| Requisito | Casos | Verificação |
+|---|---|---|
+| Conta, isolamento, exportação e paletas | CT-BLOOM-001–012 | bloom.test.ts, bloom-e2e.mjs, iPhone pendente |
+| Projeção, colisão, distribuição, persistência e benchmark | CT-GARDEN-001–019 | garden.test.ts, bloom.test.ts, bloom-e2e.mjs e persistence.mjs |
+| Entregas físicas, legado e empresas | CT-DON-001–016 | bloom.test.ts e core.cy.js |
+| Descarte, revisão e processamento local | CT-MED-001–008 | garden.test.ts, bloom.test.ts, bloom-e2e.mjs e conferência das fontes |
+| Períodos, unidades e metas | CT-IMPACT-001–005 | bloom-e2e.mjs, bloom.test.ts e revisão manual |
+| Coleção e progressão | CT-COL-001–004 e CT-GAME-001–006 | bloom.test.ts, bloom-e2e.mjs e inspeção visual |
+
+[Detalhes por caso](casos_de_teste_hera_bloom.md) · [Evidências](../evidencias/hera-bloom/)

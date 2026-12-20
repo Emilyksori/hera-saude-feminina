@@ -91,3 +91,15 @@ Um build Docker encontrou ETXTBSY na instalação de esbuild e passou ao repetir
 | SUP-05 | Edição poderia alterar o prazo. Na correção, lint detectou retorno antecipado que ocultava o seletor | Opção de manter o vencimento, correção do retorno e novas verificações de formulário e de timestamp no banco |
 | SUP-06 | Cápsula de autoria do acompanhante podia ficar sem comando de exclusão após favoritamento | Usada a versão do item para autoria e da entrega para favorito. Fluxo inverso testado |
 | SUP-07 | O driver pg emite aviso de depreciação de consultas sobrepostas durante a integração | Sem falha na versão atual. Rastrear a origem antes de atualizar para pg 9 |
+## Etapa 11 · Bloom
+
+| Situação observada | Intervenção e verificação |
+|---|---|
+| Primeira execução interrompida em Vision por ECONNREFUSED | Servidor efêmero substituído por Compose 3400 com volume próprio. Os cinco cenários Vision passaram na repetição. |
+| Cypress e Playwright simultâneos atingiram HTTP 429 no registro de Support | Repetir separadamente. Mantido o limite de 15 por minuto. |
+| Dia e noite alternados reconstruíam o terreno, cerca de 4 quadros/s | Cache dos dois últimos terrenos, filtro de itens fora do laço e limite de copas no arranjo automático. Ver benchmark. |
+| Cabeçalho alto no celular e aviso cobrindo parte do jardim em captura | Compactação e espera pelo encerramento do aviso nos testes. A peça continua acessível por lista. |
+| Densidade elevada cobria o lago e a capivara | Reservada clareira na distribuição e mantido o excedente no inventário. |
+| Campos da embalagem podiam ser perdidos ao mudar entre planejada e declarada | Preservar os campos ao alternar essas situações e limpar no cancelamento. A validação da data continua obrigatória no servidor. |
+
+Permanece aviso de depreciação do pg durante as integrações. Conferir em atualização planejada.

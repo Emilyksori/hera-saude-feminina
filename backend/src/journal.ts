@@ -94,6 +94,8 @@ export function journal(app: FastifyInstance) {
       })
       if (!r.count) throw error(409, 'Alterações em outra aba. Recarregue para conferir.')
       const where = { userId: id }
+      if ((x.donations || x.campaigns) && (await tx.garden.findUnique({ where })))
+        throw error(409, 'Edite as contribuições pelo Bloom.')
       if (x.exams || x.docs) {
         if (
           x.exams?.some(

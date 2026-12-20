@@ -1,3 +1,4 @@
+import { bloomInput } from './bloom-engine.js'
 import { networkSchemas } from './network-contract.js'
 import { consentInput, dignityInput, barrierInput } from './contributions.js'
 import { journeyInput, stepInput, statusInput } from './sus-engine.js'
@@ -12,6 +13,7 @@ import { ranges, selection } from './care.js'
 const schemas: Record<string, z.ZodType> = {
   ...networkSchemas,
   contribution: consentInput,
+  bloom: bloomInput,
   dignity: dignityInput,
   'sus/barrier': barrierInput,
   'sus/journeys': journeyInput,

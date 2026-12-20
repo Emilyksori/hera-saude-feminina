@@ -1,0 +1,14 @@
+unit2
+ℹ pass 3
+ℹ fail 0
+ Test Files  7 passed (7)
+      Tests  99 passed (99)
+int
+ Test Files  3 passed (3)
+      Tests  76 passed (76)
+final
+    ✔  All specs passed!                        01:49       28       28        -        -        -
+ollama
+    ✔  All specs passed!                        00:19        1        1        -        -        -
+offline
+    ✔  All specs passed!                        00:01        1        1        -        -        -

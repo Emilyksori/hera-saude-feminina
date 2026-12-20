@@ -16,3 +16,5 @@ cypress/videos/
 cypress/downloads/
 
 .local-backups/
+
+/referencias/bloom/

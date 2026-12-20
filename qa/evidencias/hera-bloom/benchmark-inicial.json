@@ -1,0 +1,57 @@
+{
+  "profile": [
+    {
+      "count": 10,
+      "placed": 10,
+      "stored": 0,
+      "arrangeMs": 5.9,
+      "paintMs": 115.8,
+      "previewMs": 104.94,
+      "fps": 4.2,
+      "heapMiB": 9.5
+    },
+    {
+      "count": 30,
+      "placed": 30,
+      "stored": 0,
+      "arrangeMs": 11.6,
+      "paintMs": 0.5,
+      "previewMs": 111.33,
+      "fps": 3.9,
+      "heapMiB": 9.5
+    },
+    {
+      "count": 50,
+      "placed": 49,
+      "stored": 1,
+      "arrangeMs": 17.4,
+      "paintMs": 0.4,
+      "previewMs": 110.27,
+      "fps": 3.9,
+      "heapMiB": 9.5
+    },
+    {
+      "count": 100,
+      "placed": 49,
+      "stored": 51,
+      "arrangeMs": 17.4,
+      "paintMs": 0.2,
+      "previewMs": 112.56,
+      "fps": 3.9,
+      "heapMiB": 9.5
+    }
+  ],
+  "assets": [
+    {
+      "file": "bloom.css",
+      "ms": 17.5,
+      "bytes": 6983
+    },
+    {
+      "file": "bloom.js",
+      "ms": 2.2000000001862645,
+      "bytes": 40611
+    }
+  ],
+  "saveMs": 86.027
+}
