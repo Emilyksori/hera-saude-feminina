@@ -9,9 +9,16 @@
   --radius: 25px;
   --radius-lg: 36px;
   --icon-size: 1.4rem;
-  --fast: 140ms;
-  --smooth: 220ms;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-fast: 140ms;
+  --motion-normal: 220ms;
+  --motion-enter: 260ms;
+  --motion-exit: 160ms;
+  --motion-distance: 12px;
+  --motion-scale: 0.975;
+  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-ease-in-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --fast: var(--motion-fast);
+  --ease-out: var(--motion-ease-out);
   --above: 12;
   --nav-layer: 40;
   --body-size: 1rem;
@@ -149,13 +156,15 @@ body[data-look] :is(input[type='checkbox'], input[type='radio']) {
   accent-color: var(--a);
 }
 body[data-look] button {
-  transition: transform var(--fast) var(--ease-out);
+  transition:
+    scale var(--motion-fast) var(--motion-ease-out),
+    transform var(--motion-fast) var(--motion-ease-out);
   touch-action: manipulation;
   font-family: inherit;
 }
 @media (prefers-reduced-motion: no-preference) {
   body[data-look]:not([data-input='keyboard'], [data-motion='off']) button:active:not(:disabled) {
-    transform: scale(0.975);
+    scale: var(--motion-scale);
   }
 }
 body[data-look] :is(button:disabled, [aria-disabled='true']) {
@@ -302,6 +311,30 @@ body[data-look] .exPick {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(143px, 100%), 1fr));
   gap: 0.6rem;
+}
+body[data-look] .exSwatches .exPalette {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-content: start;
+  border-radius: var(--radius-sm);
+}
+.exPalette .exSample {
+  grid-column: 1 / -1;
+  order: 1;
+}
+.exPalette:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-motion='full']:not([data-input='keyboard']) .exPalette .exSample i {
+    transition: transform var(--motion-fast) var(--motion-ease-out);
+    transform-origin: left;
+  }
+  body[data-motion='full']:not([data-input='keyboard']) .exPalette:has(:checked) .exSample i {
+    transform: scaleX(1.24);
+  }
 }
 .exPick img {
   max-height: 72px;
@@ -577,8 +610,7 @@ body[data-look] header .brand {
   align-items: center;
   gap: 5px;
 }
-body[data-look] .exProfile .icon,
-.exProfile .exAvatar {
+body[data-look] .exProfile .icon {
   display: grid;
   place-items: center;
   width: var(--touch);
@@ -641,6 +673,14 @@ body[data-look] .exNavItem.exNavPrimary {
 body[data-look] .exNavItem.exNavPrimary[aria-current] {
   box-shadow: inset 0 -3px var(--color-on-primary);
 }
+.exNavMarker {
+  display: none;
+}
+@property --ex-dock-x {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 10%;
+}
 @media (max-width: 830px) {
   body[data-look] header .exBar {
     display: grid;
@@ -690,9 +730,10 @@ body[data-look].companion header .exNav {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: stretch;
     gap: 3px;
-    padding: 5px 5px calc(5px + env(safe-area-inset-bottom));
+    padding: 8px 5px calc(5px + env(safe-area-inset-bottom));
     background: var(--color-surface);
     border-top: 1px solid var(--line);
+    border-radius: 20px 20px 0 0;
     z-index: var(--nav-layer);
   }
   body[data-look].companion header .exNav {
@@ -710,7 +751,153 @@ body[data-look].companion header .exNav {
     text-wrap: balance;
     line-height: 1.1;
   }
+  .exNavMarker {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    left: var(--ex-dock-x);
+    translate: -50% 0;
+    top: -22px;
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: var(--a);
+    color: var(--color-on-primary);
+    z-index: 2;
+  }
+  .exNavMarker svg { width: 1.3rem; height: 1.3rem; }
+  body[data-look] header .exNav[data-position]:not([data-position='-1']) {
+    background: transparent;
+    border-color: transparent;
+  }
+  .exNav:not([data-position='-1'])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-surface);
+    mask-image: radial-gradient(circle at var(--ex-dock-x) 0, transparent 26px, #000 27px);
+    pointer-events: none;
+  }
+  body[data-look] header .exNav .exNavItem {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ink);
+  }
+  body[data-look] header .exNav .exNavItem[aria-current] {
+    color: var(--a);
+  }
+  .exNavIcon {
+    display: grid;
+    place-items: center;
+  }
+  .exNavItem[aria-current] .exNavIcon { visibility: hidden; }
+  .exNavItem[aria-current]::after {
+    content: '';
+    position: absolute;
+    inset: -30px 10% 100%;
+  }
+  .exNavItem[aria-current] {
+    justify-content: flex-end;
+    padding-bottom: 10px;
+  }
 }
+.exNavIcon { display: inline-grid; place-items: center; }
+body[data-look] header .exAccount { position: relative; border: 0; padding: 0; }
+.exAccount > summary {
+  display: grid;
+  place-items: center;
+  min-width: var(--touch);
+  list-style: none;
+  border-radius: 50%;
+  margin: 0;
+}
+.exAccount > summary::-webkit-details-marker { display: none; }
+body[data-look] .exAccount[open] > summary { margin: 0; background: var(--soft); }
+.exAccountPanel {
+  display: grid;
+  gap: 4px;
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto auto;
+  width: min(230px, calc(100vw - 32px));
+  padding: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--lift);
+  transform-origin: top right;
+  z-index: 3;
+}
+body[data-look] .exAccountPanel .exMenuItem { background: transparent; }
+body[data-look] .exAccountPanel .exMenuItem:is(:hover, :focus-visible) { background: var(--soft); }
+.exSettingsActions { display: grid; gap: 6px; }
+@media (min-width: 660px) {
+  .exSettingsActions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.exSettings > .grid { align-items: start; }
+body[data-look] .exSettingsPreferences { background: var(--soft); }
+body[data-look] .exSettingsPreferences .exMenuItem { background: var(--color-surface); }
+.exUpload {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.8rem;
+  align-items: center;
+  padding: 12px 16px;
+  min-height: 68px;
+  border: 1px dashed var(--a);
+  border-radius: 16px;
+  background: var(--soft);
+  cursor: pointer;
+}
+.exUpload > svg { width: 28px; height: 28px; color: var(--a); }
+.exUpload span { display: grid; }
+.exUpload input[type='file'] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.exUpload:focus-within { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.exDateField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: end;
+  min-width: 0;
+}
+.exDateTrigger { display: grid; place-items: center; width: var(--touch, 48px); min-height: var(--touch, 48px); color: var(--a); background: var(--soft); border-radius: 13px; }
+.exDateTrigger svg { width: 22px; height: 22px; }
+.exDateCalendar {
+  grid-column: 1 / -1;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--color-surface);
+  color: var(--ink);
+}
+.exDateTop { display: grid; grid-template-columns: auto 1fr auto; align-items: center; text-align: center; gap: 4px; margin-bottom: 4px; }
+.exDateTop button { width: 42px; height: 44px; border-radius: 50%; color: var(--a); background: var(--soft); font-size: 1.4rem; }
+.exDateGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.exDateGrid span { margin-block: 4px; color: var(--mut); }
+.exDateGrid button { min-height: 38px; padding: 0; border-radius: 10px; color: var(--ink); font-size: 0.86rem; }
+.exDateGrid button:is(:hover, :focus-visible) { background: var(--soft); }
+.exDateGrid [aria-pressed='true'] { background: var(--a); color: var(--color-on-primary); }
+body[data-look] .exTimelineFilters { background: transparent; gap: 6px; }
+body[data-look] .exTimelineFilters button { border-radius: 999px; min-height: 42px; background: var(--soft); }
+body[data-look] .exTimelineFilters button.on { background: var(--a); color: var(--color-on-primary); }
+.exTimelineItems { display: grid; gap: 8px; }
+body[data-look] .exTimelineEntry { border: 0; border-radius: 16px; padding: 10px 12px; background: var(--soft); color: var(--ink); width: 100%; text-align: start; }
+.exTimelineEntry span:last-child { min-width: 0; }
+@media (max-width: 520px) {
+  body[data-look] .exSettings > .grid { gap: 12px; }
+  body[data-look] .exSettings .card { border-radius: 18px; }
+  .exDateGrid button { min-height: 42px; }
+}
+body[data-look] dialog:has(.exTour) { padding: 0; width: min(94vw, 475px); }
+dialog:has(.exTour) > .section { position: relative; z-index: 1; margin: 0; padding: 14px 18px; }
+.exTour { background: var(--soft); }
+.exTour img { display: block; width: 100%; height: clamp(180px, 37dvh, 360px); object-fit: cover; object-position: 50% 45%; }
+.exTourContent { padding: clamp(16px, 5vw, 25px); }
+.exTourContent p { margin: 0; }
 @media (min-width: 831px) {
   body[data-look]:not(.companion) {
     --nav-gap: 58px;
@@ -737,6 +924,101 @@ body[data-look] .home .devicesPane {
 body[data-look] .home #dv-home {
   min-width: 0;
   padding-inline: 0;
+}
+.exHomeControls,
+.exEssentialActions {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.exHomeControls {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding-block: 0.65rem;
+  border-block: 1px solid var(--line);
+}
+.exFeelingQuick {
+  display: grid;
+  gap: 4px;
+}
+.exFeelingChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+body[data-look] .exFeelingChoices .exEmotion {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--color-surface);
+}
+body[data-look] .exFeelingChoices .feelIcon {
+  width: 32px;
+  flex: none;
+}
+@media (max-width: 659px) {
+  .exHomeControls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .exEssentialActions .exMenu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.exShortcutOrder {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.exShortcutRow,
+.exShortcutRow label,
+.exReorder {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.exShortcutRow {
+  justify-content: space-between;
+  padding: 0.25rem;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.exShortcutRow label {
+  min-height: var(--touch);
+}
+.exReorder button {
+  min-width: 36px;
+  min-height: var(--touch);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--soft);
+}
+@media (max-width: 600px) {
+  body[data-look] dialog[aria-label='Registrar'] {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (transition-behavior: allow-discrete) {
+    body[data-look]:not([data-input='keyboard'], [data-motion='off']) dialog {
+      transition:
+        opacity var(--motion-exit) var(--motion-ease-out),
+        display var(--motion-exit) allow-discrete,
+        overlay var(--motion-exit) allow-discrete;
+    }
+    body[data-look]:not([data-input='keyboard'], [data-motion='off']) dialog:not([open]) {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
 }
 body[data-look] .theme {
   min-height: var(--touch);
@@ -770,6 +1052,37 @@ body[data-look] .exMenuItem {
   border-radius: 20px;
   font-size: 1.22rem;
 }
+.exHelpTopics {
+  display: grid;
+  gap: 0.4rem;
+}
+.exTeach:focus {
+  outline-offset: 3px;
+}
+.exFormCue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+}
+.exFormCue > svg {
+  width: 1.55rem;
+  height: 1.55rem;
+  color: var(--a);
+  align-self: end;
+  margin-block-end: 0.65rem;
+}
+.dvMeasureCue {
+  display: inline-flex;
+  gap: 0.55rem;
+  align-items: center;
+  color: var(--mut);
+}
+.dvMeasureCue svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--a);
+}
 .exMood {
   display: grid;
   align-content: start;
@@ -777,13 +1090,13 @@ body[data-look] .exMenuItem {
 }
 #faces {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
   align-items: end;
   gap: 4px;
   background: var(--soft);
   border-radius: 13px;
   padding: 10px 4px;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 body[data-look] .exEmotion {
   display: grid;
@@ -801,7 +1114,7 @@ body[data-look] .exEmotion {
   font-weight: 750;
 }
 .exEmotion .feelIcon {
-  width: min(100%, 100px);
+  width: min(100%, 160px);
 }
 .exEmotion.side .feelIcon {
   width: min(90%, 68px);
@@ -846,7 +1159,7 @@ body[data-look] .feelGrid label {
   cursor: pointer;
 }
 .feelGrid .feelIcon {
-  width: min(66px, 100%);
+  width: min(94px, 100%);
 }
 .feelGrid label:has(:checked) {
   background: var(--soft);
@@ -873,12 +1186,20 @@ body[data-look] .faceNav button {
   cursor: pointer;
 }
 
-body[data-look] :is(.dvHero, .netHero, .susHero, .passport, #bloom) {
+body[data-look] :is(.dvHero, .netHero, .passport, #bloom) {
   background: linear-gradient(115deg, var(--color-surface), var(--soft));
   color: var(--ink);
   border: 1px solid var(--line);
   box-shadow: none;
 }
+body[data-look] .susIntro > .susHero { background: none; border: 0; }
+body[data-look] #susContent .tabs { border-radius: 999px; padding: 2px; }
+body[data-look] #susContent .tabs button { border-radius: 999px; }
+body[data-look] .wheel .hub { background: var(--color-surface); color: var(--ink); }
+body[data-look] .wheel .hub small { color: var(--ink); }
+body[data-look] .wheel .pointDay { background: #fff6f9; color: #321e38; }
+body[data-look] .wheel .pointDay.picked { background: #321e38; color: #fff; outline-color: #fff; }
+body[data-look] .wheel .pointDay.picked.logged::before { background: #ffb8cb; }
 body[data-look]
   :is(
     .dvNav,
@@ -891,7 +1212,7 @@ body[data-look]
     .netChoice,
     .bhero,
     .bpanel
-  ) {
+  ):where(:not(.netPriority)) {
   background: var(--color-surface);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -942,6 +1263,16 @@ body[data-look] .exLogin .exSheet > .exAccessibility {
 }
 .exAuthRegister {
   border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.95rem;
+}
+.exSheet .exRecover {
+  font-size: 0.92rem;
+}
+.exSheet .exSecret > label {
+  display: inline-block;
+  margin-bottom: 0.3rem;
 }
 body.exGuest:has(.exAuthSplit) {
   display: flex;
@@ -960,17 +1291,34 @@ body.exGuest main:has(.exAuthSplit) {
 .exAuthSplit {
   margin: 0;
   min-height: 0;
+  overflow-x: clip;
 }
 body .exAuthSplit .exSheet {
-  border-radius: 0;
-  margin: 0;
   padding-bottom: max(22px, env(safe-area-inset-bottom));
+}
+@media (max-width: 759px) {
+  .exWelcome .exArt {
+    height: clamp(200px, 46svh, 426px);
+  }
+  body .exAuthSplit .exSheet {
+    margin-top: -22px;
+    border-radius: 24px 24px 0 0;
+    padding-top: 20px;
+  }
+  body .exAuthSplit .exSheet .exBack {
+    min-height: var(--touch);
+  }
+}
+@media (max-width: 759px) and (max-height: 650px) {
+  .exWelcome .exArt {
+    height: clamp(150px, 35svh, 215px);
+  }
 }
 .exLogin .exArt {
   height: clamp(145px, 24svh, 225px);
 }
 .exLogin .exArt img {
-  object-position: center 38%;
+  object-position: center 27%;
 }
 .exLogin .exSheet > .exBack {
   order: -1;
@@ -999,11 +1347,14 @@ body[data-look] .exLogin .exBack {
   }
   body .exAuthSplit .exSheet {
     align-content: center;
+    border-radius: 0;
+    margin: 0;
+    background: linear-gradient(112deg, var(--color-surface), var(--color-background));
     padding: clamp(34px, 6vw, 100px) max(clamp(26px, 5vw, 70px), calc((100% - 440px) / 2));
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  body[data-look] :is(.exNavItem:not(.exNavPrimary), .exAvatar, .exEmotion, .shortcut):hover {
+  body[data-look] :is(.exNavItem:not(.exNavPrimary), .exAccount > summary, .exEmotion, .shortcut):hover {
     background: var(--color-surface-elevated);
   }
   .exEmotion .character {
@@ -1113,6 +1464,17 @@ body[data-look] .bodyMap {
 .bodyMap fieldset .row {
   gap: 7px;
 }
+.bodyMapFooter {
+  margin-top: 0.35rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-motion='full']:not([data-input='keyboard']) .bodyDot::before {
+    transition: transform var(--motion-fast) var(--motion-ease-out);
+  }
+  body[data-motion='full']:not([data-input='keyboard']) .bodyDot[aria-pressed='true']::before {
+    transform: scale(1.14);
+  }
+}
 
 .bodyFigure .bodyBackLine {
   fill: none;
@@ -1130,6 +1492,19 @@ body[data-look] .bodyMap {
   width: 100%;
   margin-inline: 0;
   min-height: 32px;
+}
+.exFlow svg {
+  display: block;
+  width: 58px;
+  height: 20px;
+  margin-block-start: 0.35rem;
+  fill: none;
+  stroke: var(--mut);
+  stroke-width: 1.5;
+}
+.exFlow .filled {
+  fill: var(--a);
+  stroke: var(--a);
 }
 body[data-motion='gentle'] .exEmotion .character {
   transition-duration: 150ms;
@@ -1174,7 +1549,7 @@ body[data-look] .bloom .btoolbar button {
   opacity: 1;
 }
 body:has(.exBoot) {
-  background: #fbf7f2;
+  background: var(--color-background, #fbf7f2);
 }
 body:has(.exBoot) > .prototype {
   background: #34233e;
@@ -1184,77 +1559,63 @@ body:has(.exBoot) > .prototype {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 11px;
-  color: #392640;
+  gap: 12px;
+  color: var(--color-text, #392640);
   text-align: center;
 }
 .exBootBrand {
   display: grid;
   justify-items: center;
-  gap: 10px;
+  gap: 14px;
+}
+.exBootRing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  aspect-ratio: 1;
+}
+.exBootRing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--soft, #eadcea);
+  border-top-color: var(--a, #67428a);
+  border-right-color: var(--color-secondary, #80ada4);
+  border-radius: 50%;
+  animation: exBootSpin 950ms linear infinite;
 }
 .exBoot img {
   display: block;
-  border-radius: 22px;
-  animation: exBootMark 540ms var(--ease-out) both;
+  border-radius: 19px;
+  animation: exBootMark 450ms var(--ease-out) both;
 }
 .exBootBrand strong {
-  font-size: clamp(1.65rem, 5vw, 2rem);
+  font-size: 2rem;
   line-height: 1.12;
   letter-spacing: 0.08em;
-  animation: exBootName 430ms var(--ease-out) both;
 }
 .exBoot p {
   margin: 0;
 }
-.exBootTrack {
-  background: #e8deed;
-  width: 72px;
-  height: 4px;
-  border-radius: 8px;
-  overflow: hidden;
-}
-.exBootTrack::before {
-  content: '';
-  display: block;
-  width: 30px;
-  height: 100%;
-  background: #67428a;
-  border-radius: inherit;
-  animation: exBootSlide 0.9s ease-in-out infinite alternate;
-}
-@keyframes exBootSlide {
-  to {
-    transform: translateX(42px);
-  }
+@keyframes exBootSpin {
+  to { transform: rotate(1turn); }
 }
 @keyframes exBootMark {
-  from {
-    opacity: 0.2;
-    transform: translateY(10px) scale(0.88);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0.5; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
 }
-@keyframes exBootName {
-  from {
-    transform: translateY(9px);
-  }
-  to {
-    transform: translateY(0);
-  }
+body.exPaused .exBootRing::before {
+  animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
   .exBoot img,
-  .exBootBrand strong,
-  .exBootTrack::before {
+  .exBootRing::before {
     animation: none;
   }
 }
 
-.feelIcon :is(.character, .feelingAccent, .feelingAccent > *, .feelingMouth) {
+.feelIcon :is(.character, .feelingAccent, .feelingAccent > *, .feelingMouth, .feelingEyes) {
   transform-box: fill-box;
   transform-origin: center;
 }

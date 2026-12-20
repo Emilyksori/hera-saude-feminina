@@ -37,17 +37,23 @@ function careTop(side) {
     '</div>'
   )
 }
+const homeShortcuts = [
+  ['Dispositivos', 3, 'go(3)'],
+  ['Diário', 1, 'openHistory()'],
+  ['Meus registros', 4, 'go(4)'],
+  ['Registrar sintomas', 7, 'edit()'],
+  ['Passaporte de saúde', 4, 'prepare()'],
+  ['Sentimentos', 5, 'Feelings.panel()'],
+  ['HERA Care', 11, 'go(12)'],
+  ['Jornada no SUS', 19, 'go(10)'],
+  ['Registrar medição', 3, 'deviceQuickRecord()'],
+]
 function quickLinks() {
-  let shortcuts = [
-    ['Dispositivos', 3, 'go(3)'],
-    ['Diário', 1, 'openHistory()'],
-    ['Meus registros', 4, 'go(4)'],
-  ]
   return (
     '<div class="shortcuts">' +
     [
       ['Encontrar unidade', 21, 'findUnits()'],
-      ...s.order.map((i) => shortcuts[i]),
+      ...Experience.shortcutOrder().map((i) => homeShortcuts[i]),
       ['Rede de apoio', 5, 'go(5)'],
       ['Perfil', 6, 'go(6)'],
     ]

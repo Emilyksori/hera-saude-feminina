@@ -72,7 +72,7 @@ const btn = (t, f, c = 'btn', i) =>
     a.map((n, i) => btn(n, f + '(' + i + ')', v === i ? 'on' : '')).join('') +
     '</div>',
   field = (t, k, v = '', type = 'text', attrs = '') =>
-    '<label>' +
+    (type === 'date' ? '<div class="exDateField">' : '') + '<label>' +
     t +
     '<input name="' +
     k +
@@ -82,7 +82,7 @@ const btn = (t, f, c = 'btn', i) =>
     esc(v) +
     '" ' +
     attrs +
-    '></label>',
+    '></label>' + (type === 'date' ? btn(ic(1), 'Experience.calendar(this)', 'exDateTrigger" aria-label="Abrir calendário de ' + esc(t) + '" aria-expanded="false') + '</div>' : ''),
   sel = (t, k, a, v) =>
     '<label>' +
     t +
@@ -104,21 +104,26 @@ const btn = (t, f, c = 'btn', i) =>
     f +
     '(Object.fromEntries(new FormData(this)))">' +
     s +
-    '<button class="btn">' +
+    '<button type="submit" class="btn">' +
     t +
     '</button></form>',
   hint = '<small>Em avaliação. Use dados de teste. Sem diagnóstico ou triagem.</small>'
 let timer
 function toast(t) {
   clearTimeout(timer)
-  $('aside').textContent = t
-  timer = setTimeout(() => ($('aside').textContent = ''), 3100)
+  const message = $('aside')
+  const opening = !message.textContent
+  message.textContent = t
+  if (opening) Experience.enterScreen(message, [{ translate: '0 5px' }, { translate: '0' }], 160)
+  timer = setTimeout(() => (message.textContent = ''), 3100)
 }
 function pop(t, s) {
+  const alreadyOpen = dlg.open
   dlg.innerHTML =
     head(t, btn(ic(8), 'dlg.close()', 'icon" aria-label="Fechar')) + '<div class="stack">' + s + '</div>'
-  if (!dlg.open) dlg.showModal()
-  dlg.setAttribute('aria-label',dlg.querySelector('h2')?.textContent||'Detalhes')
+  dlg.setAttribute('aria-label', dlg.querySelector('h2')?.textContent || 'Detalhes')
+  if (alreadyOpen) dlg.querySelector('.section button')?.focus({ preventScroll: true })
+  else dlg.showModal()
   dlg.scrollTop = 0
   Experience.enterScreen(dlg.querySelector(':scope > .stack'))
 }
@@ -181,8 +186,8 @@ function avatar(size = 43) {
     '">'
   )
 }
-function go(p, careSelection) {
-  Experience.remember(p)
+function go(p, careSelection, journalView) {
+  const direction = Experience.remember(p)
   Net.route(p)
   if (p === 8) sub = 0
   if (p === 1 && page !== 1) {
@@ -191,9 +196,10 @@ function go(p, careSelection) {
     ringDate = today
     month = today.slice(0, 7)
   }
+  if (journalView !== undefined) view = journalView
   page = p
   dlg.close()
-  Experience.changeScreen(() => render(careSelection))
+  Experience.changeScreen(() => render(careSelection), true, direction)
   scrollTo(0, 0)
 }
 async function finish(t) {
@@ -228,6 +234,7 @@ function render(careSelection) {
       carePage,
     ][page]() +
     '<div class="foot">HERA • Em avaliação, use dados de teste. Sem diagnóstico ou integração oficial com o SUS · ' +
+    link('Ajuda nesta tela', 'Experience.help()') +
     link('Minha conta', 'securityPanel()') +
     link('Sair', 'leave()') +
     '</div>'
@@ -319,7 +326,7 @@ function edit(id) {
         (id || '') +
         '">' +
         field('Data', 'date', e.date, 'date', 'required max="' + today + '"') +
-        sel('Sintoma', 'type', types, e.type) +
+        '<div class="exFormCue">' + sel('Sintoma', 'type', types, e.type) + ic(11) + '</div>' +
         sel(
           'Fase deste registro',
           'phase',
@@ -334,7 +341,11 @@ function edit(id) {
         '<input type="range" min="0" max="10" step="1" aria-label="Escala visual de intensidade">' +
         '<div class="between"><small>0 · Sem dor</small><small>10 · Dor máxima</small></div></div>' +
         field('Duração em horas', 'duration', e.duration, 'number', 'min="0" step=".1"') +
+        '<div class="exFlow">' +
         sel('Fluxo', 'flow', ['Não informado', 'Leve', 'Moderado', 'Intenso'], e.flow) +
+        '<svg aria-hidden="true" viewBox="0 0 58 20">' + [0, 21, 42].map((x) =>
+          '<path transform="translate(' + x + ' 0)" d="M8 2C7 5 2 8 2 12a6 6 0 0 0 12 0c0-4-5-7-6-10Z"/>',
+        ).join('') + '</svg></div>' +
         sel('Humor', 'mood', ['Não informado', 'Feliz', 'Calma', 'Irritada', 'Triste', 'Ansiosa'], e.mood) +
         '</div>' +
         sel(
@@ -361,6 +372,7 @@ function edit(id) {
   }
   p.oninput = syncPain
   t.onchange = () => {
+    t.closest('.exFormCue').querySelector('svg').outerHTML = ic([11, 11, 2, 9, 12, 11, 5, 10][t.selectedIndex])
     p.required = types.indexOf(t.value) < 3
     p.readOnly = t.value === 'Sem dor'
     if (p.readOnly) p.value = 0
@@ -368,6 +380,13 @@ function edit(id) {
     syncPain()
   }
   t.onchange()
+  const flow = t.form.elements.flow
+  const syncFlow = () => {
+    const drops = flow.closest('.exFlow').querySelectorAll('svg path')
+    drops.forEach((drop, i) => drop.classList.toggle('filled', i < flow.selectedIndex))
+  }
+  flow.addEventListener('change', syncFlow)
+  syncFlow()
   BodyMap.bind(t.form)
 }
 function record(e) {
@@ -397,13 +416,11 @@ function removeEvent(id) {
   }
 }
 function openHistory() {
-  view = 1
   start = ''
   end = today
   sym = ''
   selected = ''
-  page = 1
-  go(1)
+  go(1, undefined, 1)
 }
 function changeView(v) {
   if (v === 0 && selected) ringDate = selected
@@ -606,6 +623,7 @@ function cyclePage() {
 function changeTimeline(i) {
   historyTab = i
   Experience.changeScreen(render, false)
+  $('.exTimelineFilters [aria-pressed=true]')?.focus({ preventScroll: true })
 }
 function clinical() {
   let a = [
@@ -645,11 +663,14 @@ function clinical() {
     card(
       '<h2>Linha do tempo</h2>' +
         '<label>Buscar<input type="search" oninput="searchTimeline(this.value)"></label>' +
-        tabs(['Tudo', 'Exames', 'Sintomas', 'Consultas', 'Documentos'], historyTab, 'changeTimeline') +
+        '<div class="tabs exTimelineFilters" role="group" aria-label="Filtrar tipos de registro">' +
+        ['Tudo', 'Exames', 'Sintomas', 'Consultas', 'Documentos'].map((label, i) =>
+          btn(label, 'changeTimeline(' + i + ')', (historyTab === i ? 'on' : '') + '" aria-pressed="' + (historyTab === i)),
+        ).join('') + '</div><div class="exTimelineItems">' +
         (a
           .map(
             (e) =>
-              '<button class="line row" onclick="' +
+              '<button type="button" class="line row exTimelineEntry" onclick="' +
               e.f +
               '"><span class="icon">' +
               ic([0, 4, 5, 1, 4][e.t]) +
@@ -659,7 +680,8 @@ function clinical() {
               fmt(e.date) +
               '</small></span></button>',
           )
-          .join('') || 'Sem registros nesta categoria.'),
+          .join('') || '<p>Sem registros nesta categoria.</p>') + '</div>',
+      'stack exTimeline',
     ) +
     '</div>'
   )
@@ -749,7 +771,7 @@ function removeVisit(i) {
 }
 function searchTimeline(value) {
   document
-    .querySelectorAll('main button.line')
+    .querySelectorAll('.exTimelineEntry')
     .forEach(
       (b) => (b.style.display = clean(b.innerText || b.textContent).includes(clean(value)) ? '' : 'none'),
     )
@@ -1001,18 +1023,14 @@ const asks = [
     'Posso cuidar do jantar hoje?',
   ]
 
-function theme(i) {
-  Experience.selectPalette(i)
-  save()
-  render()
-}
 function goal(i) {
   s.goals = s.goals.includes(i) ? s.goals.filter((j) => j !== i) : s.goals.concat(i)
   save()
   render()
 }
 function prioritize(i) {
-  s.order = [i, ...s.order.filter((x) => x !== i)]
+  const shortcuts = [i, ...Experience.shortcutOrder().filter((x) => x !== i)]
+  Experience.setShortcuts(shortcuts)
   save()
   render()
 }
@@ -1280,12 +1298,18 @@ function method() {
   pop(
     'Meu método',
     form(
-      sel('Método habitual', 'method', methods, s.method) +
+      '<div class="exFormCue">' + sel('Método habitual', 'method', methods, s.method) + ic(4) + '</div>' +
         field('Início do uso (opcional)', 'since', s.since, 'date', 'max="' + today + '"') +
         '<small>O método habitual é independente do uso de preservativo em cada relação. Esse dado fica fora do PDF e da rede de apoio.</small>',
       'saveMethod',
     ),
   )
+  const choice = dlg.querySelector('[name=method]')
+  const sync = () => {
+    choice.closest('.exFormCue').querySelector('svg').outerHTML = ic([4, 4, 2, 2, 12, 12, 5, 12, 9, 4, 4][choice.selectedIndex])
+  }
+  choice.addEventListener('change', sync)
+  sync()
 }
 function saveMethod(x) {
   Object.assign(s, x)
@@ -1347,7 +1371,7 @@ function stageInfo(d) {
 function phaseHome() {
   return card(
     '<div class="row"><span class="icon">' +
-      ic(5) +
+      ic([1, 5, 13, 9, 4][s.mode]) +
       '</span><h2>' +
       phaseTitles[s.mode] +
       '</h2></div><p>' +
@@ -1398,7 +1422,11 @@ function lifePanel() {
           )
         : '') +
       form(
-        f.map((t, i) => field(t, 'f' + i, v['f' + i], 'text', 'maxlength="160"')).join('') +
+        f.map((t, i) => {
+          const input = field(t, 'f' + i, v['f' + i], 'text', 'maxlength="160"')
+          if (!t.toLowerCase().includes('sono')) return input
+          return '<div class="exFormCue">' + input + ic(9) + '</div>'
+        }).join('') +
           '<small>Notas privadas desta fase para ' +
           fmt(ringDate) +
           '.</small>',
@@ -1445,11 +1473,7 @@ function daily() {
         fmt(ringDate) +
         '</h2>' +
         '<div class="row wrap">' + link('Hoje', 'datePick(today)') + link('Sentimentos', 'Feelings.panel()') + '</div>' +
-        '</div><input type="date" aria-label="Escolher dia" value="' +
-        ringDate +
-        '" min="2020-01-01" max="' +
-        today +
-        '" onchange="if(this.value&&this.validity.valid)datePick(this.value)">' +
+        '</div>' + field('Escolher dia', 'journalDate', ringDate, 'date', 'min="2020-01-01" max="' + today + '" onchange="if(this.value&&this.validity.valid)datePick(this.value)"') +
         (ringDate > today
           ? '<p>Data futura. Você poderá registrar sintomas neste dia.</p>'
           : '<h3>Sintomas do dia</h3>' +
@@ -1496,7 +1520,7 @@ function personalFields(user) {
       esc(user.name) +
       '</h2>' +
       link('Restaurar foto', 'restorePhoto()') +
-      '</div></div><label>Alterar foto<input type="file" accept="image/png,image/jpeg,image/webp" onchange="readPhoto(this)"></label>' +
+      '</div></div>' + Experience.upload('Alterar foto', 'JPG, PNG ou WEBP', 'accept="image/png,image/jpeg,image/webp" onchange="readPhoto(this)"', 14) +
       field('Nome completo', 'name', user.name, 'text', 'required maxlength="55"') +
       field('Como prefere que a gente te chame?', 'nick', user.nick, 'text', 'required maxlength="22"') +
       field('E-mail', 'email', user.email, 'email', 'required readonly') +
@@ -1509,7 +1533,8 @@ function settings() {
   pendingPhoto = s.photo
   return (
     title('Perfil e configurações', 'Do seu jeito', btn('Voltar ao início', 'go(0)', 'pill')) +
-    '<form class="stack" id="prefs" onsubmit="event.preventDefault();storeProfile();go(0)"><div class="grid"><div class="stack">' +
+    '<form class="stack exSettings" id="prefs" onsubmit="event.preventDefault();if(storeProfile())go(0)">' +
+    Experience.profile() + '<div class="grid"><div class="stack">' +
     personalFields(s) +
     card(
       '<h2>Privacidade e permissões</h2>' +
@@ -1524,14 +1549,13 @@ function settings() {
         tabs(phases, s.mode, 'switchMode') +
         '<small>Os registros permanecem ao mudar de fase. As previsões menstruais aparecem apenas em Ciclo.</small>',
     ) +
-    Experience.profile() +
     card(
       '<h2>Meus objetivos</h2><div class="tabs">' +
         goals
           .map((n, i) =>
             btn(
               (s.goals.includes(i) ? '✓ ' : '') + n,
-              'prefAction(1,' + i + ')',
+              'prefAction(goal,' + i + ')',
               s.goals.includes(i) ? 'on' : '',
             ),
           )
@@ -1540,13 +1564,14 @@ function settings() {
     ) +
     card(
       '<h2>Meus atalhos</h2>' +
-        s.order
+        (s.role === 'USER' ? btn('Personalizar meu início', 'Experience.customizeHome()', 'pill', 6) : '') +
+        Experience.shortcutOrder()
           .map(
             (x, i) =>
               '<div class="between line"><b>' +
-              ['Medições', phaseTitles[s.mode], 'Resumo do diário'][x] +
+              homeShortcuts[x][0] +
               '</b>' +
-              (!i ? '<small>Primeiro</small>' : link('Priorizar', 'prefAction(2,' + x + ')')) +
+              (!i ? '<small>Primeiro</small>' : link('Priorizar', 'prefAction(prioritize,' + x + ')')) +
               '</div>',
           )
           .join(''),
@@ -1562,8 +1587,8 @@ function storeProfile() {
   save()
   return true
 }
-function prefAction(k, i) {
-  if (storeProfile()) [theme, goal, prioritize][k](i)
+function prefAction(action, i) {
+  if (storeProfile()) action(i)
 }
 function switchMode(i) {
   if (!storeProfile()) return
@@ -1707,6 +1732,7 @@ function alexGifts() {
 }
 
 function home() {
+  const experience = Experience.current()
   const cycle = predictions()
     ? card(
         (s.periods.length ? dial() : '<div class="dial" aria-hidden="true"><div>' + ic(1) + '</div></div>') +
@@ -1725,15 +1751,17 @@ function home() {
       btn('Registrar sintomas', 'edit()', 'btn', 7),
     ) +
     '<div class="stack home">' +
+    (experience.essential ? Experience.essentialActions() : '') +
     careTop(cycle) +
     quickLinks() +
+    Experience.homeControls(experience) +
     Net.homeBox() +
     visionChart() +
     careChart() +
     reminderPanel() +
     card('<h2>Últimos registros</h2>' + eventList([...s.events].sort(sortDate).slice(0, 3))) +
     supportHome() +
-    devicesView('home') +
+    (experience.showHealth ? devicesView('home') : '') +
     '<details class="devicesPane"><summary>Medições anteriores e exames</summary>' +
     readings() +
     btn('Ver dispositivos', 'go(3)', 'pill') +
@@ -1804,12 +1832,14 @@ function medicationPanel() {
             '<div class="between">' + esc(x.name) + link('Remover', 'removeMedication(' + i + ')') + '</div>',
         )
         .join('') +
-      form(
-        field('Nome informado', 'name', '', 'text', 'maxlength="65" required'),
-        'addMedication',
-        'Adicionar medicamento',
-      ),
+      medicationForm(),
   )
+}
+function medicationForm() {
+  return form(field('Nome informado', 'name', '', 'text', 'maxlength="65" required'), 'addMedication', 'Adicionar medicamento')
+}
+function openMedication() {
+  pop('Adicionar medicamento', medicationForm())
 }
 function addMedication(x) {
   s.medications.push({ ...x, date: today })

@@ -28,6 +28,17 @@ const periods = ['Hoje', 'Semana', 'Mês', 'Ano', 'Tudo']
 const filters = ['Plantas', 'Animais', 'Decorações', 'Ambientes', 'Conquistas']
 const art = (k, n = 5) =>
   `<canvas width="180" height="180" data-art="${k}" data-stage="${n}" aria-hidden="true"></canvas>`
+const productPreview = (name) => {
+  const outline = {
+    Absorventes: 'M9 7c0-6 10-6 10 0v3l3 2v4l-3 2v3c0 6-10 6-10 0v-3l-3-2v-4l3-2V7Z M12 8q2-3 4 0v12q-2 3-4 0V8Z',
+    Medicamentos: 'M7 5h14v18H7zM14 9v8m-4-4h8',
+    Sabonetes: 'M7 11h14a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a4 4 0 0 1 4-4Z M10 16h8M17 5h.1m5 2h.1',
+    'Produtos de higiene': 'M10 9h8l2 5v9H8v-9zM12 9V4h7m-4 0v5M11 16h6',
+    'Fraldas infantis': 'M4 6h20l-2 11-6 5h-4l-6-5Zm2 11q5-8 8-5 3-3 8 5M4 9h4m12 0h4',
+    'Fraldas geriátricas': 'M4 6h20l-2 11-6 5h-4l-6-5Zm2 11q5-8 8-5 3-3 8 5M4 9h4m12 0h4',
+  }[name] || 'M4 10h20v13H4zM10 10V6h8v4M4 15h20m-11-2h2v4h-2z'
+  return `<svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="${outline}"/></svg>`
+}
 const wrap = (x) => `<div class="brow">${x}</div>`
 const panel = (x) => `<div class="bpanel">${x}</div>`
 const button = (t, op, arg = '', cls = '') =>
@@ -77,12 +88,21 @@ export async function openBloom(root) {
     busy = false,
     preview,
     frame,
+    sceneObserver,
     effect,
     expanded = false,
     chart = 'Tempo'
   const categories = g.products.map((p) => p.name)
+  const cleanup = new MutationObserver(() => {
+    if (root.isConnected) return
+    cancelAnimationFrame(frame)
+    sceneObserver?.disconnect()
+    cleanup.disconnect()
+  })
+  cleanup.observe(main, { childList: true })
   const q = (s) => root.querySelector(s)
-  const moving = () => g.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  const moving = () => g.motion && document.body.dataset.motion !== 'off' && !reducedMotion.matches
   const records = () => g.entries.filter((d) => !d.company && d.status === 'Declarada')
   const between = (d) => {
     const [a, b] = range(period, g.today, offset)
@@ -164,9 +184,10 @@ export async function openBloom(root) {
   }
   function render() {
     cancelAnimationFrame(frame)
+    sceneObserver?.disconnect()
     root.innerHTML = `${g.demo ? `<strong class="bdemo">${synthetic}</strong>` : ''}
 <div class="btop"><div><h1>HERA <em>Bloom</em></h1><span>Cada gesto de cuidado faz o Brasil florescer.</span></div>${wrap(button(ic(6) + '<span>Ajustes</span>', 'settings') + button(ic(5) + '<span>Compartilhar</span>', 'share'))}</div>
-<div class="btabs">${sections.map((x, i) => button(x, 'tab', i, i === tab ? 'active' : '')).join('')}</div>
+<div class="btabs">${sections.map((x, i) => button(ic([2, 15, 5, 17, 11][i]) + '<span>' + x + '</span>', 'tab', i, i === tab ? 'active' : '')).join('')}</div>
 <div class="berror" role="alert"></div>
 ${tab === 0 || tab === 4 ? garden() : tab === 1 ? donate() : tab === 2 ? help() : collection()}
 ${tab === 0 && !draft ? panel(`<h3>Campanhas empresariais</h3><p>${g.entries.filter((d) => d.company && d.status === 'Declarada' && d.category === 'Absorventes' && d.unit === 'Unidades').reduce((n, d) => n + d.qty, 0)} absorventes declarados por empresas</p><small>Registros privados, sem parceria oficial ou plantas pessoais.</small>${wrap(button('Registrar campanha', 'company') + button('Ver histórico', 'companies'))}`) : ''}
@@ -237,12 +258,12 @@ ${wrap(action('Salvar organização', 'commit') + button('Cancelar', 'cancel') +
       placed = paint(c, visible, {
         ...params(),
         clock: moving() ? t : 0,
-        effect: effect && { ...effect, t: (t - effect.start) / 1450 },
+        effect: moving() && effect && { ...effect, t: (t - effect.start) / 1450 },
       })
     }
     const tick = (t) => {
       if (!c.isConnected) return
-      if (!document.hidden && !dlg.open && t - last > 65) {
+      if (!document.hidden && !dlg.open && t - last > 65 && moving()) {
         draw(t)
         last = t
       }
@@ -253,7 +274,12 @@ ${wrap(action('Salvar organização', 'commit') + button('Cancelar', 'cancel') +
         frame = requestAnimationFrame(tick)
     }
     draw()
-    frame = requestAnimationFrame(tick)
+    sceneObserver = new IntersectionObserver(([entry], observer) => {
+      cancelAnimationFrame(frame)
+      if (!c.isConnected) observer.disconnect()
+      else if (entry.isIntersecting && moving()) frame = requestAnimationFrame(tick)
+    })
+    sceneObserver.observe(c)
     if (q('#bperiod'))
       q('#bperiod').onchange = (e) => {
         period = e.target.selectedIndex
@@ -377,7 +403,8 @@ ${d.status !== 'Cancelada' ? button('Editar', 'entry', d.id) : ''}</div>`,
     const f = formBox(
       company ? 'Campanha empresarial' : 'Contribuição física',
       (company ? field('Empresa ou campanha', 'name', d.company, 'text', 'required maxlength="90"') : '') +
-        sel('Categoria', 'category', categories, d.category) +
+        '<div class="bProductField">' + sel('Categoria', 'category', categories, d.category) +
+        '<span class="bProductPreview" aria-hidden="true"></span></div>' +
         field('Quantidade', 'qty', d.qty, 'number', 'required min="1" max="100000"') +
         sel('Unidade', 'unit', [], d.unit) +
         field('Município', 'city', d.city, 'text', company ? 'maxlength="90"' : 'required maxlength="90"') +
@@ -429,13 +456,14 @@ ${wrap(action('Registrar contribuição', 'confirm') + button('Voltar', 'back'))
     }
     function change() {
       const p = g.products.find((p) => p.name === f.elements.category.value)
+      f.querySelector('.bProductPreview').innerHTML = productPreview(p.name)
       unit.innerHTML = options(p.units, d.unit)
       where()
       f.querySelector('#bmed').innerHTML =
         p.name !== 'Medicamentos' || status.value === 'Cancelada'
           ? ''
           : `<p>Antes de realizar a entrega, consulte as regras da instituição responsável. A avaliação das condições do medicamento será realizada pelo serviço habilitado.</p><small>Não compre para obter recompensas. Não interrompa tratamentos. ${disposal}</small>
-<label>Vision · Ler embalagem localmente (opcional)<input type="file" accept="image/jpeg,image/png,image/webp" id="bocr"></label><div id="bread" role="status"></div>
+${Experience.upload('Vision · Ler embalagem localmente', 'Imagem opcional', 'accept="image/jpeg,image/png,image/webp" id="bocr"', 14)}<div id="bread" role="status"></div>
 ${field('Validade conferida na embalagem', 'expiry', d.expiry, 'date', 'required min="' + g.today + '"')}${check('Revisei a embalagem, a validade e as regras do serviço. O OCR não avalia aptidão.', 'reviewed')}`
       if (f.elements.reviewed) f.elements.reviewed.required = true
       const upload = f.querySelector('#bocr')

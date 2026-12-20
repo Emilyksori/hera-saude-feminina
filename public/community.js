@@ -39,6 +39,10 @@ function deviceHistory(indicator = '') {
   go(3)
   $('#dv-center').dataset.history = indicator
 }
+function deviceQuickRecord() {
+  go(3)
+  $('#dv-center').dataset.quickRecord = ''
+}
 function devicesView(area) {
   Experience.track(
     Promise.resolve().then(async () => {

@@ -180,10 +180,15 @@ function home(g) {
         'card dvMini',
       )
     })
-    .join('')
+    .filter(Boolean)
   return (
     head('Meus indicadores', action('Personalizar', 'panel')) +
-    `<div class="dvGrid">${panels || action('Registrar ou importar medições', 'center')}</div>`
+    `<div class="dvGrid">${panels.length ? panels.slice(0, 3).join('') : action('Registrar ou importar medições', 'center')}</div>` +
+    (panels.length > 3
+      ? '<details class="dvExtra"><summary>Outros indicadores</summary><div class="dvGrid">' +
+        panels.slice(3).join('') +
+        '</div></details>'
+      : '')
   )
 }
 function passport(root, g) {
@@ -276,18 +281,41 @@ function panel(g, save) {
       .join('')
   }
   render(g.order)
-  const order=$('#dvOrder')
-  function draggable(){for(const child of order.children)child.draggable=true}
+  const order = $('#dvOrder')
+  function draggable() {
+    for (const child of order.children) child.draggable = true
+  }
   draggable()
   let moving
-  order.ondragstart=e=>moving=e.target.closest('.dvRank')
-  order.ondragover=e=>e.preventDefault()
-  order.ondrop=e=>{e.preventDefault();const t=e.target.closest('.dvRank');if(moving&&t&&moving!==t)(moving.compareDocumentPosition(t)&4?t.after(moving):t.before(moving));moving=null}
+  order.ondragstart = (e) => {
+    moving = e.target.closest('.dvRank')
+    if (!moving) return
+    e.dataTransfer.setData('text/plain', moving.querySelector('input').value)
+    e.dataTransfer.effectAllowed = 'move'
+  }
+  order.ondragover = (e) => {
+    if (moving) e.preventDefault()
+  }
+  order.ondragend = () => {
+    moving = null
+  }
+  order.ondrop = (e) => {
+    e.preventDefault()
+    const t = e.target.closest('.dvRank')
+    if (moving && t && moving !== t) {
+      if (moving.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) t.after(moving)
+      else t.before(moving)
+    }
+    moving = null
+  }
 
   f.onclick = (e) => {
     const b = e.target.closest('[data-dv]')
     if (!b) return
-    if (b.dataset.dv === 'reset'){render(defaults);return draggable()}
+    if (b.dataset.dv === 'reset') {
+      render(defaults)
+      return draggable()
+    }
     const item = b.parentElement
     if (b.dataset.dv === 'up') item.previousElementSibling?.before(item)
     else item.nextElementSibling?.after(item)
@@ -375,7 +403,13 @@ function record(g, save, r = {}, photo) {
         'inputmode="decimal" ' + (required ? 'required' : ''),
       )
     $('#dvValues').innerHTML =
+      (k === 'sleep'
+        ? '<p class="dvMeasureCue">' + ic(9) + '<span>Informe a duração ou o horário de fim.</span></p>'
+        : k === 'energy'
+          ? '<p class="dvMeasureCue"><svg aria-hidden="true" viewBox="0 0 28 18"><rect x="1" y="3" width="22" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M25 6v6" stroke="currentColor" stroke-linecap="round" stroke-width="2"/><rect class="dvBatteryFill" x="4" y="6" width="16" height="6" rx="1" fill="currentColor"/></svg><span>Energia percebida, de 0 a 100%.</span></p>'
+          : '') +
       pick('Aparelho', 'device', { '': 'Sem vínculo', ...deviceOptions(g, k, r.device) }, r.device) +
+      '<small>O vínculo identifica um aparelho cadastrado. Os dados vêm do registro ou da importação que você revisar.</small>' +
       (k === 'pressure'
         ? '<div class="pair">' +
           input('Sistólica', 'value') +
@@ -419,6 +453,17 @@ function record(g, save, r = {}, photo) {
             'text',
             'maxlength="100"',
           ))
+    if (k === 'energy') {
+      const input = f.elements.value
+      const fill = f.querySelector('.dvBatteryFill')
+      const updateBattery = () => {
+        const value = Number(input.value.replace(',', '.'))
+        const scale = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) / 100 : 0
+        fill.style.scale = `${scale} 1`
+      }
+      input.addEventListener('input', updateBattery)
+      updateBattery()
+    }
   }
   if (!fixed) f.elements.indicator.onchange = update
   update()
@@ -665,4 +710,8 @@ export async function mount(root, area) {
     observer.observe(main, { childList: true, subtree: true })
   }
   await load()
+  if (g && active() && Object.hasOwn(root.dataset, 'quickRecord') && !dlg.open) {
+    delete root.dataset.quickRecord
+    record(g, save)
+  }
 }

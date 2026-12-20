@@ -115,8 +115,16 @@ const management = (() => {
     shapes,
     offset = 0
   const target = () => $('#insBody')
+  function monthGrid(year, selected, min, max) {
+    const labels = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
+    return `<div class="insMonthYear"><button type="button" data-month-year="${year - 1}" aria-label="Ano anterior" ${year <= +min.slice(0, 4) ? 'disabled' : ''}>‹</button><strong aria-live="polite">${year}</strong><button type="button" data-month-year="${year + 1}" aria-label="Próximo ano" ${year >= +max.slice(0, 4) ? 'disabled' : ''}>›</button></div><div class="insMonthGrid">${labels.map((label, i) => {
+      const month = year + '-' + String(i + 1).padStart(2, '0')
+      return `<button type="button" data-month="${month}" aria-label="${label} de ${year}" aria-pressed="${month === selected}" ${month < min || month > max ? 'disabled' : ''}>${label}</button>`
+    }).join('')}</div>`
+  }
   function controls(d) {
-    return `<div class="insFilters"><label>Período<input type="month" min="${periods?.first || '2000-01'}" max="${periods?.last || today.slice(0, 7)}" value="${d.month}" data-key="month"></label>
+    const min = periods?.first || '2000-01', max = periods?.last || today.slice(0, 7)
+    return `<div class="insFilters"><div class="insPeriod"><label>Período<input type="month" min="${min}" max="${max}" value="${d.month}" data-key="month"></label><details class="insMonthPicker"><summary>${ic(1)} Escolher mês</summary><div class="insMonthPanel">${monthGrid(+d.month.slice(0, 4), d.month, min, max)}</div></details></div>
  ${choice('uf', 'Território', opt('', 'Brasil', d.uf) + d.states.map((x) => opt(x.code, x.code, d.uf)).join(''))}
  ${d.uf ? choice('city', 'Município', opt('', 'Todos', d.city) + d.cities.map((x) => opt(x.code, x.name, d.city)).join('')) : ''}
  <button data-act="reset">Limpar filtros</button></div>`
@@ -529,7 +537,11 @@ const management = (() => {
     target().focus()
     scrollTo(0, 0)
   }
+  let menuEvents
   return function () {
+    menuEvents?.abort()
+    menuEvents = new AbortController()
+    const events = { signal: menuEvents.signal }
     document.body.classList.add('manager')
     document.title = 'HERA Insights · Observatório'
     $('header').innerHTML =
@@ -551,27 +563,22 @@ const management = (() => {
       const opening = menu.hidden
       fold(!opening)
       if (!opening) return
-      if (compact.matches && Experience.motionAllowed()) {
-        menu.animate(
-          [{opacity: 0, transform: 'translateY(-4px) scale(.98)'}, {opacity: 1, transform: 'none'}],
-          {duration: 155, easing: 'cubic-bezier(.23,1,.32,1)'},
-        )
-      }
+      if (compact.matches) Experience.enterScreen(menu, [{ translate: '0 -4px' }, { translate: '0' }], 155)
       if (e.detail === 0) menu.querySelector('[aria-current=true]')?.focus()
     }
-    compact.addEventListener('change', () => fold(compact.matches))
+    compact.addEventListener('change', () => fold(compact.matches), events)
     addEventListener('resize', () => {
       if (compact.matches && !menu.hidden) place()
-    })
+    }, events)
     document.addEventListener('pointerdown', e => {
       if (compact.matches && !menu.hidden && !menu.contains(e.target) && !toggle.contains(e.target)) fold(true)
-    })
+    }, events)
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !menu.hidden && (compact.matches || menu.contains(document.activeElement))) {
         fold(true)
         toggle.focus()
       }
-    })
+    }, events)
     main.onchange = (e) => {
       const { key } = e.target.dataset,
         v = e.target.value
@@ -611,6 +618,11 @@ const management = (() => {
       else if (d.city) {
         scope.city = d.city
         loadData()
+      } else if (d.monthYear) {
+        const input = $('[data-key="month"]')
+        const panel = b.closest('.insMonthPanel')
+        panel.innerHTML = monthGrid(+d.monthYear, input.value, input.min, input.max)
+        panel.querySelector('.insMonthYear button:not(:disabled)')?.focus()
       } else if (d.month) {
         scope.month = d.month
         loadData()

@@ -1,0 +1,12 @@
+
+> hera-hackathon@1.0.0 test:devices
+> node scripts/devices-e2e.mjs
+
+01 · cadastro e formulário dinâmico
+OCR em 10 visores · {"exato":26,"ausente":3}
+02 · revisão obrigatória do visor e confirmação
+03 · painel em 20 combinações e PDF sem nota privada
+04 · CSV e XML selecionados sem envio prévio, 16 leituras no total
+05 · gráfico, painel persistido e simulação sem escrita clínica
+06 · segunda conta sem leituras da primeira
+Chromium 161.0.8219.4 · ms e heap JS em bytes {"cargaUSER":50,"leituras.csv":288,"export.xml":271,"heap":5398750}

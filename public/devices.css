@@ -85,12 +85,16 @@
   max-height: 212px;
   filter: drop-shadow(0 12px 11px #583d6226);
 }
-.dvHero .dvArt {
-  animation: dvFloat 6s ease-in-out infinite;
+.dvExtra {
+  margin-block-start: 0.5rem;
 }
-@keyframes dvFloat {
-  50% {
-    transform: translateY(-6px) rotate(2deg);
+.dvBatteryFill {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-motion='full']:not([data-input='keyboard']) .dvBatteryFill {
+    transition: scale var(--motion-fast, 140ms) var(--motion-ease-out, ease-out);
   }
 }
 .dvCols,

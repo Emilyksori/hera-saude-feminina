@@ -1,0 +1,14 @@
+01 · Convite, QR local, aceite e confirmação bilateral em dois contextos separados
+02 · Check-in recebido sem recarregar
+03 · Barreiras, transporte, identidade da etapa omitida e aceite retornado à titular
+04 · Dashboard sem transbordamento horizontal nas quatro paletas × cinco larguras
+04B · Ajuda manual, discador não acionado, resposta e conclusão na tela inicial
+05 · Cápsula entregue, aberta e favoritada
+06 · Simulação bilateral de 48 mg/dL e assistência retornada sem recarregar
+07 · Segundo evento simultâneo e encerramento manual
+08 · Desconexão limpa a tela e a reconexão recupera o evento
+09 · Revogada a glicose, novos e antigos eventos sem valor
+09B · Terceiro contexto, link em aba aberta e troca entre duas titulares sem conteúdo residual
+10 · Revogação do vínculo limpou a sessão ativa, sem erros de página
+Tempo observado em ms, inclusive ação na interface e polling {"cargaUSER":39,"cargaCOMPANION":38,"checkIn":3852,"alerta":3395,"assistencia":819}
+Chromium 161.0.8219.4 · 2026-12-20T22:05:47.938Z

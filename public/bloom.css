@@ -58,6 +58,38 @@
   height: 19px;
   flex: none;
 }
+.bloom .btabs button { flex-direction: column; flex: 1 1 0; font-size: 0.78rem; padding-inline: 0.2rem; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not([data-motion='off'], [data-input='keyboard']) .bloom .btabs .active svg { animation: bloomTabIcon var(--motion-enter, 260ms) var(--motion-ease-out, ease-out); }
+  body:not([data-motion='off']) .bloom .btabs [data-val='0'] { --bloom-icon-rotate: -9deg; }
+  body:not([data-motion='off']) .bloom .btabs [data-val='1'] { --bloom-icon-x: 3px; }
+  body:not([data-motion='off']) .bloom .btabs [data-val='2'] { --bloom-icon-scale: 1.18; }
+  body:not([data-motion='off']) .bloom .btabs [data-val='3'] { --bloom-icon-rotate: 8deg; }
+  body:not([data-motion='off']) .bloom .btabs [data-val='4'] { --bloom-icon-y: -5px; }
+  @keyframes bloomTabIcon {
+    40% { transform: translate(var(--bloom-icon-x, 0), var(--bloom-icon-y, -2px)) rotate(var(--bloom-icon-rotate, 0deg)) scale(var(--bloom-icon-scale, 1.06)); }
+  }
+}
+.bProductField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.55rem;
+  align-items: end;
+}
+.bProductPreview {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--a);
+}
+.bProductPreview svg {
+  display: block;
+  width: 29px;
+  height: 29px;
+}
 .bloom :is(.btop, .binfo, .brow, .bentry, .btoolbar, .breward) {
   display: flex;
   align-items: center;

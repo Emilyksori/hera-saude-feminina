@@ -162,6 +162,17 @@ body.manager {
   background: #eee8ef;
   border-radius: 16px;
 }
+.insPeriod { position: relative; display: grid; gap: 5px; flex: 1; min-width: 135px; }
+.insMonthPicker { border: 0; padding: 0; }
+.insMonthPicker > summary { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 8px 10px; border-radius: 10px; background: white; color: #584063; }
+.insMonthPicker > summary svg { width: 18px; height: 18px; }
+.insMonthPanel { position: absolute; inset: 100% auto auto 0; width: min(250px, 78vw); z-index: 6; padding: 10px; border: 1px solid #d8cedb; border-radius: 14px; background: white; box-shadow: 0 12px 28px #39264024; }
+.insMonthYear, .insMonthGrid { display: grid; gap: 5px; align-items: center; text-align: center; }
+.insMonthYear { grid-template-columns: auto 1fr auto; margin-bottom: 7px; }
+.insMonthGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#insBody .insMonthGrid button { border-radius: 9px; min-height: 38px; color: #584063; }
+#insBody .insMonthGrid button[aria-pressed='true'] { background: #584063; color: white; }
+#insBody .insMonthPanel button:disabled { opacity: 0.45; }
 #insBody label {
   display: grid;
   gap: 5px;

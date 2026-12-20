@@ -1,5 +1,8 @@
 const button = (t) => cy.contains('button:visible', t).click()
-const logout = () => button(/^Sair$/)
+const logout = () => {
+  cy.get('.exAccount > summary').click()
+  cy.get('.exAccountPanel').contains('button', /^Sair$/).click()
+}
 const nav = (label) => cy.get('header nav').contains('button', label).click()
 const settings = () => cy.get('[aria-label="Configurações"]').click()
 const devices = () => {
@@ -47,6 +50,7 @@ function register({ email, password }, role = 'Titular') {
   cy.get('[name=accepted]').check()
   cy.get('[name=insights]').should('not.be.checked')
   button('Começar a usar')
+  button('Pular introdução')
 }
 function login({ email, password }) {
   button('Já tenho uma conta')
@@ -71,7 +75,9 @@ it('conta, perfil, sintomas, ciclo, unidade original, PDF e novo login', () => {
   cy.get('body').should('have.attr', 'data-theme', '1')
   settings()
   for (const index of [0, 2, 3, 1]) {
-    cy.get('button.theme').eq(index).click()
+    cy.get('#prefs').contains('button', /^Aparência e temas$/).click()
+    cy.get('dialog [name=palette]').eq([1, 3, 9, 8][index]).check()
+    button('Salvar preferências')
     saved()
     cy.get('body').should('have.attr', 'data-theme', String(index))
     fits()
@@ -90,7 +96,7 @@ it('conta, perfil, sintomas, ciclo, unidade original, PDF e novo login', () => {
   nav(/^Ciclo$/)
   button('Registrar menstruação')
   fill('cycle', '29')
-  cy.get('dialog form button').click()
+  cy.get('dialog form button[type=submit], dialog form button.btn:not([type])').click()
   saved()
   cy.get('.wheel').should('exist')
   fits()
@@ -164,14 +170,14 @@ it('conta, perfil, sintomas, ciclo, unidade original, PDF e novo login', () => {
   fits()
   button('Adicionar')
   fill('name', 'Retorno')
-  cy.get('dialog form button').click()
+  cy.get('dialog form button[type=submit], dialog form button.btn:not([type])').click()
   saved()
   nav(/^Bloom$/)
   button('Registrar campanha')
   fill('name', 'Empresa')
   fill('qty', '20')
   cy.get('[name=status]').select('Declarada')
-  cy.get('dialog form button').click()
+  cy.get('dialog form button[type=submit], dialog form button.btn:not([type])').click()
   saved()
   cy.contains('20 absorventes declarados por empresas')
   cy.contains('Broto')
@@ -179,7 +185,7 @@ it('conta, perfil, sintomas, ciclo, unidade original, PDF e novo login', () => {
   devices()
   button('Cadastrar dispositivo')
   fill('name', 'Meu relógio')
-  cy.get('dialog form button').click()
+  cy.get('dialog form button[type=submit], dialog form button.btn:not([type])').click()
   saved()
   button('Registrar medição')
   fill('time', '09:10')

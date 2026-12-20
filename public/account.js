@@ -131,12 +131,13 @@ addEventListener('beforeunload', (e) => {
 addEventListener('pageshow', (e) => {
   if (e.persisted) location.reload()
 })
-async function bootstrap() {
+async function bootstrap(entry = '') {
   try {
     const data = await api('state')
     if (['ADMIN', 'MANAGER'].includes(data.role)) {
       s = data
       page = 11
+      await Experience.waitForBoot()
       return Experience.changeScreen(render, false)
     }
     const { preferences: p, profile: person, ...rest } = data
@@ -150,8 +151,12 @@ async function bootstrap() {
     previous = snapshot()
     if (s.role === 'COMPANION') page = 8
     await Net.init().catch(() => toast('Rede de apoio indisponível.'))
-    Experience.changeScreen(render, false)
+    await Experience.waitForBoot()
+    Experience.changeScreen(render, Boolean(entry))
+    Net.ready()
+    if (entry === 'signup' && !location.hash) Experience.tour()
   } catch (err) {
+    await Experience.waitForBoot()
     authScreen(0)
     if (err.message !== 'Credenciais ou sessão inválidas.') toast(err.message)
   }
@@ -170,12 +175,14 @@ async function submitAuth(f){
  const label=button.textContent
  button.textContent='Aguarde…'
  try{
+ const entry = i === 1 ? 'login' : i === 7 ? 'signup' : ''
  if(i===1)await api('login',x)
  else if(i===8){await api('forgot',x);authScreen(1);return toast('Se a conta existir, confira seu e-mail.')}
  else if(i===9){await api('reset',{token:location.hash.slice(7),...x});history.replaceState(null,'','/');return authScreen(1)}
  else if(!await Experience.signup(i,form,x))return
  registration={}
- await bootstrap()
+ if(entry)Experience.openBoot(entry === 'signup' ? 'Preparando sua conta…' : 'Abrindo sua conta…')
+ await bootstrap(entry)
  }catch(err){f.querySelector('[role=alert]').textContent=err.message}
  finally{button.disabled=false;button.textContent=label;f.removeAttribute('aria-busy')}
 }

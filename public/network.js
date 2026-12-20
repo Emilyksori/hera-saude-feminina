@@ -362,7 +362,7 @@ const Net = (() => {
       dlg.close()
       dlg.replaceChildren()
     }
-    if ([5, 8].includes(page)) main.replaceChildren()
+    if ([5, 8].includes(page) && !Experience.booting()) main.replaceChildren()
   }
   function route(p) {
     if (p !== 8 && focus) {
@@ -391,9 +391,9 @@ const Net = (() => {
     sub = 0
     page = 8
     $('header').replaceChildren()
-    main.innerHTML = '<p role="status">Abrindo rede…</p>'
+    if (!Experience.booting()) main.innerHTML = '<p role="status">Abrindo rede…</p>'
     await refresh(true)
-    if (page === 8 && focus === id) Experience.enterScreen(main.firstElementChild)
+    if (page === 8 && focus === id && !Experience.booting()) Experience.enterScreen(main.firstElementChild)
   }
   async function refresh(force = false) {
     if (!s.userId || !['COMPANION', 'USER'].includes(s.role)) return
@@ -438,7 +438,7 @@ const Net = (() => {
       }
       if (diff || force) {
         if (
-          [5, 8].includes(page) &&
+          [5, 8].includes(page) && !Experience.booting() &&
           !(page === 8 && sub === 4 && !force) &&
           !(document.activeElement?.closest('main form') && !lost && !force)
         )
@@ -460,7 +460,7 @@ const Net = (() => {
       if (run !== generation) return
       offline = true
       drop()
-      if ([5, 8].includes(page)) render()
+      if ([5, 8].includes(page) && !Experience.booting()) render()
       if ($('#networkHome')) $('#networkHome').outerHTML = homeBox()
     } finally {
       busy = false
@@ -468,6 +468,8 @@ const Net = (() => {
   }
   async function init() {
     await refresh(true)
+  }
+  function ready() {
     if (pending) {
       const code = pending
       pending = ''
@@ -813,7 +815,7 @@ const Net = (() => {
         field('Preço opcional em reais', 'price', b.price, 'number', 'min="0" step=".01"') +
         priority +
         comment +
-        '<label>Foto opcional · sem dados pessoais<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>'
+        Experience.upload('Foto opcional', 'Use apenas imagens sem dados pessoais', 'name="photo" accept="image/jpeg,image/png,image/webp"', 14)
     if (kind === 'preference') html = sel('Preferência', 'category', favorites, b.category) + details
     if (kind === 'moment')
       html =
@@ -1348,6 +1350,7 @@ const Net = (() => {
                 : settings().replaceAll('go(0)', 'navigateAlex(0)')) +
         (sub < 3 ? pages() : '') +
         '<div class="foot">' +
+        link('Ajuda nesta tela', 'Experience.help()') +
         link('Minha conta', 'securityPanel()') +
         '</div>',
     )
@@ -1584,7 +1587,7 @@ const Net = (() => {
     if (!s?.userId) return
     drop()
     offline = true
-    if ([5, 8].includes(page)) render()
+    if ([5, 8].includes(page) && !Experience.booting()) render()
     if ($('#networkHome')) $('#networkHome').outerHTML = homeBox()
   }
   window.addEventListener('offline', offlineNow)
@@ -1601,5 +1604,5 @@ const Net = (() => {
     )
       refresh()
   }, 4000)
-  return {init,route,refresh,panel,homeBox,companion,sus,barriers,assist:()=>compose('help')}
+  return {init,ready,route,refresh,panel,homeBox,companion,sus,barriers,assist:()=>compose('help')}
 })()

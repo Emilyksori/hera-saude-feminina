@@ -5,7 +5,7 @@ export function importer({ box, signal, g, save }) {
   if (signal.aborted) return
   const model = URL.createObjectURL(new Blob([sample], { type: 'text/csv' }))
   box.innerHTML = `<div class="dvCols">${card(`<h2>Importar dados</h2><p>O arquivo permanece aqui. Só as linhas escolhidas e confirmadas serão enviadas.</p>
- <label>Apple Health ou CSV<input type="file" accept=".xml,.csv,.zip"></label>
+ ${Experience.upload('Apple Health ou CSV', 'Arquivo XML, CSV ou ZIP', 'accept=".xml,.csv,.zip"', 4)}
  <small>UTF-8 · XML 128 MiB, ZIP simples 48 MiB, CSV 4 MiB. Até 2.000 linhas na prévia e 500 por confirmação.</small>
  ${pick('Período', 'period', { '': 'Todo o arquivo', 7: '7 dias', 30: '30 dias', 90: '90 dias', custom: 'Personalizado' })}
  <div class="pair">${field('Início', 'from', '', 'date')}${field('Fim', 'to', '', 'date')}</div>

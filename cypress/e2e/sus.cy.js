@@ -255,7 +255,7 @@ it('SUS 19 · acompanhamento rápido preservado, sem inventar a solicitação', 
   enter()
   click('Adicionar')
   field('name').type('Anterior')
-  cy.get('dialog form button').click()
+  cy.get('dialog form button[type=submit], dialog form button.btn:not([type])').click()
   click('Usar como início de jornada')
   field('title').should('have.value', 'Anterior')
   save()

@@ -96,24 +96,43 @@ const Experience = (() => {
 
   function motionAllowed(fromPointer = false) {
     const { input, motion } = document.body.dataset
-    return (fromPointer || input !== 'keyboard') && !reducedMotion.matches && motion !== 'off'
+    return (
+      !document.hidden && (fromPointer || input !== 'keyboard') && !reducedMotion.matches && motion !== 'off'
+    )
   }
 
+  const motionStyle = getComputedStyle(document.documentElement)
+  const motion = {
+    fast: parseFloat(motionStyle.getPropertyValue('--motion-fast')),
+    normal: parseFloat(motionStyle.getPropertyValue('--motion-normal')),
+    enter: parseFloat(motionStyle.getPropertyValue('--motion-enter')),
+    exit: parseFloat(motionStyle.getPropertyValue('--motion-exit')),
+    distance: parseFloat(motionStyle.getPropertyValue('--motion-distance')),
+    easing: motionStyle.getPropertyValue('--motion-ease-out').trim(),
+  }
   const screenAnimations = new Map()
   function stopScreenAnimations() {
     for (const animation of screenAnimations.values()) animation.cancel()
     screenAnimations.clear()
+    $('#routeProgress')?.getAnimations().forEach((animation) => animation.cancel())
   }
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) stopScreenAnimations()
   })
-  function enterScreen(node, frames = [{ translate: '0 14px' }, { translate: '0 0' }], duration = 230) {
-    if (!node?.isConnected || !motionAllowed()) return
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopScreenAnimations()
+  })
+  function enterScreen(
+    node,
+    frames = [{ translate: '0 8px' }, { translate: '0 0' }],
+    duration = motion.normal,
+  ) {
+    if (!node?.isConnected || !node.animate || !motionAllowed()) return
     for (let parent = node.parentElement; parent; parent = parent.parentElement) {
       if (screenAnimations.has(parent)) return
     }
     screenAnimations.get(node)?.cancel()
-    const animation = node.animate(frames, { duration, easing: 'cubic-bezier(.23,1,.32,1)' })
+    const animation = node.animate(frames, { duration, easing: motion.easing })
     animation.id = 'hera-screen'
     screenAnimations.set(node, animation)
     const clear = () => {
@@ -122,17 +141,31 @@ const Experience = (() => {
     animation.finished.then(clear, clear)
   }
 
-  function arrive(fromAuth, fromBoot) {
+  function arrive(fromAuth, fromBoot, direction) {
     const auth = main.querySelector(':scope > .exAuth')
+    const distance = document.body.dataset.motion === 'gentle' ? motion.distance / 2 : motion.distance
     if (!auth) {
-      enterScreen(main.querySelector(':scope > #insBody') || main)
+      const offset = direction < 0 ? -distance : distance
+      enterScreen(
+        main.querySelector(':scope > #insBody') || main,
+        [{ translate: `0 ${offset}px`, opacity: fromBoot ? 0.84 : 1 }, { translate: '0', opacity: 1 }],
+        direction < 0 ? motion.exit : motion.normal,
+      )
       if (fromBoot) enterScreen($('header .brand svg'), [{ scale: '.84' }, { scale: '1' }], 290)
       return
     }
     const step = Number(auth.dataset.authStep)
-    const backward = fromAuth != null && (step === 0 || steps.indexOf(step) < steps.indexOf(fromAuth))
-    const offset = backward ? -12 : 18
-    enterScreen(auth.querySelector('.exSheet'), [{ translate: `0 ${offset}px` }, { translate: '0 0' }], 260)
+    const backward =
+      fromAuth != null &&
+      (step === 0 ||
+        (fromAuth === 8 && step === 1) ||
+        (steps.includes(step) && steps.includes(fromAuth) && steps.indexOf(step) < steps.indexOf(fromAuth)))
+    const offset = backward ? -distance : distance
+    enterScreen(
+      auth.querySelector('.exSheet'),
+      [{ translate: `0 ${offset}px`, opacity: fromBoot ? 0.84 : 1 }, { translate: '0', opacity: 1 }],
+      backward ? motion.normal : motion.enter,
+    )
   }
 
   let collecting, activeScreen
@@ -140,15 +173,14 @@ const Experience = (() => {
     if (promise?.then && collecting) collecting.push(promise)
     return promise
   }
-  function changeScreen(show, focus = true) {
+  function changeScreen(show, focus = true, direction = 1) {
     const pending = []
     const meter = $('#routeProgress')
     const auth = main.querySelector(':scope > .exAuth')
     const fromAuth = auth ? Number(auth.dataset.authStep) : null
-    const fromBoot = Boolean(main.querySelector(':scope > .exBoot'))
+    const fromBoot = booting()
     activeScreen = collecting = pending
     stopScreenAnimations()
-    meter.getAnimations().forEach((animation) => animation.cancel())
     try {
       show()
     } catch (error) {
@@ -166,32 +198,35 @@ const Experience = (() => {
       destination.focus({ preventScroll: true })
     }
 
-    const animated = motionAllowed()
-    if (animated) {
+    const animated = motionAllowed() && typeof meter.animate === 'function'
+    if (animated) arrive(fromAuth, fromBoot, direction)
+    if (animated && pending.length) {
       meter.animate(
         [
-          { opacity: 1, transform: 'scaleX(.08)' },
+          { opacity: 0, transform: 'scaleX(.08)' },
+          { opacity: 1, transform: 'scaleX(.22)', offset: 0.22 },
           { opacity: 1, transform: 'scaleX(.72)' },
         ],
-        { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'forwards' },
+        { duration: motion.enter, delay: 100, easing: motion.easing, fill: 'both' },
       )
-      arrive(fromAuth, fromBoot)
     }
     meter.classList.toggle('isWaiting', pending.length > 0)
     Promise.allSettled(pending).then(() => {
       if (pending !== activeScreen) return
       main.setAttribute('aria-busy', 'false')
       meter.classList.remove('isWaiting')
+      if (!pending.length) return
       const start = getComputedStyle(meter).transform
+      const wasVisible = Number(getComputedStyle(meter).opacity) > 0
       meter.getAnimations().forEach((animation) => animation.cancel())
-      if (animated && motionAllowed())
+      if (animated && wasVisible && motionAllowed())
         meter.animate(
           [
             { opacity: 1, transform: start },
             { opacity: 1, transform: 'scaleX(1)', offset: 0.62 },
             { opacity: 0, transform: 'scaleX(1)' },
           ],
-          { duration: 200, easing: 'cubic-bezier(.23,1,.32,1)' },
+          { duration: motion.exit, easing: motion.easing },
         )
     })
   }
@@ -207,7 +242,7 @@ const Experience = (() => {
           `<label class="exPalette"><input type="radio" name="palette" value="${i}" ${i === x.palette ? 'checked' : ''}><span class="exSample" style="background:#${themes[i][4]}"><i style="background:#${themes[i][2]}"></i>${list
             .split(' ')
             .map((c) => `<b style="background:#${c}"></b>`)
-            .join('')}</span>${n}</label>`,
+            .join('')}</span><span>${n}</span></label>`,
       )
       .join('')}</div>`
   function modeChoices(x) {
@@ -283,7 +318,7 @@ const Experience = (() => {
         s.experience = x
         s.theme = fallback(x.palette)
         dlg.close()
-        render()
+        if (!document.querySelector('.exSettings')) render()
         if (await save()) toast('Preferências salvas.')
       } else {
         guest = x
@@ -293,10 +328,145 @@ const Experience = (() => {
       }
     }
   }
-  function selectPalette(i) {
-    const palette = legacy[i]
-    s.experience = { ...current(), palette, appearance: base(palette).appearance }
-    s.theme = i
+  const defaultShortcuts = [0, 1, 2]
+  function shortcutOrder() {
+    const shortcuts = current().shortcuts
+    return shortcuts.length === 3 && shortcuts.every((item, position) => item === defaultShortcuts[position])
+      ? s.order
+      : shortcuts
+  }
+  function setShortcuts(shortcuts) {
+    if (shortcuts.length === 3 && shortcuts.every((item) => defaultShortcuts.includes(item)))
+      s.order = shortcuts
+    s.experience = { ...current(), shortcuts }
+  }
+  function customizeHome() {
+    if (s.role !== 'USER') return
+    const settings = current()
+    pop(
+      'Personalizar meu início',
+      `<form class="stack exCustomizeHome">
+      <fieldset><legend>O que aparece no Início</legend>${control('Como você está hoje?', 'showFeelings', settings.showFeelings)}${control('Meus indicadores', 'showHealth', settings.showHealth)}</fieldset>
+      <h3>Atalhos favoritos</h3><p>Marque de um a cinco atalhos. Use as setas ou arraste para mudar a ordem.</p>
+      <ol class="exShortcutOrder"></ol>
+      <div class="exSticky"><p role="alert"></p><button class="btn">Salvar organização</button>${btn('Restaurar padrão', '', 'pill exHomeReset')}</div></form>`,
+    )
+    const form = dlg.querySelector('.exCustomizeHome')
+    const list = form.querySelector('.exShortcutOrder')
+    const show = (selected) => {
+      const order = selected.concat(homeShortcuts.map((_, i) => i).filter((i) => !selected.includes(i)))
+      list.innerHTML = order
+        .map((i) => {
+          const [label] = homeShortcuts[i]
+          return `<li class="exShortcutRow" draggable="true"><label><input name="shortcut" type="checkbox" value="${i}" ${selected.includes(i) ? 'checked' : ''}>${label}</label><div class="exReorder"><button type="button" data-move="up" aria-label="Subir ${label}">↑</button><button type="button" data-move="down" aria-label="Descer ${label}">↓</button></div></li>`
+        })
+        .join('')
+    }
+    show(shortcutOrder())
+    function reorder(row, target, after) {
+      const oldOffset = row.offsetTop
+      if (after) target.after(row)
+      else target.before(row)
+      Experience.enterScreen(
+        row,
+        [{ translate: '0 ' + (oldOffset - row.offsetTop) + 'px' }, { translate: '0' }],
+        175,
+      )
+    }
+    let dragging
+    list.ondragstart = (event) => {
+      dragging = event.target.closest('.exShortcutRow')
+      if (!dragging) return
+      event.dataTransfer.setData('text/plain', dragging.querySelector('input').value)
+      event.dataTransfer.effectAllowed = 'move'
+    }
+    list.ondragover = (event) => {
+      if (dragging) event.preventDefault()
+    }
+    list.ondragend = () => {
+      dragging = undefined
+    }
+    list.ondrop = (event) => {
+      if (!dragging) return
+      event.preventDefault()
+      const target = event.target.closest('.exShortcutRow')
+      if (target && target !== dragging)
+        reorder(
+          dragging,
+          target,
+          Boolean(dragging.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING),
+        )
+      dragging = undefined
+    }
+    form.onclick = (event) => {
+      const button = event.target.closest('button')
+      if (!button) return
+      if (button.classList.contains('exHomeReset')) {
+        form.elements.showFeelings.checked = true
+        form.elements.showHealth.checked = true
+        form.querySelector('[role=alert]').textContent = ''
+        show(defaultShortcuts)
+      } else if (button.dataset.move) {
+        const row = button.closest('.exShortcutRow')
+        const down = button.dataset.move === 'down'
+        const target = down ? row.nextElementSibling : row.previousElementSibling
+        if (target) reorder(row, target, down)
+        button.focus({ preventScroll: true })
+      }
+    }
+    form.onsubmit = (event) => {
+      event.preventDefault()
+      const data = new FormData(form)
+      const shortcuts = data.getAll('shortcut').map(Number)
+      if (shortcuts.length < 1 || shortcuts.length > 5) {
+        form.querySelector('[role=alert]').textContent = 'Marque de um a cinco atalhos para continuar.'
+        return
+      }
+      setShortcuts(shortcuts)
+      Object.assign(s.experience, {
+        showFeelings: data.has('showFeelings'),
+        showHealth: data.has('showHealth'),
+      })
+      finish('Organização do Início salva.')
+    }
+  }
+  function registerPanel() {
+    pop(
+      'Registrar',
+      '<div class="exMenu">' +
+        menuItems([
+          ['Sentimento', 'Feelings.panel()', 5],
+          ['Sintoma', 'edit()', 7],
+          ...(predictions() ? [['Menstruação', 'period()', 1]] : []),
+          ['Medição', 'deviceQuickRecord()', 3],
+          ['Medicamento', 'openMedication()', 11],
+          ['Exame', 'captureDoc()', 4],
+          ['Solicitar ajuda', 'Net.assist()', 16],
+        ]) +
+        '</div>',
+    )
+  }
+  function homeControls(settings) {
+    return (
+      '<section class="exHomeControls">' +
+      (settings.showFeelings && !settings.essential ? Feelings.quick() : '') +
+      '<div class="row wrap">' +
+      btn('Registrar', 'Experience.registerPanel()', 'pill', 7) +
+      btn('Personalizar meu início', 'Experience.customizeHome()', 'link', 6) +
+      '</div></section>'
+    )
+  }
+  function essentialActions() {
+    return (
+      '<section class="exEssentialActions"><h2>Ações principais</h2><div class="exMenu">' +
+      menuItems([
+        ['Registrar sentimento', 'Feelings.panel()', 5],
+        ['Registrar uma medição', 'deviceQuickRecord()', 3],
+        ['Meus exames', 'go(4)', 4],
+        ['Pedir ajuda', 'Net.assist()', 16],
+      ]) +
+      '</div></section>'
+    )
   }
 
   const steps = [2, 3, 10, 4, 5, 11, 12, 6, 7]
@@ -345,7 +515,14 @@ const Experience = (() => {
     }
     panel.addEventListener('pointermove', (event) => {
       const motion = document.body.dataset.motion
-      if (event.pointerType !== 'mouse' || !artMotion.matches || motion === 'off') return reset()
+      if (
+        event.pointerType !== 'mouse' ||
+        !artMotion.matches ||
+        motion === 'off' ||
+        document.hidden ||
+        ![0, 1].includes(authStep)
+      )
+        return reset()
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         if (!panel.isConnected) return
@@ -363,6 +540,9 @@ const Experience = (() => {
     panel.addEventListener('pointercancel', reset)
   }
   function auth(i) {
+    const previousArt = main.querySelector('.exAuth > .exArt')
+    const enteredEmail = main.querySelector('#onboard [name=email]')?.value
+    if (enteredEmail !== undefined) registration.email = enteredEmail
     authStep = i
     if (i === 0) registration = {}
     const x = (registration.experience ??= structuredClone(guest))
@@ -397,7 +577,7 @@ const Experience = (() => {
         break
       case 1:
         name = 'Entre na sua conta'
-        content = email + pass + '<small>Recuperação por e-mail indisponível neste protótipo.</small>'
+        content = email + pass
         break
       case 2:
         name = 'Vamos criar sua conta'
@@ -475,7 +655,7 @@ const Experience = (() => {
         break
       case 8:
         name = 'Recuperar senha'
-        content = email
+        content = '<p>Informe o e-mail da sua conta para solicitar um link de recuperação.</p>' + email
         break
       case 9:
         name = 'Redefinir senha'
@@ -484,16 +664,20 @@ const Experience = (() => {
     }
     const stage = index > 0
     main.innerHTML = `<section class="exAuth exAuthSplit ${welcome ? 'exWelcome' : i === 1 ? 'exLogin' : stage ? 'exGuide' : ''}" data-auth-step="${i}">
- <div class="exArt"><img src="juntas.webp" alt="Quatro mulheres em diferentes fases da vida reunidas sob um ipê em flor."></div>
+ ${previousArt ? '<div class="exArt"></div>' : '<div class="exArt"><img src="juntas.webp" width="1000" height="1000" alt="Quatro mulheres em diferentes fases da vida, entre flores e folhagens."></div>'}
  <div class="exSheet stack">
  ${welcome ? '' : '<div class="exAuthBrand">' + logo + 'HERA <span>Além do Ciclo</span></div>'}
- ${welcome ? '' : btn('<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 6-6 6 6 6"/></svg>Voltar', index > 0 ? 'authScreen(' + steps[index - 1] + ')' : 'authScreen(0)', 'link exBack')}
+ ${welcome ? '' : btn('<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 6-6 6 6 6"/></svg>Voltar', 'authScreen(' + (index > 0 ? steps[index - 1] : i === 8 ? 1 : 0) + ')', 'link exBack')}
  ${index >= 0 ? `<div class="exProgress"><span>Passo ${index + 1} de ${steps.length}</span><progress value="${index + 1}" max="${steps.length}" aria-label="Progresso do cadastro"></progress></div>` : ''}
  <h1 tabindex="-1">${welcome ? logo : ''}${name}</h1>
- ${welcome ? content : `<form class="stack" id="onboard">${content}<p role="alert"></p><button type="submit" class="btn">${i === 1 ? 'Entrar' : i === 7 ? 'Começar a usar' : 'Continuar'}</button>${optional ? btn('Pular esta etapa', 'Experience.skip()', 'link') : ''}</form>`}
- ${i === 1 ? '<div class="exAuthRegister">' + btn('Criar minha conta', 'authScreen(2)', 'link') + '</div>' : ''}
+ ${welcome ? content : `<form class="stack" id="onboard">${content}<p role="alert"></p><button type="submit" class="btn">${i === 1 ? 'Entrar' : i === 7 ? 'Começar a usar' : i === 8 ? 'Enviar link' : 'Continuar'}</button>${optional ? btn('Pular esta etapa', 'Experience.skip()', 'link') : ''}</form>`}
+ ${i === 1 ? '<div class="exAuthRegister">' + btn('Criar minha conta', 'authScreen(2)', 'link') + btn('Esqueci minha senha', 'authScreen(8)', 'link exRecover') + '</div>' : ''}
  ${btn(ic(13) + ' Acessibilidade', 'Experience.personalize()', 'link exAccessibility')}</div></section>`
-    if (welcome || i === 1) followPointer(main.querySelector('.exArt'))
+    const art = main.querySelector('.exArt')
+    if (previousArt) {
+      previousArt.querySelector('img').style.removeProperty('transform')
+      art.replaceWith(previousArt)
+    } else followPointer(art)
     scrollTo(0, 0)
     if (!welcome) main.querySelector('h1').focus({ preventScroll: true })
     const f = $('#onboard')
@@ -503,6 +687,7 @@ const Experience = (() => {
       submitAuth(f)
     }
     f.oninput = () => {
+      if (i === 3) registration.profile = { nick: f.elements.nick.value, name: f.elements.name.value }
       const p = f.elements.password,
         c = f.elements.repeat
       if (p) {
@@ -588,9 +773,38 @@ const Experience = (() => {
   }
 
   function navItem(label, icon, call, current, primary = false) {
-    return `<button type="button" class="exNavItem${primary ? ' exNavPrimary' : ''}" ${current ? 'aria-current="page"' : ''} onclick="${call}">${ic(icon)}<span>${label}</span></button>`
+    return `<button type="button" class="exNavItem${primary ? ' exNavPrimary' : ''}" ${current ? 'aria-current="page"' : ''} onclick="${call}"><span class="exNavIcon">${ic(icon)}</span><span>${label}</span></button>`
   }
+  const accountPanel = (companion) => `<details class="exAccount"><summary aria-label="Menu da conta">${avatar(36)}</summary><div class="exAccountPanel" role="group" aria-label="Opções da conta">${menuItems([
+    ['Configurações', companion ? 'navigateAlex(4)' : 'go(6)', 6],
+    ['Aparência e temas', 'Experience.personalize(&quot;colors&quot;)', 3],
+    ['Segurança e acesso', 'securityPanel()', 4],
+    ['Ajuda nesta tela', 'Experience.help()', 16],
+    ['Sair', 'leave()', 8],
+  ])}</div></details>`
+  document.addEventListener('click', (event) => {
+    const panel = document.querySelector('.exAccount[open]')
+    if (!panel) return
+    if (!panel.contains(event.target)) panel.open = false
+    else if (event.target.closest('.exAccountPanel button')) {
+      panel.querySelector('summary').focus({ preventScroll: true })
+      panel.open = false
+    }
+  }, true)
+  document.addEventListener('keydown', (event) => {
+    const panel = document.querySelector('.exAccount[open]')
+    if (event.key !== 'Escape' || !panel || dlg.open) return
+    panel.open = false
+    panel.querySelector('summary').focus()
+  })
   function header(companion = false, notices = '') {
+    const header = $('header')
+    const previous = header.querySelector('.exNav')
+    const navName = companion ? 'Acompanhante' : 'Principal'
+    const oldPosition =
+      previous?.getAttribute('aria-label') === navName ? Number(previous.dataset.position) : -1
+    const position = companion ? sub : [0, 1, 10, 4, 2].indexOf(page)
+    const activeIcon = companion ? [0, 16, 15, 17, 18][position] : [0, 1, 19, 4, 2][position]
     const nav = companion
       ? sections.map((label, i) =>
           navItem(label, [0, 16, 15, 17, 18][i], 'navigateAlex(' + i + ')', i === sub),
@@ -598,18 +812,36 @@ const Experience = (() => {
       : [0, 1, 10, 4, 2].map((i) =>
           navItem(i === 10 ? 'SUS' : names[i], i === 10 ? 19 : i, 'go(' + i + ')', page === i, i === 10),
         )
+    const open = previous?.getAttribute('aria-label') === navName && header.querySelector('.exAccount[open]')
+    if (open && oldPosition === position && open.contains(document.activeElement)) return
     const controls = companion
-      ? notices + btn('Sair', 'leave()', 'pill') + avatar(36)
+      ? notices + accountPanel(true)
       : btn('Apoio', 'go(5)', 'pill exSupport', 5) +
         '<div class="exProfile">' +
         btn(ic(6), 'go(6)', 'icon" aria-label="Configurações') +
-        btn(avatar(36), 'go(6)', 'exAvatar" aria-label="Editar perfil') +
+        accountPanel(false) +
         '</div>'
-    $('header').innerHTML = `<div class="bar exBar">
+    header.innerHTML = `<div class="bar exBar">
       ${btn(logo + 'HERA', companion ? 'navigateAlex(0)' : 'go(0)', 'brand')}
-      <nav aria-label="${companion ? 'Acompanhante' : 'Principal'}" class="exNav">${nav.join('')}</nav>
+      <nav aria-label="${navName}" class="exNav" data-position="${position}">${nav.join('')}${position >= 0 ? '<span class="exNavMarker" aria-hidden="true">' + ic(activeIcon) + '</span>' : ''}</nav>
       <div class="exTools">${controls}</div>
     </div>`
+    const dock = header.querySelector('.exNav')
+    if (position >= 0) {
+      const center = (slot) => `${slot * 20 + 10}%`
+      dock.style.setProperty('--ex-dock-x', center(position))
+      if (
+        oldPosition >= 0 &&
+        position !== oldPosition &&
+        matchMedia('(max-width: 830px)').matches &&
+        motionAllowed()
+      )
+        enterScreen(
+          dock,
+          [{ '--ex-dock-x': center(oldPosition) }, { '--ex-dock-x': center(position) }],
+          motion.normal,
+        )
+    }
   }
   const menuItems = (items) =>
     items.map(([name, call, i]) => btn(ic(i) + '<span>' + name + '</span>', call, 'exMenuItem')).join('')
@@ -681,26 +913,35 @@ const Experience = (() => {
     ]
     pop(
       'O que posso fazer aqui?',
-      `<p>${p[page]}</p>${current().interests[0] === 4 ? '<p>Se quiser uma tela mais simples e letras maiores, experimente o modo Essencial.</p>' : ''}
+      `<p>${p[page] || 'Confira as opções desta tela.'}</p>${current().interests[0] === 4 ? '<p>Se quiser uma tela mais simples e letras maiores, experimente o modo Essencial.</p>' : ''}
  ${btn('Aumentar letras ou mudar de modo', 'Experience.personalize()', 'pill')}
  ${
    s.role === 'USER'
      ? `<div class="exMenu">${menuItems([
          ['Minha rede de apoio', 'go(5)', 13],
          ['Encontrar unidade', 'findUnits()', 21],
-       ])}</div><h3>Me ensine a utilizar</h3>${guides.map(([t], i) => btn(t, 'Experience.guide(' + i + ',0)', 'exMenuItem')).join('')}`
+       ])}</div><h3>Me ensine a utilizar</h3><div class="exHelpTopics">${(topicOrder[page] || []).concat(guides.map((_, i) => i).filter((i) => !topicOrder[page]?.includes(i))).map((i) => btn(guides[i][0], 'Experience.guide(' + i + ',0)', 'exMenuItem')).join('')}</div>`
      : ''
  }
  ${btn('Como instalar', 'Experience.install()', 'link')}`,
     )
   }
+  const topicOrder = { 0: [2, 5], 1: [2], 3: [0, 1], 4: [3], 5: [6, 7], 9: [5], 10: [4, 5], 12: [5, 2] }
   function guide(i, n) {
     const [t, ...a] = guides[i]
     pop(
       t,
-      `<p>Passo ${n + 1} de ${a.length}</p><strong class="exTeach">${a[n]}</strong>${n < a.length - 1 ? btn('Próximo', 'Experience.guide(' + i + ',' + (n + 1) + ')') : btn('Reiniciar', 'Experience.guide(' + i + ',0)')}${n ? btn('Anterior', 'Experience.guide(' + i + ',' + (n - 1) + ')', 'pill') : ''}${btn('Sair do tutorial', 'dlg.close()', 'link')}`,
+      `<div class="exProgress"><span>Passo ${n + 1} de ${a.length}</span><progress max="${a.length}" value="${n + 1}" aria-label="Progresso do tutorial"></progress></div><p class="exTeach" tabindex="-1">${a[n]}</p><div class="row wrap">${n < a.length - 1 ? btn('Próximo', 'Experience.guide(' + i + ',' + (n + 1) + ')') : btn('Reiniciar', 'Experience.guide(' + i + ',0)')}${n ? btn('Anterior', 'Experience.guide(' + i + ',' + (n - 1) + ')', 'pill') : ''}${btn('Sair do tutorial', 'Experience.help()', 'link')}</div>`,
     )
+    dlg.querySelector('.exTeach').focus({ preventScroll: true })
   }
+  document.addEventListener('toggle', (event) => {
+    const disclosure = event.target
+    if (!(disclosure instanceof HTMLDetailsElement) || !disclosure.open || !disclosure.closest('main, dialog')) return
+    if (!('oldState' in event) || event.oldState !== 'closed') return
+    const body = disclosure.querySelector(':scope > :not(summary)')
+    enterScreen(body, [{ opacity: 0.68 }, { opacity: 1 }], motion.fast)
+  }, true)
   function install() {
     const apple =
       /iPhone|iPad/.test(navigator.userAgent) ||
@@ -711,40 +952,128 @@ const Experience = (() => {
     )
   }
   function profile() {
-    const colors = ['Bordô', 'Azul', 'Rosa', 'Original']
-    const palette = current().palette
     return card(
-      '<h2>Escolha suas cores</h2><div class="between">' +
-        colors
-          .map((name, i) =>
-            btn(
-              img('t' + i, '') + name,
-              'prefAction(0,' + i + ')',
-              'theme' + (palette === legacy[i] ? ' on" aria-pressed="true' : '" aria-pressed="false'),
-            ),
-          )
-          .join('') +
-        '</div><div class="row wrap">' +
-        btn('Aparência e temas', 'Experience.personalize(&quot;colors&quot;)', 'pill', 6) +
-        btn('Acessibilidade e modo', 'Experience.personalize()', 'pill', 17) +
-        btn('Ajuda e instalação', 'Experience.help()', 'link', 16) +
-        '</div>',
+      '<h2>Experiência</h2><div class="exSettingsActions">' +
+        menuItems([
+          ['Aparência e temas', 'Experience.personalize(&quot;colors&quot;)', 6],
+          ['Acessibilidade e modo', 'Experience.personalize()', 17],
+          ['Ajuda e instalação', 'Experience.help()', 16],
+        ]) + '</div>', 'stack exSettingsPreferences',
     )
   }
+  const bootTemplate = main.querySelector(':scope > .exBoot').cloneNode(true)
+  let bootStarted = performance.now()
+  const booting = () => Boolean(main.querySelector(':scope > .exBoot'))
+
+  function openBoot(message) {
+    const screen = bootTemplate.cloneNode(true)
+    screen.querySelector('p').textContent = message
+    main.replaceChildren(screen)
+    main.setAttribute('aria-busy', 'true')
+    bootStarted = performance.now()
+  }
+
+  async function waitForBoot() {
+    if (!booting() || !motionAllowed(true)) return
+    const remaining = Math.max(0, 2200 - (performance.now() - bootStarted))
+    if (remaining) await new Promise((resolve) => setTimeout(resolve, remaining))
+  }
+  function upload(title, description, attributes, icon) {
+    return `<label class="exUpload">${ic(icon)}<span><b>${title}</b><small aria-hidden="true">${description}</small></span><input aria-label="${title}" type="file" ${attributes}></label>`
+  }
+  function calendar(trigger) {
+    const wrapper = trigger.closest('.exDateField')
+    const input = wrapper.querySelector('input')
+    if (input.disabled || input.readOnly) return
+    const existing = wrapper.querySelector('.exDateCalendar')
+    if (existing) return existing.closeCalendar()
+    const calendarPanel = document.createElement('div')
+    calendarPanel.className = 'exDateCalendar'
+    calendarPanel.setAttribute('role', 'group')
+    calendarPanel.setAttribute('aria-label', 'Escolher uma data')
+    wrapper.append(calendarPanel)
+    trigger.setAttribute('aria-expanded', 'true')
+    const initial = input.value || (input.max && today > input.max ? input.max : input.min && today < input.min ? input.min : today)
+    const date = new Date(initial.slice(0, 7) + '-01T00:00:00Z')
+    const monthLabel = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+    const close = () => {
+      calendarPanel.remove()
+      trigger.setAttribute('aria-expanded', 'false')
+      trigger.focus({ preventScroll: true })
+    }
+    calendarPanel.closeCalendar = close
+    const drawDays = () => {
+      const month = date.toISOString().slice(0, 7)
+      const end = new Date(date)
+      end.setUTCMonth(end.getUTCMonth() + 1, 0)
+      const dayButtons = Array.from({ length: end.getUTCDate() }, (_, index) => {
+        const day = index + 1
+        const value = month + '-' + String(day).padStart(2, '0')
+        const disabled = (input.min && value < input.min) || (input.max && value > input.max)
+        return `<button type="button" data-date="${value}" aria-label="${fmt(value)}" aria-pressed="${value === input.value}" ${disabled ? 'disabled' : ''}>${day}</button>`
+      }).join('')
+      calendarPanel.innerHTML = `<div class="exDateTop"><button type="button" data-month="-1" aria-label="Mês anterior">‹</button><strong aria-live="polite">${monthLabel.format(date)}</strong><button type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="exDateGrid">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((name) => '<span aria-hidden="true">' + name + '</span>').join('')}${'<span aria-hidden="true"></span>'.repeat(date.getUTCDay())}${dayButtons}</div>`
+    }
+    calendarPanel.onclick = (event) => {
+      const button = event.target.closest('button')
+      if (!button) return
+      if (button.dataset.month) {
+        date.setUTCMonth(date.getUTCMonth() + Number(button.dataset.month))
+        drawDays()
+        calendarPanel.querySelector('[data-month="' + button.dataset.month + '"]').focus({ preventScroll: true })
+      } else if (button.dataset.date) {
+        input.value = button.dataset.date
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        close()
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+    }
+    wrapper.onkeydown = (event) => {
+      if (event.key !== 'Escape' || !calendarPanel.isConnected) return
+      event.preventDefault()
+      event.stopPropagation()
+      close()
+    }
+    drawDays()
+    calendarPanel.querySelector('[aria-pressed=true]:not(:disabled), [data-month]')?.focus({ preventScroll: true })
+    enterScreen(calendarPanel, [{ translate: '0 -5px', opacity: 0.75 }, { translate: '0', opacity: 1 }], motion.fast)
+  }
+  const tourPages = [
+    ['Bem-vinda à HERA', 'Sua saúde, sua história, seu jeito de cuidar.'],
+    ['Seu dia, do seu jeito', 'Use o Início para registrar como se sente e acompanhe sua fase na barra de navegação.'],
+    ['Cuidado que você escolhe', 'Em Apoio, você escolhe com quem compartilhar. Em Configurações, ajuste as cores e o tamanho das letras.'],
+  ]
+  function tour(i = 0) {
+    const companion = s.role === 'COMPANION'
+    const [heading, text] = companion && i === 1
+      ? ['Cuidar começa com escutar', 'Use Hoje e Pedidos para acompanhar o que for compartilhado com você.']
+      : companion && i === 2
+        ? ['Seu espaço de apoio', 'Explore Carinho e Guia e ajuste a aparência no Perfil.']
+        : tourPages[i]
+    const last = i === tourPages.length - 1
+    pop(heading, `<section class="exTour"><img src="juntas.webp" width="1000" height="1000" alt=""><div class="exTourContent stack"><div class="exProgress"><span>Passo ${i + 1} de ${tourPages.length}</span><progress max="${tourPages.length}" value="${i + 1}" aria-label="Progresso da introdução"></progress></div><p>${text}</p>${btn(last ? 'Começar a usar a HERA' : 'Continuar', last ? 'dlg.close()' : 'Experience.tour(' + (i + 1) + ')')}
+    <div class="row wrap">${i ? link('Voltar', 'Experience.tour(' + (i - 1) + ')') : ''}${last ? '' : link('Pular introdução', 'dlg.close()')}</div></div></section>`)
+  }
   const historyPages = [0, 1, 2, 3, 4, 5, 6, 9, 10, 12]
-  let returning = false
+  let returning = 0,
+    historyPosition = history.state?.position || 0
   function remember(n) {
-    if (returning || s.role !== 'USER' || !historyPages.includes(n) || page === n || location.hash) return
-    if (!history.state?.hera) history.replaceState({ hera: true, page }, '', location.href)
-    history.pushState({ hera: true, page: n }, '', location.href)
+    if (returning) return returning
+    if (s.role !== 'USER' || !historyPages.includes(n) || page === n || location.hash) return 1
+    if (!history.state?.hera || history.state.page !== page)
+      history.replaceState({ hera: true, page, position: historyPosition }, '', location.href)
+    history.pushState({ hera: true, page: n, position: ++historyPosition }, '', location.href)
+    return 1
   }
   addEventListener('popstate', (e) => {
     if (!e.state?.hera || !historyPages.includes(e.state.page) || s.role !== 'USER' || location.hash) return
-    returning = true
+    const position = e.state.position ?? historyPosition - 1
+    returning = position < historyPosition ? -1 : 1
+    historyPosition = position
     try {
       go(e.state.page)
     } finally {
-      returning = false
+      returning = 0
     }
   })
   return {
@@ -754,7 +1083,12 @@ const Experience = (() => {
     track,
     motionAllowed,
     personalize,
-    selectPalette,
+    shortcutOrder,
+    setShortcuts,
+    customizeHome,
+    registerPanel,
+    homeControls,
+    essentialActions,
     current,
     signup,
     auth,
@@ -765,6 +1099,12 @@ const Experience = (() => {
     guide,
     install,
     profile,
+    openBoot,
+    waitForBoot,
+    booting,
+    tour,
+    upload,
+    calendar,
     remember,
     categories,
   }

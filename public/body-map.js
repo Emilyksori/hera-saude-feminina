@@ -29,7 +29,7 @@ const BodyMap = (() => {
       </div>
       <div class="bodyMapLayout"><div class="bodyFigure"></div><fieldset><legend>Regiões do corpo</legend>
         ${regions.map(([id, label]) => check(label, 'bodyRegion', record.regions?.includes(id)).replace('name="bodyRegion"', 'name="bodyRegion" value="' + id + '"')).join('')}
-      </fieldset></div><button type="button" class="link" data-clear-regions>Limpar seleção</button>
+      </fieldset></div><div class="between bodyMapFooter"><small data-region-count role="status"></small><button type="button" class="link" data-clear-regions>Limpar seleção</button></div>
     </details>
     ${sel('Frequência', 'frequency', ['Não informada', 'Uma vez', 'Em alguns dias', 'Todos os dias'], record.frequency)}`
   }
@@ -37,11 +37,21 @@ const BodyMap = (() => {
     const map = form.querySelector('.bodyMap')
     const figure = map.querySelector('.bodyFigure')
     const list = Array.from(map.querySelectorAll('[name=bodyRegion]'))
+    const status = map.querySelector('[data-region-count]')
+    const clear = map.querySelector('[data-clear-regions]')
     let view = 2
     function sync() {
       for (const dot of figure.querySelectorAll('[data-region]')) {
         dot.setAttribute('aria-pressed', String(list.find((el) => el.value === dot.dataset.region).checked))
       }
+      const count = list.filter((input) => input.checked).length
+      const message = count
+        ? count === 1
+          ? '1 região marcada'
+          : count + ' regiões marcadas'
+        : 'Nenhuma região marcada'
+      if (status.textContent !== message) status.textContent = message
+      clear.setAttribute('aria-disabled', String(count === 0))
     }
     function draw() {
       const outline =
@@ -76,12 +86,13 @@ const BodyMap = (() => {
           side.setAttribute('aria-pressed', String(selected))
         }
         draw()
+        Experience.enterScreen(figure, [{ opacity: 0.66 }, { opacity: 1 }], 160)
       }
       if (button.dataset.region) {
         const input = list.find((el) => el.value === button.dataset.region)
         input.checked = !input.checked
       }
-      if (button.hasAttribute('data-clear-regions')) {
+      if (button === clear && clear.getAttribute('aria-disabled') !== 'true') {
         for (const input of list) input.checked = false
       }
       sync()

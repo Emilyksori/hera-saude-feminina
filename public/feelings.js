@@ -119,7 +119,7 @@ const Feelings = (() => {
  <path d="M${x - 17} ${y - 14}q2-6 7-7" opacity=".6" stroke="white" stroke-linecap="round" stroke-width="4" fill="none"/>
  <g class="feelingAccent">${deco}</g><g transform="translate(${x} ${y})" stroke="#48243a" color="#48243a" stroke-linecap="round" stroke-width="2.5" fill="none">
  <g opacity=".48" stroke="none" fill="#f56774"><ellipse cx="-14" cy="7" rx="5" ry="3"/><ellipse cx="14" cy="7" rx="5" ry="3"/></g>
- ${eyes}<path class="feelingMouth" d="${mouth}" fill="${[0, 2, 7].includes(i) ? '#92364b' : 'none'}"/>
+ <g class="feelingEyes">${eyes}</g><path class="feelingMouth" d="${mouth}" fill="${[0, 2, 7].includes(i) ? '#92364b' : 'none'}"/>
  ${i === 3 ? '<path d="M-15-9l9 4m12 0 9-4"/>' : i === 8 ? '<path d="M-16-8l8-1m14-3q6-5 10 1"/>' : ''}
  </g>${[0, 5, 7, 8, 9].includes(i) ? `<path d="M25 62q1 12 13 11M75 62q-1 12-13 11" stroke="#${b}" stroke-width="8" stroke-linecap="round" fill="none"/>` : ''}
  </g></svg>`
@@ -128,21 +128,11 @@ const Feelings = (() => {
     ['.feelingMouth', [{ scale: '.78 .55' }, { scale: '1.17 1.13' }, { scale: '1' }], 280],
     [
       '.feelingAccent > path',
-      [{ translate: '0 -7px', opacity: 0 }, { opacity: 1 }, { translate: '0 10px', opacity: 0.12 }],
+      [{ translate: '0 -8px', opacity: 0 }, { opacity: 1, offset: 0.38 }, { translate: '0 12px', opacity: 0.08 }],
       360,
     ],
     ['.character', [{ rotate: '0deg' }, { rotate: '-8deg', translate: '0 3px' }, { rotate: '0deg' }], 340],
-    [
-      '.character',
-      [
-        { translate: '0' },
-        { translate: '-3px' },
-        { translate: '3px' },
-        { translate: '-2px' },
-        { translate: '0' },
-      ],
-      250,
-    ],
+    ['.character', [{ rotate: '0deg' }, { rotate: '-5deg', scale: '1.05 .95' }, { rotate: '0deg' }], 270],
     [
       '.character',
       [
@@ -167,22 +157,62 @@ const Feelings = (() => {
     ['.feelingAccent', [{ scale: '1' }, { scale: '1.16', translate: '2px -6px' }, { scale: '1' }], 340],
     ['.character', [{ scale: '1' }, { scale: '1.06 .91', translate: '0 4px' }, { scale: '1' }], 280],
   ]
+  const expressions = [
+    [
+      '.character',
+      [
+        { translate: '0 2px', scale: '1.04 .96' },
+        { translate: '0 -6px', scale: '.98 1.04' },
+        { translate: '0', scale: '1' },
+      ],
+    ],
+    ['.feelingEyes', [{ scale: '1' }, { scale: '1 .2' }, { scale: '1' }]],
+    ['.feelingMouth', [{ scale: '1 .65' }, { scale: '1 1.3' }, { scale: '1' }]],
+    ['.feelingAccent', [{ rotate: '0deg' }, { rotate: '12deg' }, { rotate: '0deg' }]],
+    ['.feelingMouth', [{ scale: '1' }, { scale: '1.15 .75' }, { scale: '1' }]],
+    ['.character', [{ rotate: '0deg' }, { rotate: '3deg' }, { rotate: '0deg' }]],
+    ['.feelingEyes', [{ scale: '1' }, { scale: '1 .7' }, { scale: '1' }]],
+    ['.character', [{ translate: '0 2px' }, { translate: '0 -8px' }, { translate: '0' }]],
+    ['.character', [{ rotate: '0deg' }, { rotate: '-7deg', scale: '1.04 .96' }, { rotate: '0deg' }]],
+    ['.feelingEyes', [{ scale: '1' }, { scale: '1 .5' }, { scale: '1' }]],
+  ]
   function play(svg, fromPointer = false) {
-    if (!svg || !Experience.motionAllowed(fromPointer)) return
-    const [selector, frames, duration] = effects[Number(svg.dataset.feeling)]
-    svg.querySelectorAll(selector).forEach((part, i) => {
-      part.getAnimations().forEach((animation) => animation.cancel())
-      part.animate(frames, { duration, delay: 42 * i, easing: 'cubic-bezier(.23,1,.32,1)' })
-    })
+    if (!svg || document.hidden || !Experience.motionAllowed(fromPointer)) return
+    const index = Number(svg.dataset.feeling)
+    const [selector, frames, duration] = effects[index]
+    const [feature, expression] = expressions[index]
+    const short = document.body.dataset.motion === 'gentle'
+    for (const [target, path] of [
+      [selector, frames],
+      [feature, expression],
+    ]) {
+      svg.querySelectorAll(target).forEach((part, i) => {
+        part.getAnimations().forEach((animation) => animation.cancel())
+        part.animate(path, {
+          duration: short ? duration * 0.78 : duration,
+          delay: (short ? 25 : 42) * i,
+          easing: 'cubic-bezier(.23,1,.32,1)',
+        }).id = 'hera-feeling'
+      })
+    }
   }
   document.addEventListener('pointerover', (event) => {
     const tile = event.target.closest('.exEmotion, .feelGrid label')
     if (event.pointerType === 'mouse' && tile && !tile.contains(event.relatedTarget))
       play(tile.querySelector('.feelIcon'), true)
   })
-  document.addEventListener('pointerup', (event) => {
-    if (event.pointerType !== 'mouse')
-      play(event.target.closest('.feelGrid label')?.querySelector('.feelIcon'), true)
+  const stop = () =>
+    document.querySelectorAll('.feelIcon').forEach((svg) =>
+      svg
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation.id === 'hera-feeling')
+        .forEach((animation) => animation.cancel()),
+    )
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop()
+  })
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (event) => {
+    if (event.matches) stop()
   })
   const wrap = (i) => (i + 10) % 10
   function stage() {
@@ -199,25 +229,62 @@ const Feelings = (() => {
   }
   function move(n, animate = false) {
     index = wrap(index + n)
-    $('#faces').innerHTML = stage()
+    const row = $('#faces')
+    row.innerHTML = stage()
     $('#feelingSelection').textContent = shapes[index][1]
-    if (animate) play($('#faces .center .feelIcon'))
+    if (animate && Experience.motionAllowed()) {
+      Experience.enterScreen(row, [{ translate: (n > 0 ? '11px' : '-11px') + ' 0' }, { translate: '0' }], 175)
+      play(row.querySelector('.center .feelIcon'))
+    }
+  }
+  function gesture(row) {
+    let touch,
+      swiped = false
+    row.onpointerdown = (event) => {
+      if (!event.isPrimary) return
+      swiped = false
+      if (event.pointerType !== 'mouse')
+        touch = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp }
+    }
+    row.onpointermove = (event) => {
+      if (touch?.id !== event.pointerId) return
+      const x = event.clientX - touch.x
+      if (!swiped && Math.abs(x) > 10 && Math.abs(x) > Math.abs(event.clientY - touch.y)) {
+        swiped = true
+        row.setPointerCapture(event.pointerId)
+      }
+      if (swiped && Experience.motionAllowed()) {
+        const offset = Math.min(Math.abs(x) * 0.35, 24) * Math.sign(x)
+        for (const tile of row.children) tile.style.translate = offset + 'px 0'
+      }
+    }
+    const clear = () => {
+      touch = undefined
+      for (const tile of row.children) tile.style.removeProperty('translate')
+    }
+    row.onpointercancel = clear
+    row.onpointerup = (event) => {
+      if (touch?.id !== event.pointerId) return
+      const x = event.clientX - touch.x
+      const velocity = Math.abs(x) / Math.max(1, event.timeStamp - touch.time)
+      clear()
+      if (swiped && (Math.abs(x) >= 45 || (Math.abs(x) >= 20 && velocity > 0.42))) move(x > 0 ? -1 : 1, true)
+    }
+    row.addEventListener(
+      'click',
+      (event) => {
+        if (!swiped || event.detail === 0) return
+        swiped = false
+        event.stopPropagation()
+      },
+      true,
+    )
   }
   function carousel() {
     queueMicrotask(() => {
       const el = $('#faces')
       if (!el) return
-      let pos
-      el.ontouchstart = (e) => {
-        pos = [e.touches[0].clientX, e.touches[0].clientY]
-      }
-      el.ontouchend = (e) => {
-        if (!pos) return
-        const t = e.changedTouches[0],
-          dx = t.clientX - pos[0]
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(t.clientY - pos[1])) move(dx > 0 ? -1 : 1, true)
-        pos = null
-      }
+      gesture(el)
       el.onkeydown = (e) => {
         if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
           e.preventDefault()
@@ -241,6 +308,8 @@ const Feelings = (() => {
     if (animate && chosen >= 0) play($('dialog .feelIcon[data-feeling="' + chosen + '"]'))
     const f = $('#feelForm')
     f.onchange = (e) => {
+      if (e.target.name === 'emotion' && e.target.checked)
+        play(e.target.closest('label').querySelector('.feelIcon'))
       if (e.target.name === 'need' && e.target.checked)
         for (const c of f.elements.need) if ((c.value === '5') !== (e.target.value === '5')) c.checked = false
     }
@@ -292,6 +361,20 @@ const Feelings = (() => {
   }
   return {
     panel: () => pop('Sentimentos', carousel() + link('Histórico emocional', 'Feelings.history()')),
+    quick: () =>
+      '<div class="exFeelingQuick"><div class="between"><h2>Como você está hoje?</h2>' +
+      link('Ver todos', 'Feelings.panel()') +
+      '</div><div class="exFeelingChoices">' +
+      [0, 1, 6]
+        .map((i) =>
+          btn(
+            icon(i) + '<span>' + shapes[i][1] + '</span>',
+            'Feelings.open(' + i + ', &quot;&quot;, event.detail > 0)',
+            'exEmotion',
+          ),
+        )
+        .join('') +
+      '</div></div>',
     open,
     openCurrent: (animate = false) => open(index, '', animate),
     history,

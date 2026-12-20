@@ -1,0 +1,234 @@
+[
+  {
+    "name": "pressao",
+    "key": "value",
+    "expected": "118",
+    "got": "118",
+    "result": "exato",
+    "ms": 538
+  },
+  {
+    "name": "pressao",
+    "key": "second",
+    "expected": "76",
+    "got": "76",
+    "result": "exato",
+    "ms": 538
+  },
+  {
+    "name": "pressao",
+    "key": "pulse",
+    "expected": "72",
+    "got": "72",
+    "result": "exato",
+    "ms": 538
+  },
+  {
+    "name": "pressao",
+    "key": "unit",
+    "expected": "mmHg",
+    "got": "mmHg",
+    "result": "exato",
+    "ms": 538
+  },
+  {
+    "name": "menor",
+    "key": "value",
+    "expected": "118",
+    "got": "118",
+    "result": "exato",
+    "ms": 317
+  },
+  {
+    "name": "menor",
+    "key": "second",
+    "expected": "76",
+    "got": "76",
+    "result": "exato",
+    "ms": 317
+  },
+  {
+    "name": "menor",
+    "key": "pulse",
+    "expected": "72",
+    "got": "72",
+    "result": "exato",
+    "ms": 317
+  },
+  {
+    "name": "menor",
+    "key": "unit",
+    "expected": "mmHg",
+    "got": "mmHg",
+    "result": "exato",
+    "ms": 317
+  },
+  {
+    "name": "perspectiva",
+    "key": "value",
+    "expected": "118",
+    "got": "118",
+    "result": "exato",
+    "ms": 579
+  },
+  {
+    "name": "perspectiva",
+    "key": "second",
+    "expected": "76",
+    "got": "76",
+    "result": "exato",
+    "ms": 579
+  },
+  {
+    "name": "perspectiva",
+    "key": "pulse",
+    "expected": "72",
+    "got": "72",
+    "result": "exato",
+    "ms": 579
+  },
+  {
+    "name": "perspectiva",
+    "key": "unit",
+    "expected": "mmHg",
+    "got": "mmHg",
+    "result": "exato",
+    "ms": 579
+  },
+  {
+    "name": "reflexo",
+    "key": "value",
+    "expected": "118",
+    "got": "",
+    "result": "ausente",
+    "ms": 340
+  },
+  {
+    "name": "reflexo",
+    "key": "second",
+    "expected": "76",
+    "got": "",
+    "result": "ausente",
+    "ms": 340
+  },
+  {
+    "name": "reflexo",
+    "key": "pulse",
+    "expected": "72",
+    "got": "",
+    "result": "ausente",
+    "ms": 340
+  },
+  {
+    "name": "reflexo",
+    "key": "unit",
+    "expected": "mmHg",
+    "got": "mmHg",
+    "result": "exato",
+    "ms": 340
+  },
+  {
+    "name": "incompleto",
+    "key": "value",
+    "expected": "118",
+    "got": "118",
+    "result": "exato",
+    "ms": 285
+  },
+  {
+    "name": "incompleto",
+    "key": "unit",
+    "expected": "mmHg",
+    "got": "mmHg",
+    "result": "exato",
+    "ms": 285
+  },
+  {
+    "name": "glicose",
+    "key": "value",
+    "expected": "96",
+    "got": "96",
+    "result": "exato",
+    "ms": 232
+  },
+  {
+    "name": "glicose",
+    "key": "unit",
+    "expected": "mg/dL",
+    "got": "mg/dL",
+    "result": "exato",
+    "ms": 232
+  },
+  {
+    "name": "decimal",
+    "key": "value",
+    "expected": "5,8",
+    "got": "5,8",
+    "result": "exato",
+    "ms": 219
+  },
+  {
+    "name": "decimal",
+    "key": "unit",
+    "expected": "mmol/L",
+    "got": "mmol/L",
+    "result": "exato",
+    "ms": 219
+  },
+  {
+    "name": "oximetro",
+    "key": "value",
+    "expected": "98",
+    "got": "98",
+    "result": "exato",
+    "ms": 405
+  },
+  {
+    "name": "oximetro",
+    "key": "unit",
+    "expected": "%",
+    "got": "%",
+    "result": "exato",
+    "ms": 405
+  },
+  {
+    "name": "oximetro",
+    "key": "heart",
+    "expected": "72",
+    "got": "72",
+    "result": "exato",
+    "ms": 405
+  },
+  {
+    "name": "termometro",
+    "key": "value",
+    "expected": "36.5",
+    "got": "36.5",
+    "result": "exato",
+    "ms": 296
+  },
+  {
+    "name": "termometro",
+    "key": "unit",
+    "expected": "°C",
+    "got": "°C",
+    "result": "exato",
+    "ms": 296
+  },
+  {
+    "name": "balanca",
+    "key": "value",
+    "expected": "64.2",
+    "got": "64.2",
+    "result": "exato",
+    "ms": 270
+  },
+  {
+    "name": "balanca",
+    "key": "unit",
+    "expected": "kg",
+    "got": "kg",
+    "result": "exato",
+    "ms": 270
+  }
+]

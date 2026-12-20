@@ -96,7 +96,6 @@
   object-fit: contain;
   z-index: -1;
   filter: drop-shadow(0 16px 13px #6b345521);
-  animation: netFloat 7s ease-in-out infinite;
 }
 .netHero:before {
   content: '';
@@ -186,10 +185,10 @@
 .netMeasure {
   display: grid;
   gap: 6px;
-  border-left: 4px solid var(--b);
+  border: 1px solid var(--line, var(--b));
   padding: 12px;
   background: var(--soft);
-  border-radius: 0 16px 16px 0;
+  border-radius: 16px;
 }
 .netMeasure strong,
 .netSim strong {
@@ -220,8 +219,11 @@
   color: #6c2119;
   border: 1px solid #e9ad8a;
 }
-.net .netPriority {
-  border-left: 5px solid #ad3c18;
+.netTile.netPriority,
+body[data-look] .netTile.netPriority {
+  background: color-mix(in srgb, var(--color-surface, #fff1e6) 92%, #cc693d);
+  color: var(--ink);
+  border: 2px solid #c76d46;
 }
 .netUrgent a {
   display: block;
@@ -268,17 +270,21 @@
   clip-path: polygon(0 0, 100% 0, 50% 72%);
   z-index: -1;
   transform-origin: top;
-  transition: transform 0.5s;
 }
-.netEnvelope:hover:before {
-  transform: perspective(350px) rotateX(120deg);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body:not([data-motion='off']) .netEnvelope:before {
+    transition: transform var(--motion-normal, 220ms) var(--motion-ease-out, ease-out);
+  }
+  body:not([data-motion='off']) .netEnvelope:hover:before {
+    transform: perspective(350px) rotateX(120deg);
+  }
 }
 .netPaper {
   white-space: pre-line;
   padding: 28px 18px;
   border-radius: 14px;
   background: linear-gradient(145deg, #fffaf0, #fff);
-  animation: netOpen 0.5s ease-out;
+  animation: netOpen var(--motion-enter, 260ms) var(--motion-ease-out, ease-out);
 }
 body.companion main {
   padding-bottom: calc(110px + env(safe-area-inset-bottom));
@@ -316,7 +322,7 @@ body.companion .bar {
   color: inherit;
 }
 body[data-theme='0'] .netHero,
-body[data-theme='0'] .net .card,
+body[data-theme='0'] .net .card:where(:not(.netPriority)),
 body[data-theme='0'] .netLegacy,
 body[data-theme='0'] .netSim {
   color: #45132b;
@@ -329,15 +335,9 @@ body[data-theme='0'] .netTabs,
 body[data-theme='0'] main > .net > p {
   color: white;
 }
-@keyframes netFloat {
-  50% {
-    transform: translateY(-5px) rotate(1deg);
-  }
-}
 @keyframes netOpen {
   from {
-    transform: translateY(20px) scale(0.92);
-    opacity: 0.3;
+    transform: translateY(10px) scale(0.97);
   }
 }
 @media (max-width: 550px) {

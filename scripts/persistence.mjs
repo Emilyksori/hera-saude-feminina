@@ -50,7 +50,21 @@ await api('register', {
   },
 })
 const { id: invitation } = await api('network/connect', { op: 'create', relation: 'Familiar', scopes: [] })
-const { userId, revision, today } = await api('state')
+const { userId, revision, today, preferences } = await api('state')
+const { theme, goals, mode, settings } = preferences
+const experience = {
+  palette: 1,
+  appearance: 'dark',
+  text: 1,
+  touch: true,
+  motion: 'off',
+  essential: true,
+  shortcuts: [2, 4, 0],
+  equipment: [],
+  interests: [],
+  showFeelings: false,
+  showHealth: true,
+}
 const exams = [{ date: today, name: 'Exame de teste', value: '4,2', unit: 'mmol/L', ref: '' }]
 const documentId = randomUUID()
 const docs = [
@@ -85,7 +99,20 @@ const events = [
   },
 ]
 const phaseLog = { ['e' + Date.now() + ':' + today]: { f0: '0', f1: '', f2: '', f3: '09:15' } }
-await api('state', { userId, revision, exams, docs, events, phaseLog, visionReviewed: true }, 'PATCH')
+await api(
+  'state',
+  {
+    userId,
+    revision,
+    exams,
+    docs,
+    events,
+    phaseLog,
+    visionReviewed: true,
+    preferences: { theme, goals, mode, settings: { ...settings, experience } },
+  },
+  'PATCH',
+)
 const state = await api('state')
 const journey = await api('sus/journeys', {
   title: 'Teste de persistência',
@@ -183,6 +210,7 @@ assert.deepEqual((await api('state')).exams, exams)
 assert.deepEqual((await api('state')).docs, docs)
 assert.deepEqual((await api('state')).events, events)
 assert.deepEqual((await api('state')).phaseLog, phaseLog)
+assert.deepEqual((await api('state')).preferences.settings.experience, experience)
 assert.equal((await api('care/summary')).now.pain.mean, 0)
 await api('logout', {})
 await api('login', { email, password })
@@ -191,6 +219,7 @@ assert.deepEqual((await api('state')).exams, exams)
 assert.deepEqual((await api('state')).docs, docs)
 assert.deepEqual((await api('state')).events, events)
 assert.deepEqual((await api('state')).phaseLog, phaseLog)
+assert.deepEqual((await api('state')).preferences.settings.experience, experience)
 assert.equal((await api('care/summary')).now.pain.mean, 0)
 await api('account', { password }, 'DELETE')
 console.log('Persistência e sessão confirmadas')

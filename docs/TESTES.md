@@ -349,3 +349,14 @@ npm run verificar -- http://localhost:3515
 No navegador, valide login e cadastro, modos Completo e Essencial, atalhos, histórico emocional, pontos e lista do mapa corporal, mudança de fase, medições, OCR, SUS, Bloom, privacidade da rede e painel sintético. Ative `HERA_DEMO=1` no backend de teste para o cenário do Insights. O Playwright testa as rotas em quatro larguras, a barra da Etapa 12 e os acessos de apoio e perfil, o carregamento de sessão e de rota, os dez gestos de Feelings e a navegação do Insights a 721 px. Para repetir a análise de acessibilidade, aponte a variável opcional `HERA_AXE_PATH` para um arquivo local `axe.min.js`.
 
 A verificação de persistência do roteiro inicial relê também localização e frequência do sintoma e o histórico emocional após reiniciar o PostgreSQL de teste. Para Safari, VoiceOver, câmera e instalação, siga [Acessibilidade](ACESSIBILIDADE.md) e [PWA](PWA.md) em iPhone físico com ambiente de teste e origem segura.
+
+## Etapa 13 revisada
+
+Use o preview sintético em 3515 com `test: true`. Para repetir o Playwright e gravar capturas em outro diretório, defina `HERA_QA_EVIDENCE`. A automação da revisão inclui oito larguras, 24 combinações das paletas, histórico do navegador, interrupção de espera, atalhos, recuperação de senha, fechamento do menu e seleção pelo toque e teclado.
+
+```sh
+HERA_TEST=1 HERA_QA_EVIDENCE=qa/evidencias/hera-experience-revisao/reteste node scripts/experience-e2e.mjs
+HERA_TEST=1 HERA_QA_VIDEO=1 node scripts/experience-evidence.mjs depois
+```
+
+Use `HERA_AXE_PATH` para aplicar a auditoria automatizada com axe-core local. O roteiro de capturas usa 29 referências iniciais e cria a amostra posterior, incluindo os dez personagens em execução. Para usar WebKit, instale o navegador e as bibliotecas de sistema adequadas e execute com `HERA_QA_WEBKIT=1`. Consulte a [galeria](../qa/evidencias/hera-experience-revisao/index.html), o [registro de execução](PROGRESSO_ETAPA_13_REVISAO.md) e o [roteiro do iPhone](ACESSIBILIDADE.md#validação-em-safari-no-iphone).

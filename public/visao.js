@@ -21,12 +21,8 @@ function captureDoc() {
   pop(
     'HERA Vision',
     '<div class="soft stack"><b>Uma página por foto</b><p>Apoie o laudo numa superfície plana, com luz uniforme. Inclua os nomes e as unidades.</p></div>' +
-      '<label class="pill">Usar câmera<input type="file" accept="' +
-      accept +
-      '" capture="environment" onchange="imageInput(this)"></label>' +
-      '<label>Galeria ou arquivos<input type="file" multiple accept="' +
-      accept +
-      ',application/pdf" onchange="imageInput(this)"></label>' +
+      Experience.upload('Usar câmera', 'Fotografe uma página por vez', 'accept="' + accept + '" capture="environment" onchange="imageInput(this)"', 14) +
+      Experience.upload('Galeria ou arquivos', 'Imagens ou PDF', 'multiple accept="' + accept + ',application/pdf" onchange="imageInput(this)"', 4) +
       '<small>JPG, JPEG, PNG, WEBP ou PDF · até 8 páginas e 12 MB no total. Selecione apenas páginas do mesmo laudo, na ordem de leitura.</small>' +
       '<small>Leitura no dispositivo. Use somente documentos sintéticos. Nada é salvo antes da sua confirmação.</small>' +
       link('Cadastrar manualmente', 'manualDoc()'),
