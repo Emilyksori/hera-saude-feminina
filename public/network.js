@@ -36,6 +36,10 @@ const Net = (() => {
     latest: 'Últimas medições autorizadas',
   }
   const fields = Object.keys(flags).slice(Object.keys(flags).indexOf('preferred'), -1)
+  for (const [code, label] of Object.entries(deviceLabels)) {
+    flags['last_' + code] = label + ' · última leitura'
+    flags['past_' + code] = label + ' · anteriores'
+  }
   const types = {
     check: 'Como estou hoje',
     request: 'Pedido',
@@ -496,6 +500,9 @@ const Net = (() => {
     )
       .map(
         ([k, v]) =>
+          (k === 'last_heart'
+            ? '<b>Dispositivos · compartilha também leituras futuras enquanto autorizado. Anteriores inclui até 20 registros, sem a última leitura.</b>'
+            : '') +
           (k === 'preferred' ? '<b>Campos da ficha · ative também Ficha de emergência</b>' : '') +
           `<label><input type="checkbox" name="scope" value="${k}" ${l.scopes?.includes(k) ? 'checked' : ''}>${v}</label>`,
       )
@@ -935,6 +942,21 @@ const Net = (() => {
   }
   const measure = (b) =>
     `<div class="netMeasure"><b>${esc(b.name)}</b><strong>${esc(b.value)} ${esc(b.unit)}</strong><small>${esc(b.source)} · ${fmt(b.date)} ${esc(b.time || '· horário não informado')}</small><small>Registro histórico, sem monitoramento.</small></div>`
+  const authorizedReadings = (rows) =>
+    rows?.length
+      ? box(
+          'Indicadores autorizados',
+          rows
+            .map((r) =>
+              measure({
+                ...r,
+                name: deviceLabels[r.indicator],
+                value: r.value + (r.second ? '/' + r.second : '') + (r.stage ? ' · ' + r.stage : ''),
+              }),
+            )
+            .join(''),
+        )
+      : ''
   const getItem = (id) => feed.items.find((r) => r.id === id)
   const recordState = (d) =>
     labels[d.state !== 'sent' ? d.state : d.seen ? 'seen' : d.received ? 'received' : 'sent']
@@ -1298,6 +1320,7 @@ const Net = (() => {
             bond +
             trainingCards() +
             trainingTools(l) +
+            (active ? authorizedReadings(feed.deviceReadings) : '') +
             (!focus && relationships.length ? links() : '') +
             (cards.length
               ? draw(cards)
@@ -1435,7 +1458,8 @@ const Net = (() => {
       if (run !== generation) return
       return show(
         'Como aparece para ' + l.nick,
-        data.items.map((r) => tile(r, false, true)).join('') || 'Sem conteúdo compartilhado no momento.',
+        authorizedReadings(data.deviceReadings) + data.items.map((r) => tile(r, false, true)).join('') ||
+          'Sem conteúdo compartilhado no momento.',
       )
     }
     if (op === 'all' && confirm('Revogar todos os vínculos e convites que você criou?'))

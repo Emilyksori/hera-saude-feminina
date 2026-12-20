@@ -42,6 +42,9 @@ model User {
   notices      NetworkNotice[]
   networkPrefs Json?
   garden       Garden?
+  devicePanel Json?
+  deviceRevision Int @default(0)
+  deviceReadings DeviceReading[]
 }
 
 model Profile {
@@ -407,4 +410,24 @@ model Garden {
   version Int @default(0)
   state Json
   updatedAt DateTime @updatedAt
+}
+
+model DeviceReading {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  indicator String
+  device String?
+  measured DateTime @db.Timestamptz(3)
+  received DateTime @default(now()) @db.Timestamptz(3)
+  origin String
+  fingerprint String
+  data Json
+  history Json @default("[]")
+  removed Boolean @default(false)
+
+  @@unique([userId,fingerprint])
+  @@index([userId,removed,measured,id])
+  @@index([userId,indicator,removed,measured])
+  @@index([userId,device,measured])
 }

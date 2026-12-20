@@ -1,3 +1,4 @@
+import { devicesRoutes } from './devices.js'
 import { bloomRoutes } from './bloom.js'
 import { network } from './network.js'
 import { contributions } from './contributions.js'
@@ -96,6 +97,7 @@ export async function build(
   auth(app)
   journal(app)
   bloomRoutes(app)
+  devicesRoutes(app)
   care(app)
   susRoutes(app, directory)
   aiRoutes(app, writer)

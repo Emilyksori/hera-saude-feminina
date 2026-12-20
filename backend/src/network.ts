@@ -1,3 +1,4 @@
+import { sharedDevices } from './devices.js'
 import { createHash, randomBytes } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
 import { Prisma, type Support } from '@prisma/client'
@@ -317,7 +318,8 @@ export function network(app: FastifyInstance) {
             if (view) visible.push(view)
           }
           const alerts = await trainingFeed(tx, [l], false)
-          if (!q.preview && (visible.length || alerts.length)) {
+          const deviceReadings = await sharedDevices(tx, l)
+          if (!q.preview && (visible.length || alerts.length || deviceReadings.length)) {
             const action = 'network.view.' + l.id
             const last = await tx.access.findFirst({
               where: { userId: l.ownerId, action, at: { gt: new Date(Date.now() - 60000) } },
@@ -327,6 +329,7 @@ export function network(app: FastifyInstance) {
           return {
             ...base,
             items: visible,
+            ...(deviceReadings.length ? { deviceReadings } : {}),
             more: items.length > 30,
             alerts,
           }

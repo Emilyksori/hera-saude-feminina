@@ -117,7 +117,29 @@ const planted = await api('bloom', {
   version: 1,
   action: { op: 'layout', items: [{ id: bloomEntry.entries[0].id, at: [2, 4], fixed: true, flip: false }] },
 })
+await api('devices', {
+  key: randomUUID(),
+  version: 0,
+  action: {
+    op: 'record',
+    reviewed: true,
+    rows: [
+      {
+        indicator: 'pressure',
+        value: '118',
+        second: '76',
+        unit: 'mmHg',
+        measured: '2026-11-12T10:00:00-03:00',
+        origin: 'Manual',
+      },
+    ],
+  },
+})
+const readings = (await api('devices')).rows
+assert.equal(readings.length, 1)
 async function checkJourney() {
+  assert.deepEqual((await api('devices')).rows, readings)
+  console.log('Devices · medida agrupada e identificador preservados')
   const garden = await api('bloom')
   assert.deepEqual(garden.entries, planted.entries)
   assert.deepEqual(garden.items, planted.items)

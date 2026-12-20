@@ -319,3 +319,15 @@ Testes em Chromium com viewport ajustada não substituem essa conferência.
 ### Conferência manual no iPhone
 
 Use uma instalação de teste isolada acessível ao dispositivo por origem segura. O loopback do telefone aponta para ele próprio. Não use a VPS para testar escrita. Com Safari, confira 360 ou 390 px equivalentes, safe areas, orientação horizontal, rolagem, toque, arraste, zoom e seleção em lista. Ative VoiceOver, aumento de texto e Reduzir Movimento. Valide a revisão de uma foto fictícia e o cancelamento da câmera. Confira os dois PNGs, omita todas as opções pessoais e cancele a folha de compartilhamento sem enviar. Teste login em outro navegador, cancelamento e meta por unidade.
+
+## Etapa 12 · Dispositivos
+
+Execute localmente com Node 24 e dependências do projeto. Use somente contas sintéticas. Execute as suítes de navegador em sequência para respeitar o limite por IP. Não aponte integrações para desenvolvimento nem para produção.
+
+1. `npm run build`, `npm run lint`, `npm run typecheck` e `npm test`. O script device.test.mjs cobre parser, limites e arquivos.
+2. Prepare PostgreSQL exclusivo com nome terminado em _test, DATABASE_URL local de teste e HERA_TEST=1. Execute `npm run migrate` nesse banco e `npm run test:integration`. O teste recusa bancos sem sufixo.
+3. `npm run lab:devices` em 3500. Com HERA_TEST=1, rode `npm run test:devices` e `npm run test:support -- --devices`. Requer Chromium Playwright instalado. Os roteiros gravam evidências sintéticas em qa/evidencias/hera-devices. Preserve cópias se quiser manter uma execução anterior.
+4. Cypress com CYPRESS_BASE_URL=http://localhost:3500, HERA_TEST_PORT=3500 e HERA_TEST=1. Rode `npm run test:e2e` e o caso separado `npm run test:e2e -- --config specPattern=cypress/real/offline.cy.js`. Para o caso real ollama.cy.js utilize a pilha isolada com o socket local descrita na seção de IA. O módulo Devices independe desse serviço.
+5. `HERA_TEST=1 HERA_TEST_PORT=3500 npm run test:persistence -- --local` aguarda reinício externo controlado. Recrie somente o laboratório com o mesmo Compose e o mesmo volume. Verifique sucesso após novo login.
+
+Roteiros de banca no [guia](HERA_DEVICES.md). Casos e validações físicas em [QA](../qa/docs/casos_de_teste_hera_devices.md). Confira os [tempos e limites](../qa/docs/desempenho_hera_devices.md).

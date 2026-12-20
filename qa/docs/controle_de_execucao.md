@@ -182,3 +182,18 @@ Na contagem anterior de 176 testes, entraram 6 casos de unidade do navegador e 2
 - [Registro da suíte](../evidencias/hera-bloom/regressao.txt), [Playwright](../evidencias/hera-bloom/playwright.txt), [Support e Alerta em três contextos](../evidencias/hera-bloom/support.txt) e [persistência](../evidencias/hera-bloom/persistencia.txt).
 - [70 casos documentados](casos_de_teste_hera_bloom.md). 54 linhas têm cobertura automatizada, algumas pela mesma execução. 16 roteiros permanecem manuais. A inspeção das capturas não substitui o teste físico.
 - [Benchmark](desempenho_hera_bloom.md) e [galeria](../evidencias/hera-bloom/README.md). O laboratório 3400 é local e usa dados sintéticos. Nenhuma evidência de QA foi produzida na VPS.
+
+## Etapa 12 · 20/12/2026
+
+Node 24.19.0 no host. Migração 011 após backup verificável. Build, lint e typecheck concluídos sem erro. Os resultados abaixo contam testes distintos e usam a última execução de cada especificação, inclusive as repetições após 429.
+
+| Executor | Anteriores | Novos | Passaram | Falharam ao final |
+| --- | ---: | ---: | ---: | ---: |
+| Node | 3 | 22 | 25 | 0 |
+| Vitest unitário | 99 | 0 | 99 | 0 |
+| PostgreSQL | 76 | 24 | 100 | 0 |
+| Cypress padrão | 28 | 0 | 28 | 0 |
+| Cypress sem Ollama e com modelo local | 2 | 0 | 2 | 0 |
+| Total | 208 | 46 | 254 | 0 |
+
+Adicionais sem inflar o total. Playwright Devices, Support com integração Devices em três contextos, Bloom em quatro contextos e persistência de 3500 passaram. Registrei [71 casos](casos_de_teste_hera_devices.md), com 59 cobertos por verificações executadas e 12 manuais em aberto. [Resumo dos executores](../evidencias/hera-devices/regressao.txt) · [Fluxo Devices](../evidencias/hera-devices/execucao.txt) · [Assistência e revogação](../evidencias/hera-devices/rede/duas-sessoes.txt) · [Benchmark](desempenho_hera_devices.md).

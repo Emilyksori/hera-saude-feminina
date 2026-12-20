@@ -9,6 +9,7 @@ function carePage() {
   return (
     title('HERA Care', 'Seu diário, ao longo do tempo.', btn('Início', 'go(0)', 'pill', 0)) +
     '<div class="stack care">' +
+    btn("Analisar indicadores dos aparelhos", "deviceHistory()", "pill") +
     card(
       '<form class="careFilters" onsubmit="event.preventDefault();loadCare()">' +
         '<label>Período<select id="carePeriod" onchange="careChoose(this.value)">' +

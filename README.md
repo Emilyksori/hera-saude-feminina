@@ -88,3 +88,9 @@ O simulador exige os complementos locais de demonstração e treinamento, dois a
 Acesse **Bloom** na navegação de titular em [desenvolvimento](http://localhost:3000). Cada entrega física pessoal declarada pode gerar uma planta virtual. Use somente dados de teste no protótipo. A migration aditiva 010 exige backup verificado antes de atualizar uma instalação existente.
 
 Para apresentar, use `npm run lab:bloom` com [laboratório próprio](http://localhost:3400) e contas fictícias. A pilha de Support em 3300 permanece separada. Leia [manual e roteiro](docs/HERA_BLOOM.md), [motor](docs/HERA_GARDEN.md), [doações responsáveis](docs/DOACOES_RESPONSAVEIS.md) e [testes](docs/TESTES.md#etapa-11).
+
+## HERA Devices · Etapa 12 local
+
+Acesse **Dispositivos** pelos atalhos do Início. Cadastre aparelhos comuns, registre leituras manuais ou revise sugestões do OCR local. O histórico aceita CSV e um subconjunto da exportação do Saúde do iPhone. No início escolha quais indicadores exibir. Revise separadamente o que entra no Passaporte ou na rede de apoio.
+
+Use apenas dados fictícios no protótipo. A demonstração de sensor requer `npm run lab:devices` e [localhost:3500](http://localhost:3500). A versão de desenvolvimento fica em [localhost:3000](http://localhost:3000). Consulte [funcionalidades e roteiros](docs/HERA_DEVICES.md), [visores](docs/HERA_VISION_DEVICES.md), [importação](docs/IMPORTACAO_SAUDE.md) e [progresso](docs/PROGRESSO_ETAPA_12.md).

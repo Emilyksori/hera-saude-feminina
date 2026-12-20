@@ -1,3 +1,4 @@
+import { deviceScopes } from './device-contract.js'
 import { z } from 'zod'
 import { scenarios } from './training.js'
 export const flags = [
@@ -34,6 +35,7 @@ export const flags = [
   'details',
   'plan',
   'latest',
+  ...deviceScopes,
 ] as const
 const scopes = z
   .array(z.enum(flags))

@@ -1,0 +1,7 @@
+services:
+  frontend:
+    ports: !override ["127.0.0.1:3500:3000"]
+  backend:
+    ports: !reset []
+    environment:
+      HERA_DEVICES_LAB: "1"

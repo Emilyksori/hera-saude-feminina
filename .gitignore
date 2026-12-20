@@ -18,3 +18,5 @@ cypress/downloads/
 .local-backups/
 
 /referencias/bloom/
+
+!qa/fixtures/hera-devices/export.zip

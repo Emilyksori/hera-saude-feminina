@@ -43,3 +43,7 @@ O [catálogo](casos_de_teste_hera_support.md) organiza 89 verificações em cinc
 ## Bloom · 20/12/2026
 
 Reexecutar a base anterior sem alterar o limite de cadastros. Separar as integrações em banco exclusivo terminado em _test e o navegador em hera-bloom-lab. Nunca executar escritas na aplicação de desenvolvimento, no laboratório de Support ou no domínio público. Comparar hashes das migrations, reabrir sessão, verificar recusa entre contas e repetir persistência com recriação e o mesmo volume. Inspecionar manualmente a arte e registrar medições separadas de resultados funcionais. Consulte os [70 casos](casos_de_teste_hera_bloom.md) e o [procedimento](../../docs/TESTES.md#etapa-11).
+
+## Etapa 12 · Devices
+
+Validar em PostgreSQL _test e laboratório 3500 com contas sintéticas. Antes da migration aditiva, conferir dump e resguardar volumes. Executar o [roteiro](../../docs/TESTES.md) e comparar as evidências com a matriz de [71 casos](casos_de_teste_hera_devices.md). Bloquear liberação diante de vazamento por conta, confirmação fictícia, duplicação de lote, escrita sem revisão ou alerta clínico automático. Separar resultados em arquivos sintéticos e aparelhos físicos. Executar o Cypress por grupos, respeitando limites por IP.

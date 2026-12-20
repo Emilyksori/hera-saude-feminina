@@ -1,0 +1,353 @@
+.dv {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+  overflow-wrap: anywhere;
+  scroll-margin: 96px;
+  color: var(--ink);
+}
+.dv [hidden] {
+  display: none !important;
+}
+.dv :is(.dvCols, .dvGrid, .stack, .pair, .card, label, fieldset, details) {
+  min-width: 0;
+  max-width: 100%;
+}
+.dv button,
+.dv .pill {
+  min-height: 44px;
+  cursor: pointer;
+}
+.dv :focus-visible,
+.dv label:focus-within:has(.dvFile) {
+  outline: 3px solid var(--a);
+  outline-offset: 3px;
+}
+.dvNav,
+.dvActions,
+.dvRank {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dvNav {
+  border-radius: 24px;
+  background: #ffffffdf;
+  padding: 6px;
+  box-shadow: 0 7px 24px #482c4f0d;
+}
+.dvNav button {
+  flex: auto;
+  padding: 8px 11px;
+  border-radius: 20px;
+  font-size: 0.91rem;
+}
+.dvHero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(18px, 4vw, 44px);
+  border-radius: 36px;
+  background:
+    radial-gradient(
+      circle at 80% 50%,
+      #fff9 0 17%,
+      transparent 17.3% 21%,
+      #fff7 21.3% 21.6%,
+      transparent 22% 25%,
+      #fff7 25.2% 25.5%,
+      transparent 26%
+    ),
+    linear-gradient(120deg, #fffcf8, var(--soft) 54%, #b6e2db);
+  border: 1px solid white;
+  box-shadow: 0 16px 46px #51284c15;
+}
+.dvHero b,
+.dv .card > small:first-child {
+  font-size: 0.75rem;
+  letter-spacing: 0.09em;
+  color: var(--a);
+}
+.dvHero h2 {
+  font-size: clamp(1.32rem, 3vw, 2.38rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  max-width: 18em;
+  margin: 12px 0 24px;
+}
+.dvArt {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  max-height: 212px;
+  filter: drop-shadow(0 12px 11px #583d6226);
+}
+.dvHero .dvArt {
+  animation: dvFloat 6s ease-in-out infinite;
+}
+@keyframes dvFloat {
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+.dvCols,
+.dvGrid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 335px), 1fr));
+}
+.dvGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 214px), 1fr));
+}
+.dvMini,
+.dvEntry {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  gap: 4px;
+}
+.dvMini .dvArt {
+  height: 110px;
+  margin-bottom: 12px;
+}
+.dvMini h2 {
+  margin: 3px 0;
+}
+.dvEntry {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.dvEntry:hover {
+  color: var(--a);
+}
+.dvEq {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+.dv .card {
+  box-shadow: 0 10px 32px #4221460d;
+  background: linear-gradient(155deg, white, #fffc);
+  border: 1px solid white;
+}
+.dvChart {
+  width: 100%;
+  max-height: 185px;
+  display: block;
+}
+.dvChart [data-dv] {
+  cursor: pointer;
+}
+.dvMini .dvChart {
+  height: 58px;
+}
+.dvRank {
+  flex-wrap: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.dvRank label {
+  flex: 1;
+}
+.dvRank button {
+  width: 44px;
+  color: var(--a);
+  font-size: 20px;
+}
+.dv fieldset {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.dv fieldset label,
+.dv .row {
+  min-height: 38px;
+}
+.dv .dvFile {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.dvFrame {
+  display: grid;
+  place-items: center;
+  border-radius: 26px;
+  border: 7px solid #284449;
+  background: radial-gradient(ellipse, #527c77, #15313c);
+  padding: 12px;
+  min-height: 230px;
+  box-shadow: inset 0 0 0 2px #9cdaca;
+}
+.dvFrame[data-kind='thermometer'],
+.dvFrame[data-kind='scale'] {
+  min-height: 136px;
+}
+.dvFrame canvas,
+.dvReview canvas {
+  max-width: 100%;
+  max-height: 55vh;
+  object-fit: contain;
+}
+.dv input[type='range'] {
+  padding: 0;
+  accent-color: var(--a);
+}
+.dv [role='alert']:empty {
+  display: none;
+}
+.dv [role='alert'] {
+  color: #922346;
+}
+.dv .dvReport {
+  max-height: 48vh;
+  overflow: auto;
+  display: grid;
+  gap: 10px;
+}
+.dv .dvNotice {
+  background: #fcead4;
+  color: #602718;
+  border-radius: 17px;
+  padding: 16px;
+}
+body[data-theme='0'] main .dv {
+  background: #fff5f3;
+  padding: 14px;
+  border-radius: 26px;
+}
+body[data-theme='0'] main .dv .section {
+  color: var(--ink);
+}
+.dv input[type='date'],
+.dv input[type='time'],
+.dv input[type='datetime-local'] {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 540px) {
+  .dvHero {
+    grid-template-columns: 1.25fr 1fr;
+    border-radius: 26px;
+  }
+  .dvHero .dvArt {
+    width: 113%;
+  }
+  .dvHero .btn {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+  .dvNav {
+    gap: 2px;
+  }
+  .dvNav button {
+    font-size: 14px;
+    padding: 7px;
+  }
+  .dvActions > * {
+    flex: auto;
+    justify-content: center;
+  }
+  .dv .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dv .card {
+    padding: 16px;
+  }
+  .dv .between {
+    flex-wrap: wrap;
+  }
+  .dvHero h2 {
+    margin-bottom: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.dv svg.dvChart {
+  height: auto;
+  aspect-ratio: 320/105;
+}
+.dv .dvMini svg.dvChart {
+  height: 62px;
+}
+.dv img.dvArt {
+  border-radius: 34%;
+  mask-image: radial-gradient(ellipse at center, black 54%, transparent 78%);
+}
+.dv .dvMini img.dvArt {
+  width: auto;
+  max-width: 100%;
+  justify-self: center;
+}
+.dv small {
+  color: color-mix(in srgb, var(--ink) 78%, white);
+}
+.dv .dvEntry small {
+  font-size: 0.87rem;
+}
+.dv .dvHero .dvArt {
+  max-width: 100%;
+  justify-self: center;
+}
+.dv .dvHero img.dvArt {
+  width: auto;
+}
+.dv .dvHero > div {
+  z-index: 1;
+}
+.dv .dvNav button:not(.btn):hover {
+  background: var(--soft);
+}
+.dv #dvPlot {
+  background: linear-gradient(transparent, var(--soft));
+  border-radius: 18px;
+  padding: 10px;
+}
+.dv .dvFrame canvas {
+  border-radius: 15px;
+}
+.dv .dvFrame img {
+  width: auto;
+  max-width: 100%;
+}
+.dv .dvGrid .card {
+  height: 100%;
+}
+.dv .dvReport .line {
+  padding: 8px;
+}
+.dv :is(.dvReport, .dvRank) .row {
+  align-items: flex-start;
+}
+.dv .dvReport .row span {
+  display: grid;
+  gap: 4px;
+}
+@media (max-width: 540px) {
+  .dv .dvHero {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  .dv .dvHero img.dvArt {
+    width: 128%;
+    max-width: 128%;
+    transform: translateX(5%);
+  }
+  .dv .dvNav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .dv .dvNav button {
+    grid-column: span 2;
+    padding: 5px;
+  }
+  .dv .dvNav button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}

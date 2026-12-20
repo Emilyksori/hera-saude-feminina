@@ -795,6 +795,7 @@ function report() {
           )
           .join('') +
         docChecks() +
+        devicesView('passport') +
         '<h3>Medicamentos registrados</h3>' +
         (s.medications
           .map((m, i) =>
@@ -863,6 +864,7 @@ function updateReport() {
       '',
     ]
   extendPass(lines, events, has)
+  deviceLines(lines, has)
   s.medications.forEach((m, i) => {
     if (has('med' + i)) lines.push(fmt(m.date) + ' | Medicamento | ' + m.name)
   })
@@ -1737,10 +1739,12 @@ function home() {
     reminderPanel() +
     card('<h2>Últimos registros</h2>' + eventList([...s.events].sort(sortDate).slice(0, 3))) +
     supportHome() +
-    '<details class="devicesPane"><summary>Meus dispositivos e medições</summary>' +
+    devicesView('home') +
+    '<details class="devicesPane"><summary>Medições anteriores e exames</summary>' +
     readings() +
     btn('Ver dispositivos', 'go(3)', 'pill') +
-    '</details></div>'
+    '</details>' +
+    '</div>'
   )
 }
 function readings() {

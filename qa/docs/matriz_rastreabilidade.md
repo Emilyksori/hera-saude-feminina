@@ -171,3 +171,16 @@ Os casos compartilham execuções quando uma mesma sequência verifica vários r
 | Coleção e progressão | CT-COL-001–004 e CT-GAME-001–006 | bloom.test.ts, bloom-e2e.mjs e inspeção visual |
 
 [Detalhes por caso](casos_de_teste_hera_bloom.md) · [Evidências](../evidencias/hera-bloom/)
+
+## Devices · 20/12/2026
+
+| Família | Implementação | Verificação |
+| --- | --- | --- |
+| CT-DEV | devices.js, community.js, app.js, sus.js | Playwright, devices.test.ts e inspeção |
+| CT-OCR-DEV | device-ocr.js, device-parser.js, vision-reader.js | device.test.mjs, dez PNG e conferência no navegador |
+| CT-IMP | device-files.js, device-worker.js, device-import.js | XML, ZIP e CSV em Node, XML e CSV em Chromium |
+| CT-MEDICAO | device-data.js, device-contract.ts, devices.ts | PostgreSQL e persistence.mjs |
+| CT-SIM | device-lab.js, network.js e motor Alerta | devices-e2e.mjs e support-e2e.mjs --devices |
+| CT-DEV-PRIV | network-contract.ts, network.ts e sharedDevices | três contas, revogação e novo login |
+
+[Casos e estados individuais](casos_de_teste_hera_devices.md) · [Evidências](../evidencias/hera-devices/)

@@ -306,10 +306,11 @@ function pageBrand(i, n) {
     ') Tj ET\n'
   if (i || !pdfBars.length) return stream
   let subset = pdfBars.slice(-12),
-    max = Math.max(...subset.map((a) => a[1])),
+    max = Math.max(1, ...subset.map((a) => a[1])),
     w = 510 / subset.length
   stream +=
-    'BT /F1 11 Tf 42 746 Td (Episódios selecionados por mês com registro' +
+    'BT /F1 11 Tf 42 746 Td (' +
+    (pdfBars.devices || 'Episódios selecionados por mês com registro') +
     (pdfBars.length > 12 ? ' - últimos 12 meses com registro' : '') +
     ') Tj ET\n'
   subset.forEach(([m, v], k) => {

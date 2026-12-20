@@ -1,3 +1,4 @@
+import { deviceInput } from './device-contract.js'
 import { bloomInput } from './bloom-engine.js'
 import { networkSchemas } from './network-contract.js'
 import { consentInput, dignityInput, barrierInput } from './contributions.js'
@@ -14,6 +15,7 @@ const schemas: Record<string, z.ZodType> = {
   ...networkSchemas,
   contribution: consentInput,
   bloom: bloomInput,
+  devices: deviceInput,
   dignity: dignityInput,
   'sus/barrier': barrierInput,
   'sus/journeys': journeyInput,
@@ -42,6 +44,14 @@ export const describe: SwaggerTransformObject = (doc) => {
       const key = path.slice(5)
       if (!['get', 'post', 'patch', 'delete'].includes(method)) continue
       const params = []
+      if (key === 'devices' && method === 'get')
+        params.push(
+          ...['indicator', 'origin', 'device', 'from', 'to', 'page', 'summary'].map((name) => ({
+            in: 'query',
+            name,
+            schema: name === 'page' ? { type: 'integer', minimum: 1 } : { type: 'string' },
+          })),
+        )
       if (key === 'network')
         params.push(
           {

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE HealthData [<!ELEMENT HealthData (Record*)>]>
+<HealthData locale="pt_BR">
+<Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Sintética 2" unit="count/min" startDate="2026-12-01 10:00:00 -0300" endDate="2026-12-01 10:30:00 -0300" value="72"/>
+<Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Sintética 1" unit="count/min" startDate="2026-12-02 10:00:00 -0300" endDate="2026-12-02 10:30:00 -0300" value="66"/>
+<Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Sintética 2" unit="count/min" startDate="2026-12-03 10:00:00 -0300" endDate="2026-12-03 10:30:00 -0300" value="74"/>
+<Record type="HKQuantityTypeIdentifierStepCount" sourceName="Sintética 1" unit="count" startDate="2026-12-04 10:00:00 -0300" endDate="2026-12-04 10:30:00 -0300" value="456"/>
+<Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Sintética 2" unit="count/min" startDate="2026-12-05 10:00:00 -0300" endDate="2026-12-05 10:30:00 -0300" value="65"/>
+<Record type="HKQuantityTypeIdentifierBodyMass" sourceName="Sintética 1" unit="lb" startDate="2026-12-06 10:00:00 -0300" endDate="2026-12-06 10:30:00 -0300" value="150"/>
+<Record type="HKQuantityTypeIdentifierBodyTemperature" sourceName="Sintética 2" unit="degC" startDate="2026-12-07 10:00:00 -0300" endDate="2026-12-07 10:30:00 -0300" value="36.5"/>
+<Record type="HKQuantityTypeIdentifierBloodGlucose" sourceName="Sintética 1" unit="mg/dL" startDate="2026-12-08 10:00:00 -0300" endDate="2026-12-08 10:30:00 -0300" value="96"/>
+<Record type="HKQuantityTypeIdentifierBloodPressureSystolic" sourceName="Sintética 2" unit="mmHg" startDate="2026-12-09 10:00:00 -0300" endDate="2026-12-09 10:30:00 -0300" value="118"/>
+<Record type="HKQuantityTypeIdentifierBloodPressureDiastolic" sourceName="Sintética 2" unit="mmHg" startDate="2026-12-09 10:00:00 -0300" endDate="2026-12-09 10:30:00 -0300" value="76"/>
+<Record type="HKQuantityTypeIdentifierOxygenSaturation" sourceName="Sintética 1" unit="%" startDate="2026-12-10 10:00:00 -0300" endDate="2026-12-10 10:30:00 -0300" value="98"/>
+<Record type="HKQuantityTypeIdentifierDistanceWalkingRunning" sourceName="Sintética 2" unit="km" startDate="2026-12-11 10:00:00 -0300" endDate="2026-12-11 10:30:00 -0300" value="2"/>
+<Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Sintética 1" startDate="2026-12-12 10:00:00 -0300" endDate="2026-12-12 10:30:00 -0300" value="HKCategoryValueSleepAnalysisAsleepCore"/>
+<Record type="HKQuantityTypeIdentifierIgnored" sourceName="Sintética 2" unit="x" startDate="2026-12-13 10:00:00 -0300" endDate="2026-12-13 10:30:00 -0300" value="45"/>
+</HealthData>

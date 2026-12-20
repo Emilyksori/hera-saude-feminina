@@ -103,3 +103,12 @@ Um build Docker encontrou ETXTBSY na instalação de esbuild e passou ao repetir
 | Campos da embalagem podiam ser perdidos ao mudar entre planejada e declarada | Preservar os campos ao alternar essas situações e limpar no cancelamento. A validação da data continua obrigatória no servidor. |
 
 Permanece aviso de depreciação do pg durante as integrações. Conferir em atualização planejada.
+
+## Etapa 12 · 20/12/2026
+
+- DEV-01. A troca do painel inicial removeu o acesso recolhível aos exames. Restaurado em app.js. O caso original de conta, PDF e retorno após login voltou a passar.
+- DEV-02. Um estilo global de SVG limitava os gráficos a 21 px de altura. Altura proporcional no CSS da central, teste de dimensão e abertura de ponto e [nova captura](../evidencias/hera-devices/grafico.png).
+- DEV-03. Correção sem ID externo podia permitir reimportar a versão antiga. A transação compara impressões anteriores preservadas na trilha. Novo teste PostgreSQL passou.
+- DEV-04. A primeira implementação do extrator dependia da interface global ao importar em Node. O parser agora é independente e tem testes de texto isolados.
+- QA-12. HTTP 429 em execuções Cypress consecutivas na mesma origem, inclusive em Support e SUS. Repetir por lotes espaçados e conferir os relatórios. Nenhum aumento nos limites da aplicação.
+- Limitação conhecida. Reflexo forte deixou três valores sem sugestão. A tela requer revisão e permite nova fotografia. Validação em equipamentos reais permanece pendente.

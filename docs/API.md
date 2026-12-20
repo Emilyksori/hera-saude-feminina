@@ -234,3 +234,19 @@ POST `/api/bloom` recebe JSON com versão lida, chave UUID de idempotência e um
 | sample, grow | Somente no laboratório Bloom local. Contagem predefinida como string ou id da planta |
 
 As duas operações usam no-store. O POST retorna a mesma representação da leitura. Erros 400 para esquema, item inválido, regra ou colisão, 401 sem login, 403 para papel sem autorização ou origem indevida, 409 para concorrência e 429 para limite de requisições. O [Swagger local](http://localhost:3000/api/docs/) inclui o esquema discriminado. A documentação interativa segue desligada em produção.
+
+## Dispositivos · Etapa 12
+
+A sessão deve pertencer à titular USER. As operações usam o mesmo controle de origem, sessão e X-Hera do restante da API. O [Swagger local](http://localhost:3000/api/docs/) documenta os parâmetros e a união discriminada das ações. Swagger permanece indisponível em produção.
+
+- GET `/api/devices` fornece version, today, devices, order, lab, rows, more e prior. page inicia em 1, até 500 por página, mais recentes primeiro. Filtros opcionais indicator, origin, device UUID, from e to em AAAA-MM-DD. summary=1 devolve até oito leituras por indicador visível, sem notas das leituras. O relatório de período anterior usa from e indicator.
+- POST `/api/devices` recebe `{version,key,action}`. Use a versão lida e novo UUID por comando, repetindo a chave em caso de reenvio. Há limite de 60 escritas por minuto, além do limite global. A transação bloqueia a linha da conta, confere propriedade e última versão. Conflito retorna 409. Sucesso retorna version, imported e skipped ou repeated. Releia depois.
+- device recebe device com id, kind, name, maker, model, method, metrics, note, archived e favorite. panel recebe order sem repetição, incluindo opcionalmente cholesterol. record exige reviewed verdadeiro e rows de 1 a 500 eventos. edit requer id, row e reviewed verdadeiro. remove requer id e confirmed verdadeiro. preview devolve vetor de duplicidades para um lote já autorizado. A interface não usa esse POST antes de confirmar.
+- Cada evento exige indicator, value como texto decimal, unit, measured ISO com deslocamento e origin Manual, OCR, CSV ou Apple Health. second é obrigatório em pressure, pulse é opcional. Demais metadados e unidades constam em backend/src/device-contract.ts. O retorno distingue measured e received, inclui normalized, history, reviewed e simulated falso. Registros simulados não são aceitos.
+- GET `/api/network?link=UUID` e a prévia da titular projetam deviceReadings conforme last_INDICADOR e past_INDICADOR, sujeitos ao vínculo ativo e ao prazo. Não alteram o contrato de envio de alertas. O laboratório utiliza POST `/api/network/training` existente. Ver [privacidade e roteiro](HERA_DEVICES.md).
+
+Exemplo sintético de action após revisão explícita
+
+```json
+{"op":"record","reviewed":true,"rows":[{"indicator":"pressure","value":"118","second":"76","pulse":"72","unit":"mmHg","origin":"Manual","measured":"2026-12-01T09:00:00-03:00"}]}
+```

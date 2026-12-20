@@ -3,10 +3,11 @@ import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 
-const origin = 'http://localhost:3300'
+const devices = process.argv.includes('--devices')
+const origin = devices ? 'http://localhost:3500' : 'http://localhost:3300'
 assert.equal(process.env.HERA_TEST, '1')
 assert.equal((await (await fetch(origin + '/api/health/db')).json()).test, true)
-const dir = 'qa/evidencias/hera-support'
+const dir = devices ? 'qa/evidencias/hera-devices/rede' : 'qa/evidencias/hera-support'
 await mkdir(dir, { recursive: true })
 const browser = await chromium.launch()
 const sessions = [],
@@ -102,6 +103,7 @@ try {
     'mood',
     'needs',
     'alerts',
+    ...(devices ? ['last_glucose'] : []),
     'glucose',
     'requests',
     'tasks',
@@ -214,7 +216,43 @@ try {
   await act(b, 'join')
   await net(a, 'simulate').waitFor()
   start = Date.now()
-  await simulate(a, 'veryLow')
+  if (devices) {
+    const response = await a
+      .context()
+      .request.post(origin + '/api/devices', {
+        headers,
+        data: {
+          version: 0,
+          key: randomUUID(),
+          action: {
+            op: 'record',
+            reviewed: true,
+            rows: [
+              {
+                indicator: 'glucose',
+                value: '91',
+                unit: 'mg/dL',
+                measured: '2026-10-10T10:00:00-03:00',
+                origin: 'Manual',
+                note: 'NAO_COMPARTILHAR',
+              },
+            ],
+          },
+        },
+      })
+    assert.ok(response.ok())
+    await find(b, '91 mg/dL')
+    assert.ok(!(await b.locator('main').innerText()).includes('NAO_COMPARTILHAR'))
+    await capture(b, 'leitura-autorizada', true)
+    await a.evaluate(() => go(3))
+    await button(a, 'Laboratório de dispositivos')
+    await button(a, 'Iniciar')
+    await a.locator('[name=scenario]').selectOption('veryLow')
+    await a.locator('[data-dv=send]').waitFor()
+    await capture(a, 'sensor', true)
+    start = Date.now()
+    await button(a, 'Enviar cenário ao laboratório')
+  } else await simulate(a, 'veryLow')
   await find(a, '48 mg/dL')
   await find(b, '48 mg/dL')
   duration.alerta = Date.now() - start
@@ -251,6 +289,7 @@ try {
   await button(a, 'Permissões')
   assert.equal(await field(a, 'minutes').inputValue(), 'keep')
   await a.locator('input[value=glucose]').uncheck()
+  if (devices) await a.locator('input[value=last_glucose]').uncheck()
   await field(a, 'verified').check()
   await submit(a)
   await find(b, 'Alerta demonstrativo sem acesso')
