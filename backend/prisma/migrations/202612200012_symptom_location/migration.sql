@@ -1,0 +1,3 @@
+ALTER TABLE "Symptom"
+  ADD COLUMN "regions" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+  ADD COLUMN "frequency" TEXT NOT NULL DEFAULT '';

@@ -34,10 +34,29 @@ const order = (n: number) =>
     .refine((a) => new Set(a).size === n)
 export const preferences = z.strictObject({
   theme: z.int().min(0).max(3),
-  goals: z.array(z.int().min(0).max(7)).max(8),
+  goals: z.array(z.int().min(0).max(8)).max(9),
   mode: z.int().min(0).max(4),
   settings: z.strictObject({
     order: order(3),
+    experience: z
+      .strictObject({
+        palette: z.int().min(0).max(11),
+        appearance: z.enum(['light', 'dark', 'auto']),
+        text: z.int().min(0).max(3),
+        touch: z.boolean(),
+        motion: z.enum(['full', 'gentle', 'off']),
+        essential: z.boolean(),
+        showFeelings: z.boolean(),
+        showHealth: z.boolean(),
+        shortcuts: z
+          .array(z.int().min(0).max(8))
+          .min(1)
+          .max(5)
+          .refine((v) => new Set(v).size === v.length),
+        equipment: z.array(z.int().min(0).max(8)).max(9),
+        interests: z.array(z.int().min(1).max(4)).max(1),
+      })
+      .optional(),
     cycle: period.nullable(),
     method: safe,
     since: optionalDate,
@@ -70,6 +89,32 @@ export const collections = z.strictObject({
       impact: safe,
       note,
       text: text(450),
+      regions: z
+        .array(
+          z.enum([
+            'head',
+            'face',
+            'neck',
+            'shoulders',
+            'arms',
+            'hands',
+            'chest',
+            'breasts',
+            'abdomen',
+            'pelvis',
+            'back',
+            'lower-back',
+            'hips',
+            'legs',
+            'knees',
+            'feet',
+            'other',
+          ]),
+        )
+        .max(17)
+        .refine((v) => new Set(v).size === v.length)
+        .optional(),
+      frequency: z.enum(['', 'Uma vez', 'Em alguns dias', 'Todos os dias']).optional(),
     }),
   ),
   periods: z.array(past),
@@ -113,7 +158,10 @@ export const collections = z.strictObject({
   ),
   visits: z.array(past),
   phaseLog: z.record(
-    z.string().regex(/^[1-4]\d{4}-\d{2}-\d{2}$/),
+    z
+      .string()
+      .regex(/^(?:[1-4]|[eb]\d{1,16}:)\d{4}-\d{2}-\d{2}$/)
+      .refine((k) => !k.includes(':') || past.safeParse(k.slice(-10)).success),
     z.record(z.string().regex(/^f[0-3]$/), text(160)),
   ),
   intimate: z.record(past, z.strictObject({ protection: safe, method: safe })),

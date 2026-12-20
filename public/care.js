@@ -55,6 +55,7 @@ async function loadCare() {
     if (!node.isConnected || token !== node.requestId) return
     if (data.revision !== revision || dirty) throw Error('Seus registros mudaram. Recarregue a página.')
     node.innerHTML = careContent(data)
+    Experience.enterScreen(node)
     aiHealth()
   } catch (err) {
     if (token === node.requestId)

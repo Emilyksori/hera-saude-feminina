@@ -3,10 +3,11 @@ import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 
-const origin = 'http://localhost:3400'
+const origin = process.env.HERA_QA_ORIGIN || 'http://localhost:3400'
 assert.equal(process.env.HERA_TEST, '1')
+assert.match(new URL(origin).hostname, /^(localhost|127\.0\.0\.1)$/)
 assert.equal((await (await fetch(origin + '/api/health/db')).json()).test, true)
-const dir = 'qa/evidencias/hera-bloom'
+const dir = process.env.HERA_QA_EVIDENCE || 'qa/evidencias/hera-bloom'
 await mkdir(dir, { recursive: true })
 const browser = await chromium.launch()
 const sessions = [],

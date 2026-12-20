@@ -7,6 +7,9 @@ import { once } from 'node:events'
 test('Scripts da interface têm sintaxe válida', async () => {
   for (const f of [
     'account',
+    'experience',
+    'feelings',
+    'body-map',
     'app',
     'sus',
     'localiza',

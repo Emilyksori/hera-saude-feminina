@@ -57,6 +57,7 @@ it('SUS 14 · busca manual, localização negada, distância, mapa e filtros', (
       .callsFake((ok, fail) => fail({ code: 1 }))
       .as('gps'),
   )
+  enter()
   click('Encontrar unidade')
   field('uf').select('SP')
   field('town').type('Inexistente')

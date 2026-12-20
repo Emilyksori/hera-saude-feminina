@@ -489,3 +489,62 @@ body.manager {
     animation: none !important;
   }
 }
+
+#insMenu[hidden] {
+  display: none;
+}
+.insTop [data-menu] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 7px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.insTop [data-menu] svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.insTop [data-menu] span {
+  margin: 0;
+  width: auto;
+  order: 0;
+  color: inherit;
+}
+.insTop [data-menu][aria-expanded='true'] {
+  background: #ffffff20;
+}
+.insTop [data-menu]:focus-visible,
+#insMenu button:focus-visible {
+  outline: 3px solid #9c75ba;
+  outline-offset: 2px;
+}
+.manager :is(.insTop button, #insMenu button, #insBody button) {
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .manager:not([data-input='keyboard']) :is(.insTop button, #insMenu button, #insBody button):active {
+    transform: scale(0.975);
+  }
+}
+@media (max-width: 899px) {
+  .manager main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #insMenu {
+    position: fixed;
+    inset: calc(var(--ins-drawer-top, 96px) + 6px) auto auto clamp(8px, 3vw, 28px);
+    z-index: 14;
+    width: min(310px, calc(100% - 30px));
+    max-height: calc(100dvh - var(--ins-drawer-top, 96px) - 20px - env(safe-area-inset-bottom));
+    border-radius: 13px;
+    box-shadow: 0 14px 38px #39264032;
+    transform-origin: top left;
+    overscroll-behavior: contain;
+  }
+  #insMenu button {
+    min-height: 44px;
+  }
+}

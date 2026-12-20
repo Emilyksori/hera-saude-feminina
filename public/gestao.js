@@ -533,16 +533,45 @@ const management = (() => {
     document.body.classList.add('manager')
     document.title = 'HERA Insights · Observatório'
     $('header').innerHTML =
-      `<div class="insTop"><button data-menu aria-label="Alternar menu" aria-expanded="true">☰</button><b>HERA Insights</b><span>${demo ? banner : 'Gestão · Agregados autorizados'}</span>${demo ? '<a href="/">Sair</a>' : btn('Sair', 'leave()', 'pill')}</div><div class="insNotice">${notice}</div>`
+      `<div class="insTop"><button type="button" data-menu aria-controls="insMenu" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Seções</span></button><b>HERA Insights</b><span>${demo ? banner : 'Gestão · Agregados autorizados'}</span>${demo ? '<a href="/">Sair</a>' : btn('Sair', 'leave()', 'pill')}</div><div class="insNotice">${notice}</div>`
     main.innerHTML = `<div id="insMenu" role="navigation" aria-label="Observatório"><div>${logo} HERA</div>${sections.map((t, i) => `<button data-tab="${i}" aria-current="${i === 0}">${ic([0, 15, 5, 3, 9, 13, 10, 4, 1, 6][i])}${t}</button>`).join('')}</div><div tabindex="-1" id="insBody"></div>`
-    const menu = $('#insMenu'),
-      toggle = $('[data-menu]')
+    const menu = $('#insMenu')
+    const toggle = $('[data-menu]')
+    const compact = matchMedia('(max-width: 899px)')
+    const place = () => {
+      menu.style.setProperty('--ins-drawer-top', Math.ceil($('header').getBoundingClientRect().bottom) + 'px')
+    }
     const fold = (closed) => {
       menu.hidden = closed
       toggle.setAttribute('aria-expanded', String(!closed))
+      if (!closed && compact.matches) place()
     }
-    fold(innerWidth < 900)
-    toggle.onclick = () => fold(!menu.hidden)
+    fold(compact.matches)
+    toggle.onclick = (e) => {
+      const opening = menu.hidden
+      fold(!opening)
+      if (!opening) return
+      if (compact.matches && Experience.motionAllowed()) {
+        menu.animate(
+          [{opacity: 0, transform: 'translateY(-4px) scale(.98)'}, {opacity: 1, transform: 'none'}],
+          {duration: 155, easing: 'cubic-bezier(.23,1,.32,1)'},
+        )
+      }
+      if (e.detail === 0) menu.querySelector('[aria-current=true]')?.focus()
+    }
+    compact.addEventListener('change', () => fold(compact.matches))
+    addEventListener('resize', () => {
+      if (compact.matches && !menu.hidden) place()
+    })
+    document.addEventListener('pointerdown', e => {
+      if (compact.matches && !menu.hidden && !menu.contains(e.target) && !toggle.contains(e.target)) fold(true)
+    })
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !menu.hidden && (compact.matches || menu.contains(document.activeElement))) {
+        fold(true)
+        toggle.focus()
+      }
+    })
     main.onchange = (e) => {
       const { key } = e.target.dataset,
         v = e.target.value
@@ -576,8 +605,8 @@ const management = (() => {
       if (d.export) return download(d.export)
       if (d.act === 'legacy') return legacy()
       if (d.tab != null) {
-        if (innerWidth < 900) fold(true)
-        navigate(+d.tab)
+        if (compact.matches) fold(true)
+        Experience.changeScreen(() => navigate(+d.tab))
       } else if (d.uf) setRegion(d.uf)
       else if (d.city) {
         scope.city = d.city
@@ -596,7 +625,7 @@ const management = (() => {
         draw()
       }
     }
-    loadData()
+    Experience.track(loadData())
   }
 })()
 const openedDemo = location.hash === '#demo'
@@ -604,5 +633,5 @@ window.addEventListener('hashchange', () => {
   if ((location.hash === '#demo') !== openedDemo) location.reload()
 })
 if (location.hash.startsWith('#reset=')) authScreen(9)
-else if (location.hash === '#demo') management()
+else if (location.hash === '#demo') Experience.changeScreen(management, false)
 else bootstrap()

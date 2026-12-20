@@ -1,16 +1,18 @@
 const declared = (a) => a.filter((d) => d.status === 'Declarada')
 const total = (a) => declared(a).reduce((v, d) => v + d.qty, 0)
 function bloom() {
-  queueMicrotask(async () => {
-    const root = $('#bloom')
-    if (!root) return
-    try {
-      const view = await import('./bloom.js')
-      await view.openBloom(root)
-    } catch (err) {
-      root.textContent = err.message
-    }
-  })
+  Experience.track(
+    Promise.resolve().then(async () => {
+      const root = $('#bloom')
+      if (!root) return
+      try {
+        const view = await import('./bloom.js')
+        if (root.isConnected) await view.openBloom(root)
+      } catch (err) {
+        root.textContent = err.message
+      }
+    }),
+  )
   return '<div id="bloom" class="bloom">Preparando o jardim…</div>'
 }
 const deviceLabels = {
@@ -38,16 +40,18 @@ function deviceHistory(indicator = '') {
   $('#dv-center').dataset.history = indicator
 }
 function devicesView(area) {
-  queueMicrotask(async () => {
-    const root = $('#dv-' + area)
-    if (!root) return
-    try {
-      const m = await import('./devices.js')
-      if (root.isConnected) await m.mount(root, area)
-    } catch {
-      root.textContent = 'Não foi possível carregar as medições. Tente reabrir a tela.'
-    }
-  })
+  Experience.track(
+    Promise.resolve().then(async () => {
+      const root = $('#dv-' + area)
+      if (!root) return
+      try {
+        const m = await import('./devices.js')
+        if (root.isConnected) await m.mount(root, area)
+      } catch {
+        root.textContent = 'Não foi possível carregar as medições. Tente reabrir a tela.'
+      }
+    }),
+  )
   return '<div class="dv" id="dv-' + area + '">Carregando medições…</div>'
 }
 function deviceLines(lines, has) {

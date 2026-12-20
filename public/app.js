@@ -118,7 +118,9 @@ function pop(t, s) {
   dlg.innerHTML =
     head(t, btn(ic(8), 'dlg.close()', 'icon" aria-label="Fechar')) + '<div class="stack">' + s + '</div>'
   if (!dlg.open) dlg.showModal()
+  dlg.setAttribute('aria-label',dlg.querySelector('h2')?.textContent||'Detalhes')
   dlg.scrollTop = 0
+  Experience.enterScreen(dlg.querySelector(':scope > .stack'))
 }
 dlg.onclick = (e) => {
   if (e.target === dlg && e.clientX < dlg.getBoundingClientRect().left) dlg.close()
@@ -132,7 +134,7 @@ const names = ['Início', 'Ciclo', 'Bloom', 'Dispositivos', 'Exames', 'Apoio'],
     'Gestação',
     'Pós-parto',
     'Menopausa',
-    'Sono e bem-estar',
+    'Sono e bem-estar','Saúde emocional',
   ],
   types = [
     'Dor pélvica',
@@ -180,6 +182,7 @@ function avatar(size = 43) {
   )
 }
 function go(p, careSelection) {
+  Experience.remember(p)
   Net.route(p)
   if (p === 8) sub = 0
   if (p === 1 && page !== 1) {
@@ -190,7 +193,7 @@ function go(p, careSelection) {
   }
   page = p
   dlg.close()
-  render(careSelection)
+  Experience.changeScreen(() => render(careSelection))
   scrollTo(0, 0)
 }
 async function finish(t) {
@@ -201,37 +204,13 @@ async function finish(t) {
 function render(careSelection) {
   aiReset()
   document.body.classList.toggle('companion', page === 8)
+  document.body.dataset.page=page
+  if(page!==11)Experience.apply()
   if (page === 8) return renderCompanion()
   document.body.classList.toggle('manager', page === 11)
   if (page === 11) return management()
   names[1] = phase()
-  document.body.dataset.theme = s.theme
-  $('header').innerHTML =
-    '<div class="bar">' +
-    btn(logo + 'HERA', 'go(0)', 'brand') +
-    (page !== 8
-      ? '<nav>' +
-        [0, 1, 10, 4, 2]
-          .map((i) =>
-            btn(
-              i === 10 ? 'SUS' : names[i],
-              'go(' + i + ')',
-              'nav ' + (page === i ? 'on' : ''),
-              i === 10 ? 19 : i,
-            ),
-          )
-          .join('') +
-        '</nav>'
-      : '') +
-    btn('Apoio', 'go(5)', 'pill insightsBtn', 5) +
-    (page === 8
-      ? btn('Voltar à titular', 'go(5)', 'pill')
-      : '<div class="row"><button aria-label="Configurações" class="icon" onclick="go(6)">' +
-        ic(6) +
-        '</button><button aria-label="Editar perfil" onclick="go(6)">' +
-        avatar(36) +
-        '</button></div>') +
-    '</div>'
+  Experience.header()
   main.innerHTML =
     [
       home,
@@ -252,9 +231,12 @@ function render(careSelection) {
     link('Minha conta', 'securityPanel()') +
     link('Sair', 'leave()') +
     '</div>'
+  if(page===12)main.querySelector('.foot').insertAdjacentHTML('beforebegin','<details class="card"><summary>Resumo do diário por mês</summary>'+careChart()+'</details>')
+  if(page===10)main.querySelector('.foot').insertAdjacentHTML('beforebegin',reminderPanel())
+  if(page===5&&relationships.length)main.querySelector('.foot').insertAdjacentHTML('beforebegin',supportHome())
   if (page === 9) updateReport()
-  if (page === 12) careSelection ? susCare(careSelection) : loadCare()
-  if (page === 10) loadJourneys()
+  if (page === 12) Experience.track(careSelection ? susCare(careSelection) : loadCare())
+  if (page === 10) Experience.track(loadJourneys())
 }
 
 function cycleDay() {
@@ -344,9 +326,13 @@ function edit(id) {
           ['Não informada', ...carePhases],
           carePhases[id ? e.phase : s.mode] || 'Não informada',
         ) +
+        BodyMap.fields(e) +
         freeText(e.text) +
         '<div class="pair">' +
+        '<div class="exPain">' +
         field('Dor de 0 a 10', 'pain', e.pain, 'number', 'min="0" max="10"') +
+        '<input type="range" min="0" max="10" step="1" aria-label="Escala visual de intensidade">' +
+        '<div class="between"><small>0 · Sem dor</small><small>10 · Dor máxima</small></div></div>' +
         field('Duração em horas', 'duration', e.duration, 'number', 'min="0" step=".1"') +
         sel('Fluxo', 'flow', ['Não informado', 'Leve', 'Moderado', 'Intenso'], e.flow) +
         sel('Humor', 'mood', ['Não informado', 'Feliz', 'Calma', 'Irritada', 'Triste', 'Ansiosa'], e.mood) +
@@ -364,17 +350,33 @@ function edit(id) {
   )
   let t = $('[name=type]'),
     p = $('[name=pain]')
+  const scale = t.form.querySelector('.exPain input[type=range]')
+  const syncPain = () => {
+    scale.value = p.value || '0'
+    scale.setAttribute('aria-valuetext', p.value === '' ? 'Intensidade ainda não informada' : p.value + ' de 10')
+  }
+  scale.oninput = () => {
+    p.value = scale.value
+    syncPain()
+  }
+  p.oninput = syncPain
   t.onchange = () => {
     p.required = types.indexOf(t.value) < 3
     p.readOnly = t.value === 'Sem dor'
     if (p.readOnly) p.value = 0
+    scale.disabled = p.readOnly
+    syncPain()
   }
   t.onchange()
+  BodyMap.bind(t.form)
 }
 function record(e) {
   if (!dlg.open) return
   e.phase = carePhases.includes(e.phase) ? carePhases.indexOf(e.phase) : null
   e.id = +e.id || Date.now()
+  e.regions = Array.from(dlg.querySelectorAll('[name=bodyRegion]:checked'), (input) => input.value)
+  delete e.bodyRegion
+  if (e.frequency === "Não informada") e.frequency = ""
   s.events = s.events.filter((a) => a.id !== e.id).concat(e)
   ringDate = e.date
   selected = view === 2 ? e.date : ''
@@ -408,7 +410,7 @@ function changeView(v) {
   if (v === 2) month = ringDate.slice(0, 7)
   view = v
   selected = ''
-  render()
+  Experience.changeScreen(render, false)
 }
 function filtered() {
   return s.events
@@ -603,7 +605,7 @@ function cyclePage() {
 
 function changeTimeline(i) {
   historyTab = i
-  render()
+  Experience.changeScreen(render, false)
 }
 function clinical() {
   let a = [
@@ -626,7 +628,6 @@ function clinical() {
       btn('Escanear documento', 'captureDoc()', 'btn', 14),
     ) +
     '<div class="grid"><div class="stack">' +
-    feelingForm() +
     card(
       '<h2>HERA Vision</h2>' +
         btn('Câmera, imagem ou PDF', 'captureDoc()', 'pill', 14) +
@@ -634,6 +635,7 @@ function clinical() {
         link('Digitar resultado', 'scan()'),
     ) +
     visionChart() +
+    feelingForm() +
     card(
       '<h2>Consulta na UBS</h2><p>Organize o que você quer contar sobre os sintomas e o impacto na rotina.</p>' +
         btn('Preparar consulta', 'prepare()', 'btn', 4) +
@@ -1000,7 +1002,7 @@ const asks = [
   ]
 
 function theme(i) {
-  s.theme = i
+  Experience.selectPalette(i)
   save()
   render()
 }
@@ -1442,7 +1444,7 @@ function daily() {
       '<div class="between"><h2>' +
         fmt(ringDate) +
         '</h2>' +
-        link('Hoje', 'datePick(today)') +
+        '<div class="row wrap">' + link('Hoje', 'datePick(today)') + link('Sentimentos', 'Feelings.panel()') + '</div>' +
         '</div><input type="date" aria-label="Escolher dia" value="' +
         ringDate +
         '" min="2020-01-01" max="' +
@@ -1522,15 +1524,7 @@ function settings() {
         tabs(phases, s.mode, 'switchMode') +
         '<small>Os registros permanecem ao mudar de fase. As previsões menstruais aparecem apenas em Ciclo.</small>',
     ) +
-    card(
-      '<h2>Escolha suas cores</h2><div class="between">' +
-        ['Bordô', 'Azul', 'Rosa', 'Original']
-          .map((n, i) =>
-            btn(img('t' + i, '') + n, 'prefAction(0,' + i + ')', 'theme ' + (s.theme === i ? 'on' : '')),
-          )
-          .join('') +
-        '</div>',
-    ) +
+    Experience.profile() +
     card(
       '<h2>Meus objetivos</h2><div class="tabs">' +
         goals
@@ -1576,7 +1570,7 @@ function switchMode(i) {
   s.mode = i
   save()
   render()
-  toast('Aba atualizada · ' + phase())
+  toast('Fase atualizada · ' + phase())
 }
 
 paths.push(
@@ -1596,7 +1590,7 @@ function navigateAlex(i) {
   sub = i
   giftFilter = 0
   dlg.close()
-  render()
+  Experience.changeScreen(render)
   scrollTo(0, 0)
 }
 

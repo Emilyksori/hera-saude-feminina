@@ -94,3 +94,9 @@ Para apresentar, use `npm run lab:bloom` com [laboratório próprio](http://loca
 Acesse **Dispositivos** pelos atalhos do Início. Cadastre aparelhos comuns, registre leituras manuais ou revise sugestões do OCR local. O histórico aceita CSV e um subconjunto da exportação do Saúde do iPhone. No início escolha quais indicadores exibir. Revise separadamente o que entra no Passaporte ou na rede de apoio.
 
 Use apenas dados fictícios no protótipo. A demonstração de sensor requer `npm run lab:devices` e [localhost:3500](http://localhost:3500). A versão de desenvolvimento fica em [localhost:3000](http://localhost:3000). Consulte [funcionalidades e roteiros](docs/HERA_DEVICES.md), [visores](docs/HERA_VISION_DEVICES.md), [importação](docs/IMPORTACAO_SAUDE.md) e [progresso](docs/PROGRESSO_ETAPA_12.md).
+
+## Etapa 13 · HERA Experience
+
+A navegação da titular segue a Etapa 12, com **Início**, a aba da fase atual (**Ciclo**, por exemplo), **SUS**, **Exames** e **Bloom**. O Início reúne Passaporte, ciclo, atalhos, resumos e medições. O perfil oferece 12 temas e modos Completo e Essencial. **Ciclo → Sentimentos** abre o diário emocional privado. O mapa corporal fica em **Localização no corpo**, no formulário de sintomas.
+
+A migration aditiva `202612200012_symptom_location` guarda regiões e frequência opcionais no episódio. Consulte [HERA Experience](docs/HERA_EXPERIENCE.md), [PWA](docs/PWA.md) e [QA local](docs/TESTES.md#etapa-13).

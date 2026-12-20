@@ -173,8 +173,10 @@ model Symptom {
   impact   String
   flow     String
   duration String
-  note     String
-  text     String
+  note      String
+  text      String
+  regions   String[] @default([])
+  frequency String   @default("")
 
   @@id([userId, id])
   @@index([date, userId])

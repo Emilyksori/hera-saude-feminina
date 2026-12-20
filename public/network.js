@@ -393,6 +393,7 @@ const Net = (() => {
     $('header').replaceChildren()
     main.innerHTML = '<p role="status">Abrindo rede…</p>'
     await refresh(true)
+    if (page === 8 && focus === id) Experience.enterScreen(main.firstElementChild)
   }
   async function refresh(force = false) {
     if (!s.userId || !['COMPANION', 'USER'].includes(s.role)) return
@@ -1213,9 +1214,7 @@ const Net = (() => {
   function companion() {
     const l = idOf(focus),
       active = l?.active
-    document.body.dataset.theme = s.theme
-    $('header').innerHTML =
-      `<div class="bar">${btn(logo + 'HERA', 'navigateAlex(0)', 'brand')}<nav aria-label="Acompanhante">${sections.map((n, i) => btn(n, 'navigateAlex(' + i + ')', 'nav ' + (i === sub ? 'on' : ''), [0, 16, 15, 17, 18][i])).join('')}</nav>${noticeBtn()}${btn('Sair', 'leave()', 'pill')}${avatar(36)}</div>`
+    Experience.header(true, noticeBtn())
     const back = s.role === 'USER' ? action('Meu espaço pessoal', 'back') : ''
     const banner = `<div class="netHero"><div><b>HERA SUPPORT</b><h1>Olá, ${esc(s.nick)}!</h1><p>${active ? 'Você faz parte da rede de apoio de ' + esc(l.nick) + '.' : 'Cuidar começa com escutar.'}</p></div>${img(picture(l), '')}</div>`
     const items = feed.items.filter((r) => !isExpired(r))
@@ -1418,7 +1417,7 @@ const Net = (() => {
     if (op === 'tab') {
       section = +arg
       nPage = 1
-      render()
+      Experience.changeScreen(render, false)
       return refresh(true)
     }
     if (op === 'edit' && r) return compose(r.body.kind, r)
@@ -1602,5 +1601,5 @@ const Net = (() => {
     )
       refresh()
   }, 4000)
-  return { init, route, refresh, panel, homeBox, companion, sus, barriers }
+  return {init,route,refresh,panel,homeBox,companion,sus,barriers,assist:()=>compose('help')}
 })()

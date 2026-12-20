@@ -331,3 +331,21 @@ Execute localmente com Node 24 e dependências do projeto. Use somente contas si
 5. `HERA_TEST=1 HERA_TEST_PORT=3500 npm run test:persistence -- --local` aguarda reinício externo controlado. Recrie somente o laboratório com o mesmo Compose e o mesmo volume. Verifique sucesso após novo login.
 
 Roteiros de banca no [guia](HERA_DEVICES.md). Casos e validações físicas em [QA](../qa/docs/casos_de_teste_hera_devices.md). Confira os [tempos e limites](../qa/docs/desempenho_hera_devices.md).
+
+## Etapa 13
+
+Use Node 24 e PostgreSQL 17 isolado. Aplique as 12 migrations somente ao banco de teste. O cenário Playwright abaixo exige `HERA_TEST=1` e verifica o marcador do backend antes de criar as contas fictícias.
+
+```sh
+npm run build
+npm test
+npm run lint
+npm run typecheck
+npm run test:integration
+HERA_TEST=1 HERA_QA_ORIGIN=http://localhost:3515 node scripts/experience-e2e.mjs
+npm run verificar -- http://localhost:3515
+```
+
+No navegador, valide login e cadastro, modos Completo e Essencial, atalhos, histórico emocional, pontos e lista do mapa corporal, mudança de fase, medições, OCR, SUS, Bloom, privacidade da rede e painel sintético. Ative `HERA_DEMO=1` no backend de teste para o cenário do Insights. O Playwright testa as rotas em quatro larguras, a barra da Etapa 12 e os acessos de apoio e perfil, o carregamento de sessão e de rota, os dez gestos de Feelings e a navegação do Insights a 721 px. Para repetir a análise de acessibilidade, aponte a variável opcional `HERA_AXE_PATH` para um arquivo local `axe.min.js`.
+
+A verificação de persistência do roteiro inicial relê também localização e frequência do sintoma e o histórico emocional após reiniciar o PostgreSQL de teste. Para Safari, VoiceOver, câmera e instalação, siga [Acessibilidade](ACESSIBILIDADE.md) e [PWA](PWA.md) em iPhone físico com ambiente de teste e origem segura.

@@ -922,6 +922,11 @@ ${tab === 0 ? button('Ver meu impacto', 'tab', 4) : ''}`)
           return
       }
       render()
+      if (op === 'tab') {
+        const content = q('.berror')
+        for (let section = content?.nextElementSibling; section; section = section.nextElementSibling)
+          Experience.enterScreen(section)
+      }
     })
   }
   root.onclick = click

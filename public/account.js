@@ -13,6 +13,7 @@ function greeting() {
 function emptySettings() {
   return {
     order: [0, 1, 2],
+    experience: undefined,
     cycle: null,
     method: 'Não informado',
     since: '',
@@ -136,170 +137,47 @@ async function bootstrap() {
     if (['ADMIN', 'MANAGER'].includes(data.role)) {
       s = data
       page = 11
-      return render()
+      return Experience.changeScreen(render, false)
     }
     const { preferences: p, profile: person, ...rest } = data
     s = { ...rest, ...person, ...p, ...p.settings }
     s.exams.forEach((e, i) => {
       e.stableId = data.examKeys[i]
     })
+    document.body.classList.remove('exGuest')
+    Experience.apply()
     revision = data.revision
     previous = snapshot()
     if (s.role === 'COMPANION') page = 8
     await Net.init().catch(() => toast('Rede de apoio indisponível.'))
-    render()
+    Experience.changeScreen(render, false)
   } catch (err) {
     authScreen(0)
     if (err.message !== 'Credenciais ou sessão inválidas.') toast(err.message)
   }
 }
 function authScreen(i = 0) {
-  authStep = i
-  if (i === 0 || i === 1) registration = {}
-  document.body.dataset.theme = registration.theme ?? 2
-  $('header').innerHTML = '<div class="bar">' + btn(logo + 'HERA', 'authScreen(0)', 'brand') + '</div>'
-  const choices = (arr, k, radio = false) =>
-    arr
-      .map(
-        (t, j) =>
-          '<label class="row soft"><input type="' +
-          (radio ? 'radio' : 'checkbox') +
-          '" name="' +
-          k +
-          '" value="' +
-          j +
-          '" ' +
-          (radio && j === 0 ? 'checked' : '') +
-          '>' +
-          t +
-          '</label>',
-      )
-      .join('')
-  const email = field('E-mail', 'email', '', 'email', 'required maxlength="120" autocomplete="email"')
-  const pass = field(
-    'Senha de 12 a 128 caracteres',
-    'password',
-    '',
-    'password',
-    'required minlength="12" maxlength="128" autocomplete="' + (i === 1 ? 'current' : 'new') + '-password"',
-  )
-  const screens = [
-    [
-      'Bem-vinda à HERA',
-      '<p>Além do ciclo. Organize seu diário e prepare sua consulta no SUS.</p>' +
-        img('pasta', 'art device') +
-        btn('Criar conta', 'authScreen(2)') +
-        btn('Entrar', 'authScreen(1)', 'pill') +
-        (location.protocol === 'https:'
-          ? '<a class="link" href="/#demo">Explorar HERA Insights com dados sintéticos</a>'
-          : ''),
-    ],
-    [
-      'Entrar',
-      email +
-        pass +
-        (location.protocol === 'https:'
-          ? '<p>Recuperação por e-mail indisponível neste protótipo.</p>'
-          : link('Esqueci minha senha', 'authScreen(8)')),
-    ],
-    ['Criar conta', email + pass + sel('Tipo de conta', 'role', ['Titular', 'Acompanhante'])],
-    [
-      'Dados pessoais',
-      field('Nome completo', 'name', '', 'text', 'required maxlength="55"') +
-        field('Como prefere ser chamada?', 'nick', '', 'text', 'required maxlength="22"') +
-        field('Nascimento (opcional)', 'birth', '', 'date', 'max="' + today + '"') +
-        field('Cidade (opcional)', 'city', '', 'text', 'maxlength="70"'),
-    ],
-    ['Meus objetivos', choices(goals, 'goals')],
-    ['Minha fase', choices(phases, 'mode', true)],
-    [
-      'Escolha suas cores',
-      '<div class="pair">' +
-        ['Bordô escuro', 'Azul', 'Rosa', 'Original']
-          .map(
-            (t, j) =>
-              '<label>' +
-              img('t' + j, 'device') +
-              '<span><input type="radio" name="theme" value="' +
-              j +
-              '" onchange="document.body.dataset.theme=this.value" ' +
-              (j === 2 ? 'checked' : '') +
-              '>' +
-              t +
-              '</span></label>',
-          )
-          .join('') +
-        '</div>',
-    ],
-    [
-      'Privacidade',
-      '<p>Seus registros ficam na conta. Compartilhe apenas os itens desejados. A HERA não faz diagnóstico ou triagem e não está integrada ao SUS. Versão em avaliação, use apenas dados de teste.</p>' +
-        check(
-          'Aceito armazenar meus registros para uso pessoal na HERA. Posso excluir minha conta.',
-          'accepted',
-        ).replace('<input', '<input required') +
-        check(
-          'Autorizo contar minha participação no diário por cidade e mês no painel agregado. Posso revogar no perfil.',
-          'insights',
-        ),
-    ],
-    ['Recuperar senha', email],
-    ['Redefinir senha', pass],
-  ]
-  const [label, body] = screens[i]
-  main.innerHTML =
-    '<div class="auth stack">' +
-    title(label, i >= 2 && i <= 7 ? 'Etapa ' + i + ' de 8' : '') +
-    card(
-      i
-        ? '<form class="stack" onsubmit="event.preventDefault();submitAuth(this)">' +
-            body +
-            '<button class="btn">' +
-            (i === 1 || i === 7 ? 'Entrar' : 'Continuar') +
-            '</button>' +
-            link('Voltar ao início', 'authScreen(0)') +
-            '</form>'
-        : body,
-    ) +
-    '</div>'
+  Experience.changeScreen(() => Experience.auth(i), false)
 }
-async function submitAuth(f) {
-  const form = new FormData(f),
-    x = Object.fromEntries(form)
-  const submit = f.querySelector('button:not([type])')
-  submit.disabled = true
-  try {
-    if (authStep === 1) await api('login', x)
-    else if (authStep === 8) {
-      await api('forgot', x)
-      authScreen(1)
-      return toast('Se a conta existir, confira seu e-mail.')
-    } else if (authStep === 9) {
-      await api('reset', { token: location.hash.slice(7), ...x })
-      history.replaceState(null, '', '/')
-      return authScreen(1)
-    } else {
-      if (authStep === 2) registration = { ...x, role: x.role === 'Titular' ? 'USER' : 'COMPANION' }
-      if (authStep === 3) registration.profile = { ...x, photo: '' }
-      if (authStep === 4) registration.goals = form.getAll('goals').map(Number)
-      if (authStep === 5) registration.mode = Number(x.mode)
-      if (authStep === 6) registration.theme = Number(x.theme)
-      if (authStep < 7) return authScreen(authStep + 1)
-      const { theme, mode, goals, ...data } = registration
-      await api('register', {
-        ...data,
-        preferences: { theme, mode, goals, settings: emptySettings() },
-        accepted: !!x.accepted,
-        insights: !!x.insights,
-      })
-    }
-    registration = {}
-    await bootstrap()
-  } catch (e) {
-    toast(e.message)
-  } finally {
-    submit.disabled = false
-  }
+async function submitAuth(f){
+ const button=f.querySelector('[type=submit]')
+ if(button.disabled)return
+ const form=new FormData(f),x=Object.fromEntries(form)
+ delete x.repeat
+ const i=authStep
+ button.disabled=true
+ f.setAttribute('aria-busy','true')
+ const label=button.textContent
+ button.textContent='Aguarde…'
+ try{
+ if(i===1)await api('login',x)
+ else if(i===8){await api('forgot',x);authScreen(1);return toast('Se a conta existir, confira seu e-mail.')}
+ else if(i===9){await api('reset',{token:location.hash.slice(7),...x});history.replaceState(null,'','/');return authScreen(1)}
+ else if(!await Experience.signup(i,form,x))return
+ registration={}
+ await bootstrap()
+ }catch(err){f.querySelector('[role=alert]').textContent=err.message}
+ finally{button.disabled=false;button.textContent=label;f.removeAttribute('aria-busy')}
 }
 async function leave(path = 'logout', body = {}) {
   try {

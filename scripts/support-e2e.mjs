@@ -4,10 +4,12 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 
 const devices = process.argv.includes('--devices')
-const origin = devices ? 'http://localhost:3500' : 'http://localhost:3300'
+const origin = process.env.HERA_QA_ORIGIN || (devices ? 'http://localhost:3500' : 'http://localhost:3300')
 assert.equal(process.env.HERA_TEST, '1')
+assert.match(new URL(origin).hostname, /^(localhost|127\.0\.0\.1)$/)
 assert.equal((await (await fetch(origin + '/api/health/db')).json()).test, true)
-const dir = devices ? 'qa/evidencias/hera-devices/rede' : 'qa/evidencias/hera-support'
+const dir =
+  process.env.HERA_QA_EVIDENCE || (devices ? 'qa/evidencias/hera-devices/rede' : 'qa/evidencias/hera-support')
 await mkdir(dir, { recursive: true })
 const browser = await chromium.launch()
 const sessions = [],
@@ -183,7 +185,7 @@ try {
   }
   report('04 · Dashboard sem transbordamento horizontal nas quatro paletas × cinco larguras')
   await button(a, 'Início')
-  await act(a, 'compose', 'help')
+  await button(a, 'Preciso de ajuda')
   assert.equal(await a.locator('dialog a[href="tel:192"]').count(), 1)
   await field(a, 'title').selectOption({ label: 'Preciso conversar' })
   await field(a, 'links').check()
@@ -217,29 +219,27 @@ try {
   await net(a, 'simulate').waitFor()
   start = Date.now()
   if (devices) {
-    const response = await a
-      .context()
-      .request.post(origin + '/api/devices', {
-        headers,
-        data: {
-          version: 0,
-          key: randomUUID(),
-          action: {
-            op: 'record',
-            reviewed: true,
-            rows: [
-              {
-                indicator: 'glucose',
-                value: '91',
-                unit: 'mg/dL',
-                measured: '2026-10-10T10:00:00-03:00',
-                origin: 'Manual',
-                note: 'NAO_COMPARTILHAR',
-              },
-            ],
-          },
+    const response = await a.context().request.post(origin + '/api/devices', {
+      headers,
+      data: {
+        version: 0,
+        key: randomUUID(),
+        action: {
+          op: 'record',
+          reviewed: true,
+          rows: [
+            {
+              indicator: 'glucose',
+              value: '91',
+              unit: 'mg/dL',
+              measured: '2026-10-10T10:00:00-03:00',
+              origin: 'Manual',
+              note: 'NAO_COMPARTILHAR',
+            },
+          ],
         },
-      })
+      },
+    })
     assert.ok(response.ok())
     await find(b, '91 mg/dL')
     assert.ok(!(await b.locator('main').innerText()).includes('NAO_COMPARTILHAR'))

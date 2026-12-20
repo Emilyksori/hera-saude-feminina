@@ -55,8 +55,9 @@ it('INS · telas, indicadores interativos e navegação móvel', () => {
       cy.screenshot('insights-360', { capture: 'viewport' })
     }
   }
-  cy.get('[data-menu]').click()
+  cy.get('[data-menu]').should('have.attr', 'aria-expanded', 'false').click()
   cy.get('[data-tab="0"]').click()
+  cy.get('#insMenu').should('not.be.visible')
   cy.get('#insMap path').should('have.length', 27)
   fits()
 })

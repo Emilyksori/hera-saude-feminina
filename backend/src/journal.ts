@@ -44,11 +44,13 @@ export function journal(app: FastifyInstance) {
       { isolationLevel: 'RepeatableRead' },
     )
     const data: Record<string, unknown> = {
-      events: u.symptoms.map(({ userId, id, date, pain, ...rest }) => ({
+      events: u.symptoms.map(({ userId, id, date, pain, regions, frequency, ...rest }) => ({
         ...rest,
         id: Number(id),
         date: day(date),
         pain: pain === null ? '' : String(pain),
+        ...(regions.length ? { regions } : {}),
+        ...(frequency ? { frequency } : {}),
       })),
       periods: u.periods.map((p) => day(p.date)),
       examKeys: u.results.map((e) => e.stableId),

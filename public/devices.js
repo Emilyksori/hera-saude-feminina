@@ -276,10 +276,18 @@ function panel(g, save) {
       .join('')
   }
   render(g.order)
+  const order=$('#dvOrder')
+  function draggable(){for(const child of order.children)child.draggable=true}
+  draggable()
+  let moving
+  order.ondragstart=e=>moving=e.target.closest('.dvRank')
+  order.ondragover=e=>e.preventDefault()
+  order.ondrop=e=>{e.preventDefault();const t=e.target.closest('.dvRank');if(moving&&t&&moving!==t)(moving.compareDocumentPosition(t)&4?t.after(moving):t.before(moving));moving=null}
+
   f.onclick = (e) => {
     const b = e.target.closest('[data-dv]')
     if (!b) return
-    if (b.dataset.dv === 'reset') return render(defaults)
+    if (b.dataset.dv === 'reset'){render(defaults);return draggable()}
     const item = b.parentElement
     if (b.dataset.dv === 'up') item.previousElementSibling?.before(item)
     else item.nextElementSibling?.after(item)
@@ -512,7 +520,7 @@ export async function mount(root, area) {
     controller
   const ownerId = s.userId
   const active = () => root.isConnected && s.userId === ownerId
-  async function load() {
+  async function load(transition = false) {
     const id = ++revision
     controller?.abort()
     controller = new AbortController()
@@ -548,12 +556,13 @@ export async function mount(root, area) {
     else
       box.innerHTML =
         (tab === 0 ? overview(g) : tab === 1 ? equipmentPage(g) : history(g, q)) +
-        (s.devices.length || s.measurements.length
-          ? '<details class="card"><summary>Registros anteriores do diário</summary>' +
+        (s.devices.length || s.measurements.length || s.exams.length
+          ? '<details class="card devicesPane"><summary>Registros anteriores do diário</summary>' +
             s.devices.map((d) => '<p>' + esc(d.name + ' · ' + d.kind) + '</p>').join('') +
             readings() +
             '</details>'
           : '')
+    if (transition && revision === id) Experience.enterScreen(box)
   }
   async function save(action) {
     if (!active() || busy) throw Error('Reabra a central para continuar.')
@@ -575,7 +584,7 @@ export async function mount(root, area) {
   const navigate = async (n, filters = {}) => {
     q = filters
     tab = +n
-    await load()
+    await load(true)
     if (active()) root.scrollIntoView({ block: 'start' })
   }
   root.onsubmit = (e) => {

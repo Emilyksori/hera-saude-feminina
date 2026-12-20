@@ -129,6 +129,7 @@ async function susLoad(path, draw) {
     if (!node.isConnected || node.token !== token) return
     node.current = null
     node.innerHTML = draw(data, node)
+    Experience.enterScreen(node)
     if (node.getBoundingClientRect().top < 0) node.scrollIntoView()
     const heading = node.querySelector('h2')
     if (heading) {

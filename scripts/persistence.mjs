@@ -80,9 +80,12 @@ const events = [
     mood: '',
     text: '',
     note: '',
+    regions: ['abdomen'],
+    frequency: 'Uma vez',
   },
 ]
-await api('state', { userId, revision, exams, docs, events, visionReviewed: true }, 'PATCH')
+const phaseLog = { ['e' + Date.now() + ':' + today]: { f0: '0', f1: '', f2: '', f3: '09:15' } }
+await api('state', { userId, revision, exams, docs, events, phaseLog, visionReviewed: true }, 'PATCH')
 const state = await api('state')
 const journey = await api('sus/journeys', {
   title: 'Teste de persistência',
@@ -179,6 +182,7 @@ await checkJourney()
 assert.deepEqual((await api('state')).exams, exams)
 assert.deepEqual((await api('state')).docs, docs)
 assert.deepEqual((await api('state')).events, events)
+assert.deepEqual((await api('state')).phaseLog, phaseLog)
 assert.equal((await api('care/summary')).now.pain.mean, 0)
 await api('logout', {})
 await api('login', { email, password })
@@ -186,6 +190,7 @@ await checkJourney()
 assert.deepEqual((await api('state')).exams, exams)
 assert.deepEqual((await api('state')).docs, docs)
 assert.deepEqual((await api('state')).events, events)
+assert.deepEqual((await api('state')).phaseLog, phaseLog)
 assert.equal((await api('care/summary')).now.pain.mean, 0)
 await api('account', { password }, 'DELETE')
 console.log('Persistência e sessão confirmadas')
