@@ -1,4 +1,8 @@
 {$DOMAIN} {
     encode gzip
+    header -Server
+    @assets not path /api/*
+    request_header @assets -Cookie
+    request_header @assets -Authorization
     reverse_proxy frontend:3000
 }

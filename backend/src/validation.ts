@@ -8,10 +8,18 @@ const safe = text().regex(/^[^<>&"']*$/)
 const name = text(65).min(1),
   period = z.int().min(15).max(90)
 const amount = z.string().regex(/^\d{1,10}([.,]\d{1,8})?$/)
-const image = z
-  .string()
-  .max(200000)
-  .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/)
+const jpeg = (limit: number) =>
+  z
+    .string()
+    .max(limit)
+    .refine((value) => {
+      const prefix = 'data:image/jpeg;base64,'
+      if (value.length > limit || !value.startsWith(prefix + '/9j/')) return false
+      const encoded = value.slice(prefix.length)
+      const bytes = Buffer.from(encoded, 'base64')
+      return bytes.toString('base64') === encoded && bytes.at(-2) === 0xff && bytes.at(-1) === 0xd9
+    })
+const image = jpeg(200000)
 export const profile = z.strictObject({
   name: text(55).min(1),
   nick: text(22).min(1),
@@ -137,10 +145,7 @@ export const change = collections.partial().extend({
   upload: z
     .strictObject({
       id: z.uuid(),
-      jpeg: z
-        .string()
-        .max(2000000)
-        .regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/),
+      jpeg: jpeg(2000000),
     })
     .optional(),
   profile: profile.optional(),

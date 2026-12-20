@@ -132,3 +132,5 @@ body[data-theme="0"] #susContent :is(.between>h2,.between>.link,.between>small,.
 body[data-theme="0"] #susContent>.careLoading{color:#fff7ef}
 body[data-theme="0"] #susContent>.between>.link:focus-visible{outline:3px solid #fff7ef}
 #survey [hidden],#contribution [hidden]{display:none}
+
+.prototype{padding:8px 4%;background:var(--ink);color:white;text-align:center;font-size:14px;line-height:1.4}.manager .prototype{display:none}

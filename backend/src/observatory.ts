@@ -1,18 +1,11 @@
 import { synthetic } from './insights-demo.js'
-import { readFile } from 'node:fs/promises'
+import { geography, dashboard } from './territory.js'
+export { geography, dashboard } from './territory.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { db, audit, today, error } from './db.js'
 import { account } from './auth.js'
-import { catalog } from './localiza.js'
-import {
-  calculate,
-  monthsBefore,
-  symptoms,
-  impacts,
-  specialties,
-  type Participant,
-} from './indicator-engine.js'
+import { monthsBefore, symptoms, impacts, specialties, type Participant } from './indicator-engine.js'
 
 export const filters = z
   .strictObject({
@@ -27,7 +20,7 @@ export const filters = z
       .optional(),
   })
   .refine((q) => !q.city || !!q.uf)
-type Query = z.infer<typeof filters>
+export type Query = z.infer<typeof filters>
 
 // Um único snapshot SQL. As categorias saem do banco como índices de listas fechadas.
 async function participants(month: string, now: string) {
@@ -60,71 +53,8 @@ async function participants(month: string, now: string) {
  WHERE u.role='USER' AND c.purposes && ARRAY['waits','symptoms','barriers','dignity']`
 }
 
-export async function geography() {
-  const { summary, cities } = await catalog().cities()
-  const file = JSON.parse(await readFile('backend/data/cnes-counts.json', 'utf8')) as {
-    date: string
-    counts: Record<string, number>
-  }
-  if (file.date !== summary.date) throw Error('Atualize o índice CNES')
-  const places = new Map<string, string>(),
-    counts: Record<string, number> = { BR: summary.total }
-  for (const { id, uf } of cities) {
-    places.set(id, uf)
-    counts[id] = file.counts[id]
-    counts[uf] = (counts[uf] || 0) + counts[id]
-  }
-  return { places, counts, cities, states: [...new Set(places.values())].sort(), date: summary.date }
-}
-type Geo = Awaited<ReturnType<typeof geography>>
-export function dashboard(
-  population: Participant[],
-  { month, uf, city }: Query,
-  now: string,
-  geo: Geo,
-  demo: boolean,
-) {
-  const selected = city || uf || 'BR'
-  const { stats, groups, regions, through } = calculate(population, month, now, geo.places, uf, city)
-  const series = Array.from({ length: 6 }, (_, i) => {
-    const m = monthsBefore(month, 5 - i)
-    return { month: m, stats: i === 5 ? stats : calculate(population, m, now, geo.places, uf, city).stats }
-  })
-  const region = (code: string) => {
-    const v = regions.get(code)
-    return {
-      code,
-      authorized: v?.authorized ?? null,
-      barriers: v?.barriers ?? null,
-      pending: v?.pending ?? null,
-      median: v?.median ?? null,
-      cnes: geo.counts[code],
-    }
-  }
-  const cities = uf
-    ? geo.cities
-        .filter((c) => c.uf === uf)
-        .map((c) => ({ ...region(c.id), name: c.name }))
-        .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
-    : []
-  return {
-    demo,
-    month,
-    through,
-    reference: now,
-    uf,
-    city,
-    stats,
-    groups,
-    series,
-    states: geo.states.map(region),
-    cities,
-    cnes: geo.counts[selected],
-    catalogDate: geo.date,
-  }
-}
 export function observatory(app: FastifyInstance) {
-  let directory: Promise<Geo> | undefined
+  let directory: ReturnType<typeof geography> | undefined
   const getGeo = () =>
     (directory ??= geography().catch((e) => {
       directory = undefined

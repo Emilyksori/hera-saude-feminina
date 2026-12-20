@@ -310,7 +310,7 @@ function publish(t: Table, parent?: Table, up?: Stats, blocked = new Set<string>
   }
   return values
 }
-function rows(stats: Stats) {
+export function rows(stats: Stats) {
   return Object.fromEntries(
     (Object.keys(groups) as Group[]).map((key) => [
       key,
@@ -329,7 +329,7 @@ function rows(stats: Stats) {
     ]),
   )
 }
-const summary = (v: Stats) =>
+export const summary = (v: Stats) =>
   Object.fromEntries([...fields, 'median', 'openMedian', 'p75', 'p90'].map((k) => [k, v[k] ?? null]))
 export function calculate(
   population: Participant[],

@@ -72,6 +72,30 @@ const management = (() => {
     p90: '90% das esperas concluídas até este valor aproximado.',
   }
   const scope = { month: today.slice(0, 7) }
+  const localDemo =
+    demo && location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname)
+  let periods
+  async function readStatic(file) {
+    const r = await fetch('/demo-' + file + '.json', { credentials: 'omit', redirect: 'error' })
+    if (!r.ok) throw Error('Demonstração indisponível.')
+    return r.json()
+  }
+  async function queryDashboard() {
+    if (!demo) return api('observatory?' + new URLSearchParams(scope))
+    if (localDemo) return api('demo/observatory?' + new URLSearchParams(scope))
+    periods ??= await readStatic('index')
+    if (scope.month > periods.last || scope.month < periods.first) scope.month = periods.last
+    const { month, uf, city } = scope
+    if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(month) || (uf && !/^[A-Z]{2}$/.test(uf)))
+      throw Error('Período ou território inválido.')
+    const { dashboard, details } = await readStatic(month + '-' + (uf || 'BR'))
+    if (dashboard.demo !== true || dashboard.month !== month || dashboard.uf !== uf)
+      throw Error('Fonte incompatível.')
+    if (!city) return dashboard
+    const selected = dashboard.cities.find((c) => c.code === city)
+    if (!selected) throw Error('Município inválido.')
+    return { ...dashboard, city, cnes: selected.cnes, ...(details[city] || details.empty) }
+  }
   const format = (n) => (n == null ? '—' : num(n))
   const opt = (value, text, current) =>
     `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(text)}</option>`
@@ -92,7 +116,7 @@ const management = (() => {
     offset = 0
   const target = () => $('#insBody')
   function controls(d) {
-    return `<div class="insFilters"><label>Período<input type="month" min="2000-01" max="${today.slice(0, 7)}" value="${d.month}" data-key="month"></label>
+    return `<div class="insFilters"><label>Período<input type="month" min="${periods?.first || '2000-01'}" max="${periods?.last || today.slice(0, 7)}" value="${d.month}" data-key="month"></label>
  ${choice('uf', 'Território', opt('', 'Brasil', d.uf) + d.states.map((x) => opt(x.code, x.code, d.uf)).join(''))}
  ${d.uf ? choice('city', 'Município', opt('', 'Todos', d.city) + d.cities.map((x) => opt(x.code, x.name, d.city)).join('')) : ''}
  <button data-act="reset">Limpar filtros</button></div>`
@@ -194,7 +218,7 @@ const management = (() => {
     const box = $('#insMap')
     if (!box) return
     try {
-      shapes ??= await fetch('/uf-ibge.json').then((r) => r.json())
+      shapes ??= await fetch('/uf-ibge.json', { credentials: 'omit' }).then((r) => r.json())
       if (!box.isConnected) return
       const maximum = Math.max(0, ...data.states.map((x) => x[metric] || 0))
       const max = Math.max(1, maximum)
@@ -323,7 +347,7 @@ const management = (() => {
     return (
       panel(
         'Relatório executivo',
-        `<p>${esc(source(data))} · ${esc(area(data))} · ${data.month}</p><p>Os indicadores serão recalculados ao baixar. Células protegidas ficam em branco no CSV.</p>
+        `<p>${esc(source(data))} · ${esc(area(data))} · ${data.month}</p><p>${demo && !localDemo ? 'Agregados sintéticos pré-calculados.' : 'Os indicadores serão recalculados ao baixar.'} Células protegidas ficam em branco no CSV.</p>
  <div class="insActions"><button data-export="pdf">Baixar PDF</button><button data-export="csv">Indicadores CSV</button><button data-export="png">Gráfico PNG</button></div>`,
       ) +
       evolution() +
@@ -428,7 +452,7 @@ const management = (() => {
     const id = revisionId,
       key = trend
     try {
-      const d = await api((demo ? 'demo/' : '') + 'observatory?' + new URLSearchParams(scope))
+      const d = await queryDashboard()
       if (id !== revisionId || d.demo !== demo || tab !== 7) return
       data = d
       const file =
@@ -485,7 +509,7 @@ const management = (() => {
     offset = 0
     target().innerHTML = '<div class="insLoading" role="status">Calculando indicadores…</div>'
     try {
-      const result = await api((demo ? 'demo/' : '') + 'observatory?' + new URLSearchParams(scope))
+      const result = await queryDashboard()
       if (id !== revisionId) return
       if (result.demo !== demo) throw Error('Fonte incompatível.')
       data = result
@@ -575,6 +599,10 @@ const management = (() => {
     loadData()
   }
 })()
+const openedDemo = location.hash === '#demo'
+window.addEventListener('hashchange', () => {
+  if ((location.hash === '#demo') !== openedDemo) location.reload()
+})
 if (location.hash.startsWith('#reset=')) authScreen(9)
 else if (location.hash === '#demo') management()
 else bootstrap()

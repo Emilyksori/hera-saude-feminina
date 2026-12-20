@@ -189,9 +189,19 @@ function authScreen(i = 0) {
       '<p>Além do ciclo. Organize seu diário e prepare sua consulta no SUS.</p>' +
         img('pasta', 'art device') +
         btn('Criar conta', 'authScreen(2)') +
-        btn('Entrar', 'authScreen(1)', 'pill'),
+        btn('Entrar', 'authScreen(1)', 'pill') +
+        (location.protocol === 'https:'
+          ? '<a class="link" href="/#demo">Explorar HERA Insights com dados sintéticos</a>'
+          : ''),
     ],
-    ['Entrar', email + pass + link('Esqueci minha senha', 'authScreen(8)')],
+    [
+      'Entrar',
+      email +
+        pass +
+        (location.protocol === 'https:'
+          ? '<p>Recuperação por e-mail indisponível neste protótipo.</p>'
+          : link('Esqueci minha senha', 'authScreen(8)')),
+    ],
     ['Criar conta', email + pass + sel('Tipo de conta', 'role', ['Titular', 'Acompanhante'])],
     [
       'Dados pessoais',

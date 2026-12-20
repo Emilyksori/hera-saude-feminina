@@ -37,17 +37,19 @@ export async function build(
         : req.ip,
     allowList: (req) => req.url.startsWith('/api/health'),
   })
-  await app.register(swagger, {
-    transformObject: describe,
-    openapi: {
-      info: {
-        title: 'HERA',
-        version: '1.0.0',
-        description: 'Envie JSON e X-Hera: 1 em escritas na origem autorizada. Consulte docs/API.md.',
+  if (process.env.NODE_ENV !== 'production') {
+    await app.register(swagger, {
+      transformObject: describe,
+      openapi: {
+        info: {
+          title: 'HERA',
+          version: '1.0.0',
+          description: 'Envie JSON e X-Hera: 1 em escritas na origem autorizada. Consulte docs/API.md.',
+        },
       },
-    },
-  })
-  await app.register(swaggerUI, { routePrefix: '/api/docs' })
+    })
+    await app.register(swaggerUI, { routePrefix: '/api/docs' })
+  }
   app.setErrorHandler((err: Error & { code?: string; statusCode?: number; public?: boolean }, req, res) => {
     let code =
       err instanceof ZodError
