@@ -4,11 +4,15 @@
 
 **[Abrir a HERA](https://herasaude.duckdns.org/)** · **[Explorar o painel sintético](https://herasaude.duckdns.org/#demo)** · [Documentação técnica](#arquitetura-e-tecnologias) · [Qualidade](qa/README.md) · [Homologação](qa/homologacao/RELATORIO_HOMOLOGACAO.md) · [Repositório](https://github.com/Emilyksori/hera-saude-feminina)
 
-A HERA é uma plataforma web de acompanhamento da saúde feminina que ajuda a organizar o cuidado entre consultas. A titular reúne sintomas, medições, exames e etapas do seu atendimento no SUS. Quando precisa conversar com um profissional, escolhe o que levar no **Passaporte de Saúde**. Quando quer pedir ajuda, define quem pode ver cada informação na **Rede de Apoio**.
+Datas de encaminhamentos, sintomas e exames podem ficar espalhados entre papel, PDFs e aplicativos. A **HERA — Além do Ciclo** reúne esses registros para quem quer acompanhar a saúde entre consultas, organizar a jornada no SUS e escolher o que compartilhar.
 
-A experiência acompanha diferentes fases da vida, do registro menstrual ao climatério. Ela combina um diário privado, leitura de exames com revisão humana, uma experiência própria para acompanhantes e um painel de indicadores que separa dados autorizados de demonstrações sintéticas.
+### Explore em dois minutos
 
-**Para explorar sem cadastro**, abra o painel sintético. **Para experimentar o diário**, selecione **Criar minha conta** e comece com um perfil fictício e vazio. Use exclusivamente nomes, medições, fotos e documentos fictícios na aplicação publicada.
+1. **30 segundos · [Jornada SUS](#ecossistema-hera)**. Veja como uma titular registra etapas, retornos e tempos de espera informados por ela.
+2. **45 segundos · [Passaporte de Saúde](docs/assets/showcase/passaporte.webp)**. Abra um PDF sintético gerado pela HERA e veja como o recorte escolhido chega à consulta.
+3. **45 segundos · [Rede de Apoio](docs/assets/showcase/apoio.webp)**. Veja a tela em que a titular leva um pedido a alguém de confiança e escolhe as permissões do vínculo.
+
+O [painel sintético público](https://herasaude.duckdns.org/#demo) abre sem cadastro. Para explorar a rede entre duas contas, use o [laboratório isolado](docs/TESTES.md#abrir-a-demonstração-no-notebook). Use somente dados fictícios em qualquer demonstração.
 
 ## Sumário
 
@@ -74,12 +78,12 @@ As fases são escolhas da usuária. Os registros podem atravessar mudanças de f
 
 | Módulo | O que resolve e como funciona | Tela |
 | --- | --- | --- |
-| **HERA Support** | Convida pessoas de confiança e organiza pedidos de ajuda, check-ins, tarefas, agenda e momentos. Aceite, escopos e revogação controlam quem recebe cada item. | [Rede da titular](docs/assets/showcase/apoio.webp) |
+| **HERA Support** | Convida pessoas de confiança e organiza pedidos de ajuda, check-ins, tarefas, agenda e momentos. Aceite, escopos e revogação controlam quem recebe cada item. | [Rede da titular](docs/assets/showcase/apoio.webp) · [Guia](docs/HERA_SUPPORT.md) |
 | **Portal do acompanhante** | Oferece uma navegação própria com pedidos, orientações e preferências permitidas. Pessoas com vínculos diferentes podem oferecer ajuda sem precisar de acesso ao diário privado. | [Portal](docs/assets/showcase/acompanhante.webp) |
 | **HERA Alerta** | O pedido manual registra um aviso entre pessoas vinculadas. O laboratório simula cenários educativos com aceite e rótulo sintético. Atualizações entre sessões usam polling. | [Simulação no laboratório](docs/assets/showcase/alerta.webp) |
 | **HERA Bloom** | Conecta declarações de contribuições e ações de cuidado a um jardim virtual com espécies brasileiras, inventário e coleção. Uma declaração registra a informação inserida pela usuária, sem confirmação institucional ou transação financeira. | [Jardim](docs/assets/showcase/bloom.webp) |
 | **Jornada SUS e Localiza** | Organiza solicitações, etapas, esperas informadas, retornos e barreiras. A busca usa um recorte de estabelecimentos do CNES e permite consultar referências por município. | [Minha espera](docs/assets/showcase/sus.webp) |
-| **HERA Insights e Barreiras** | A titular pode informar dificuldades e autorizar finalidades específicas. O perfil de gestão acessa agregados com regras de supressão. O painel público é uma demonstração independente com dados sintéticos. | [Observatório público](docs/assets/showcase/insights.webp) |
+| **HERA Insights e Barreiras** | A titular pode informar dificuldades e autorizar finalidades específicas. O perfil de gestão acessa agregados com regras de supressão. O painel público é uma demonstração independente com dados sintéticos. | [Observatório público](docs/assets/showcase/insights.webp) · [Guia](docs/HERA_INSIGHTS.md) |
 | **HERA Experience** | Aplica seis temas, ajustes de leitura e movimento, modo Essencial e atalhos personalizados. O manifesto permite adicionar a aplicação à tela inicial em navegadores compatíveis. | [Temas](docs/assets/showcase/temas.webp) · [Modo Essencial](docs/assets/showcase/essencial.webp) |
 | **HERA AI** | Em instalação local configurada, gera rascunhos a partir de uma seleção explícita para resumo e preparação de consulta. O Care apresenta resumos determinísticos na instância publicada. | [Painel para análise e resumo no Care](docs/assets/showcase/ai.webp) |
 
@@ -226,7 +230,7 @@ As relações e constraints do PostgreSQL preservam integridade. Revisões no se
 - **Minimização.** A revisão de OCR ocorre no navegador e o Passaporte contém a seleção da titular. A API usa `no-store` nas respostas verificadas de acesso privado. Segredos operacionais ficam fora da árvore pública.
 - **Recuperação.** O backup privado da VPS passou por checksum e leitura integral. Um ensaio separado de QA restaurou somente dados sintéticos.
 
-Esses controles foram verificados por amostragem e testes de integração. A publicação é de demonstração sintética. A homologação registrou a necessidade de segregar as contas demo e substituir as credenciais reutilizadas antes da entrega final. [Privacidade da rede](docs/PRIVACIDADE_REDE_APOIO.md) · [Metodologia dos indicadores](docs/METODOLOGIA_INDICADORES.md)
+Esses controles foram verificados por amostragem e testes de integração. A publicação é de demonstração sintética. As credenciais reutilizadas das duas contas demonstrativas foram substituídas, e as sessões e os tokens anteriores foram revogados. A demonstração pública recomendada abre sem cadastro. [Privacidade da rede](docs/PRIVACIDADE_REDE_APOIO.md) · [Metodologia dos indicadores](docs/METODOLOGIA_INDICADORES.md)
 
 ## Acessibilidade e inclusão
 
@@ -262,7 +266,7 @@ A rodada avaliou o commit `9ba1acedfce396fa1b67d71844ea6d7c10b4ba7a`. O Gate ori
 
 A candidata **1.0.0**, commit `9ba1acedfce396fa1b67d71844ea6d7c10b4ba7a`, foi comparada à release publicada `e9d4e09dffa1b8df35f24cb1907d3298b9018512`. Os caminhos de execução e os **58 ativos conferidos por hash** coincidiram. Na aceitação, houve **17 jornadas planejadas, 13 aprovadas, 3 reprovadas e 1 bloqueada**.
 
-**Parecer técnico para a entrega 1.0.0 — NO-GO.** A URL ativa, os fluxos principais isolados e a amostra de OCR em produção passaram. Permanecem o preparo da rede demonstrativa, a segregação das contas demo, o contraste no Insights e o rótulo da fase na segunda aba. A validação em aparelho físico ficou bloqueada. Nenhum defeito S1 foi observado no recorte. A aprovação humana ainda não foi registrada.
+**Situação da candidata.** A URL DuckDNS, os fluxos principais em isolamento e a amostra de OCR publicada passaram nas verificações anteriores. A homologação original e os retestes estão no relatório vinculado abaixo. Os pontos que ainda aguardam validação ou publicação estão em [Limitações atuais](#limitações-atuais).
 
 [Matriz de aceitação](qa/homologacao/TESTES_DE_ACEITACAO.csv) · [Relatório](qa/homologacao/RELATORIO_HOMOLOGACAO.md) · [Termo](qa/homologacao/TERMO_DE_HOMOLOGACAO.md)
 
@@ -329,7 +333,7 @@ infrastructure/   Inicialização do PostgreSQL
 - **SUS.** O catálogo tem cobertura parcial e deve ser confirmado com a rede municipal. A HERA organiza a jornada informada pela usuária, sem acesso oficial a filas, agendamentos ou prontuários.
 - **OCR e Devices.** Há variações conforme imagem, texto e navegador. Revise as sugestões ou digite os dados. A importação do Saúde da Apple cobre um subconjunto de arquivos. Não há sincronização automática com aparelhos.
 - **PWA e notificações.** A conta depende de conexão. O manifesto permite instalação compatível, sem service worker de cache offline nesta versão. Atualizações de apoio usam polling. Recuperação por e-mail requer SMTP configurado.
-- **Release.** O DuckDNS é o endereço operacional confirmado. `herasaude.tech` não resolveu na homologação. Os problemas de prontidão descritos no relatório seguem abertos.
+- **Release.** O endereço para a banca é [herasaude.duckdns.org](https://herasaude.duckdns.org/). O painel sintético funciona sem cadastro. A demonstração autenticada da Rede de Apoio está disponível no laboratório isolado. As correções locais de contraste, navegação por fase e texto do PDF aguardam publicação e reteste no domínio público. A aprovação final da candidata ainda não foi registrada.
 
 ## Roadmap
 

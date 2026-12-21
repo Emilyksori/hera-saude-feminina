@@ -13,6 +13,13 @@ const open = () => {
 }
 it('INS · visão geral, teclado, mapa e seleção de município', () => {
   open()
+  cy.get('.insCards article:first-child').should(($card) => {
+    const card = $card[0]
+    const style = (element) => card.ownerDocument.defaultView.getComputedStyle(element)
+    const labels = Array.from(card.querySelectorAll('small'))
+    expect(labels).to.have.length(2)
+    labels.forEach((label) => expect(style(label).color).to.equal(style(card).color))
+  })
   cy.window().then((w) =>
     cy.writeFile(Cypress.config('screenshotsFolder') + '/insights-carregamento.json', {
       ambiente: 'Cypress Electron · demo · 1250px',

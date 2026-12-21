@@ -13,9 +13,9 @@
 | Resultado | 13 aprovadas, 3 reprovadas, 1 bloqueada. Nenhum S1 identificado no escopo exercitado. |
 | Evidências | [Matriz de aceitação](TESTES_DE_ACEITACAO.csv) e [relatório](RELATORIO_HOMOLOGACAO.md). |
 | Restrições | Sem exercício de câmera física, leitor de tela, instalação em iPhone e offline integral. Sem validação clínica ou regulatória. |
-| Riscos conhecidos | Reutilização de credenciais em contas demonstrativas, vínculo demo ausente, domínio alternativo sem DNS, rótulo de fase, contraste do Insights, conjunto de QA restrito ao workspace. |
+| Riscos conhecidos | Reutilização de credenciais em contas demonstrativas, vínculo demo ausente, domínio alternativo sem DNS, rótulo de fase, contraste do Insights. |
 
-**Parecer técnico: NO-GO para a entrega final 1.0.0.** A URL ativa, o núcleo funcional no ambiente isolado e a prévia do OCR na amostra publicada têm evidência favorável. O preparo da demonstração autenticada, suas credenciais e o acesso da banca ao pacote de QA precisam de tratamento e reteste.
+**Parecer técnico: NO-GO para a entrega final 1.0.0.** A URL ativa, o núcleo funcional no ambiente isolado e a prévia do OCR na amostra publicada têm evidência favorável. O preparo da demonstração autenticada e suas credenciais precisam de tratamento e reteste. Os relatórios estão na main.
 
 ## Decisão da responsável
 

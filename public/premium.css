@@ -731,7 +731,7 @@ body.manager :is(.insPanel, .insCards article, .insEmpty, .insMonthPanel) {
   box-shadow: none;
 }
 body.manager .insCards article:first-child { background: var(--a); color: var(--color-on-primary); }
-body.manager .insCards article:first-child:not(.insCatalog) small { color: var(--color-on-primary); }
+body.manager #insBody .insCards article:first-child:not(.insCatalog) small { color: var(--color-on-primary); }
 body.manager .insCards article.insCatalog { background: var(--care-wash); color: var(--ink); }
 body.manager #insBody :is(select, input, button, .insMonthPicker > summary) {
   color: var(--ink);

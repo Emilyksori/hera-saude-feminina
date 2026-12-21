@@ -919,17 +919,18 @@ function updateReport() {
   clearConsultation()
   let has = (k) => $('main [name="' + k + '"]')?.checked,
     events = filtered().filter((e) => has('e' + e.id)),
+    recordedDays = days(events),
     lines = [
       'HERA | Passaporte de saúde',
-      'Registro pessoal • Sem vínculo oficial com o SUS',
+      'Registro pessoal · Sem vínculo oficial com o SUS',
       ...(has('identity') ? ['Identificação · ' + s.nick] : []),
       ...($('#consultationGoal').value.trim() ? ['Objetivo · ' + $('#consultationGoal').value.trim()] : []),
       'Período: ' + (start ? fmt(start) : 'início do diário') + ' até ' + fmt(end),
       'Registros: ' +
         events.length +
         ' em ' +
-        days(events) +
-        ' dias' +
+        recordedDays +
+        (recordedDays === 1 ? ' dia' : ' dias') +
         (has('impact')
           ? ' | Dias com impacto: ' +
             days(events.filter((e) => !['Sem impacto', 'Não informado'].includes(e.impact)))

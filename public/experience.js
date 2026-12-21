@@ -774,7 +774,7 @@ const Experience = (() => {
     const navName = companion ? 'Acompanhante' : 'Principal'
     const oldPosition =
       previous?.getAttribute('aria-label') === navName ? Number(previous.dataset.position) : -1
-    const destinations = [[0, 'Início', 0], [1, 'Ciclo', 9], [10, 'SUS', 22], [4, 'Exames', 4], [2, 'Bloom', 23]]
+    const destinations = [[0, 'Início', 0], [1, phase(), 9], [10, 'SUS', 22], [4, 'Exames', 4], [2, 'Bloom', 23]]
     const position = companion ? sub : destinations.findIndex(([route]) => route === page)
     const activeIcon = [0, 16, 15, 17, 18][position]
     const nav = companion

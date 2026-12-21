@@ -1,6 +1,6 @@
 # Homologação da candidata 1.0.0
 
-**NO-GO para a entrega final.** A candidata está operacional no endereço DuckDNS. A demonstração autenticada da Rede de Apoio não está preparada para a banca. A validação também confirmou credenciais demonstrativas reutilizáveis na instância publicada e contraste de 1,01:1 para textos do cartão destacado do Insights. O pacote com os resultados atuais de QA permanece local.
+**NO-GO para a entrega final.** A candidata está operacional no endereço DuckDNS. A demonstração autenticada da Rede de Apoio não está preparada para a banca. A validação também confirmou credenciais demonstrativas reutilizáveis na instância publicada e contraste de 1,01:1 para textos do cartão destacado do Insights. Os relatórios e as matrizes estão na main. As evidências brutas permanecem locais.
 
 ## Congelamento e equivalência
 
@@ -40,10 +40,18 @@ Caddy respondeu por HTTPS. Frontend, API e PostgreSQL saudáveis, com volumes `h
 
 O backup anterior existente passou pela verificação de SHA-256 e leitura integral sem restauração na VPS. O teste de restauração de dados sintéticos da etapa de QA foi reaproveitado. O guia [Produção](../../docs/DEPLOY_PRODUCAO.md) registra a recuperação e a reversão com imagens preservadas. Nenhum serviço de produção foi reiniciado e os testes de navegador bloquearam escritas de produto.
 
+## Retestes posteriores
+
+- **Credenciais demo.** As duas senhas foram substituídas na VPS e quatro sessões ou tokens anteriores foram revogados. Os dois acessos antigos retornaram HTTP 401. A interface, a saúde do banco e o índice da demonstração pública continuaram respondendo. As contas e os registros foram preservados.
+- **Demonstração da banca.** A URL validada é o DuckDNS. O painel sintético dispensa credenciais. A Rede de Apoio pode ser apresentada pela galeria e testada com vínculo e revogação no laboratório isolado. O vínculo demonstrativo na VPS segue fora desse roteiro.
+- **Correções locais.** O texto secundário do cartão destacado usa a cor de primeiro plano do cartão. A aba principal assume o nome da fase selecionada. O Passaporte usa separador suportado pelo PDF e a forma singular quando há um dia registrado. No reteste local, o contraste em 390 px foi de 5,18:1 a 12,96:1 entre as seis paletas, com 9,97:1 no Eclipse. Passaram os três casos de fase, os cinco de Insights e os dois de jornada central. A extração de texto do PDF confirmou o separador e “1 em 1 dia”.
+
+Os resultados originais permanecem acima para rastreabilidade. A reavaliação da candidata publicada fica pendente até a publicação e o reteste das correções de interface.
+
 ## Evidências e decisão humana
 
 Novas evidências em `qa/evidencias/homologacao/v1.0.0/`. Os arquivos `disponibilidade.txt`, `infraestrutura.txt`, `ativos.txt`, `repositorio.txt`, `navegador-publicado.tsv`, JUnit, `inspecao-pdf.txt`, `contraste-insights.json` e capturas públicas identificam a rodada. O Git ignora essa pasta. Os resultados anteriores continuam no [índice de QA](../relatorios/EVIDENCIAS.md).
 
-Para concluir a entrega, a responsável precisa confirmar o hostname e os requisitos recebidos da organização, aprovar o modo de demonstração segregado, tratar as pendências essenciais e disponibilizar os relatórios para a banca por meio autorizado. Após as correções, retestar as jornadas afetadas e registrar a decisão no [termo](TERMO_DE_HOMOLOGACAO.md). O [checklist](CHECKLIST_RELEASE.md) diferencia os itens já comprovados dos materiais e instruções ainda pendentes.
+Para concluir a entrega, a responsável precisa confirmar o hostname e os requisitos recebidos da organização, aprovar o modo de demonstração autenticada segregado e tratar as pendências essenciais. A banca já pode consultar os relatórios versionados. Após as correções, retestar as jornadas afetadas e registrar a decisão no [termo](TERMO_DE_HOMOLOGACAO.md). O [checklist](CHECKLIST_RELEASE.md) diferencia os itens já comprovados dos materiais e instruções ainda pendentes.
 
 Este parecer não recomenda a tag `v1.0.0` agora. Notas de release, changelog, publicação e envio ficam para depois da aprovação humana e do reteste aplicável.

@@ -150,6 +150,8 @@ it('conta, perfil, sintomas, ciclo, unidade original, PDF e novo login', () => {
   button('Baixar PDF')
   cy.readFile(Cypress.config('downloadsFolder') + '/HERA_Passaporte.pdf', 'latin1')
     .should('include', '4,2 mmol/L')
+    .and('include', 'Registro pessoal · Sem vínculo oficial com o SUS')
+    .and('include', 'Registros: 1 em 1 dia |')
     .and('not.include', 'Ginecologia')
     .and('not.include', 'dor no peito')
   logout()
