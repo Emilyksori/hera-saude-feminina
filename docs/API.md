@@ -254,3 +254,5 @@ Exemplo sintético de action após revisão explícita
 ### Prazos declarados na Jornada SUS
 
 Em `POST /api/sus/steps`, `legal` é opcional. `legal.oncologyRequest` só se aplica a `Exame` ou `Encaminhamento`. `legal.pathologyDate` aceita data civil ISO ou nulo para `Tratamento`. O dado fica no JSON privado da etapa. Nas leituras da titular, `overdueRight` é nulo ou contém a regra pública e o cálculo da espera pendente. Consulte os [critérios do aviso](HERA_SUS.md#prazos-informativos).
+
+`GET /api/sus/journeys/:id` e `GET /api/sus/waits` incluem `hasBarrier` por etapa para a titular. O relato consulta a rota autenticada de barreiras existente. A API da HERA não recebe o rascunho editado.

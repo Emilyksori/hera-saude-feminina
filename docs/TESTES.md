@@ -407,3 +407,7 @@ Consulte o [plano de testes](../qa/docs/plano_de_testes.md), a [matriz de rastre
 ### Prazo informativo na Jornada SUS
 
 No banco isolado, crie uma jornada, registre um exame sintético antigo e marque a opção de solicitação fundamentada. Confira o aviso na etapa e em **Minha espera**. Ao desmarcar a opção ou concluir a etapa, o aviso deve desaparecer. Na etapa de primeiro tratamento, confira que o cálculo parte do laudo informado. Exercite o editor em 360 e 390 px, com modo Essencial e fonte ampliada. A suíte `cypress/e2e/sus.cy.js` cobre o fluxo do exame, enquanto os testes do backend cobrem limites de data e isolamento entre contas.
+
+### Relato para a Ouvidoria
+
+No Cypress da Jornada SUS, registre um exame e uma barreira sintética. Confira o texto editável, os canais oficiais e a cópia com e sem a observação privada marcada. Valide o diálogo com fonte ampliada em 360 e 390 px.

@@ -86,3 +86,7 @@ Ao registrar um exame ou encaminhamento, a titular pode indicar que existe uma s
 Fontes conferidas em 21/12/2026. A [Lei 13.896/2019](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13896.htm) prevê até 30 dias para os exames nas condições descritas. A [Lei 12.732/2012](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12732.htm) prevê até 60 dias a partir do diagnóstico firmado em laudo patológico para o primeiro tratamento, ou prazo menor conforme necessidade terapêutica registrada.
 
 O [Ministério da Saúde](https://www.gov.br/saude/pt-br/canais-de-atendimento/ouvsus) informa os canais da Ouvidoria-Geral do SUS.
+
+### Relato para a Ouvidoria
+
+Uma etapa em espera ou com barreira registrada permite preparar um texto editável. O rascunho usa o tipo de pedido, a especialidade, a unidade, a data, os dias de espera, as barreiras e o prazo informativo quando disponível. A observação privada da etapa só entra na cópia por escolha explícita. As notas gerais da jornada e o diário ficam fora do relato. A HERA monta o texto no navegador e a usuária decide se copia ou envia por um canal oficial. Canais conferidos em 21/12/2026. [OuvSUS e 136](https://www.gov.br/saude/pt-br/canais-de-atendimento/ouvsus) · [Fala.BR](https://falabr.cgu.gov.br/)

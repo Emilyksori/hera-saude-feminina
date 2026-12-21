@@ -189,7 +189,11 @@ async function answerSurvey(stepId) {
         if (f.isConnected) {
           dlg.close()
           toast(removed ? 'Respostas excluídas.' : 'Respostas salvas.')
-          if (stepId && !removed) Net.barriers(stepId, body.choices)
+          if (stepId) {
+            const report = document.querySelector('[data-sus-report="' + stepId + '"]')
+            if (report) report.hidden = removed && report.dataset.waiting !== 'true'
+            if (!removed) Net.barriers(stepId, body.choices)
+          }
         }
       } catch (e) {
         f.querySelector('[role=alert]').textContent = e.message

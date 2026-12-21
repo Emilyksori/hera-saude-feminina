@@ -21,14 +21,20 @@ const pages = z.strictObject({ page: cursor })
 const param = z.strictObject({ id: z.uuid() })
 const size = 10
 const slice = (page: number) => ({ skip: (page - 1) * size, take: size })
+const barrierStatus = { select: { removed: true } }
 const iso = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null
 const day = (v: string | null) => (v ? new Date(v) : null)
-function present(s: SusStep, now: string, active = true) {
+function present(
+  { barrier, ...s }: SusStep & { barrier: { removed: boolean } | null },
+  now: string,
+  active = true,
+) {
   const requested = iso(s.requested)!,
     attended = iso(s.attended)
   return {
     ...s,
     requested,
+    hasBarrier: Boolean(barrier && !barrier.removed),
     closed: iso(s.closed),
     scheduled: iso(s.scheduled),
     attended,
@@ -147,7 +153,10 @@ export function susRoutes(
     const j = await db.susJourney.findFirstOrThrow({
       where: { id, userId },
       include: {
-        steps: { orderBy: [{ requested: 'asc' }, { updatedAt: 'asc' }, { id: 'asc' }] },
+        steps: {
+          include: { barrier: barrierStatus },
+          orderBy: [{ requested: 'asc' }, { updatedAt: 'asc' }, { id: 'asc' }],
+        },
         changes: { orderBy: { version: 'desc' }, ...slice(page) },
       },
     })
@@ -289,7 +298,7 @@ export function susRoutes(
         where,
         ...slice(page),
         orderBy: [{ attended: { sort: 'desc', nulls: 'first' } }, { requested: 'asc' }, { id: 'asc' }],
-        include: { journey: { select: { title: true } } },
+        include: { journey: { select: { title: true } }, barrier: barrierStatus },
       }),
       db.susStep.count({ where }),
       db.susStep.count({ where: { ...where, closed: null, attended: null } }),

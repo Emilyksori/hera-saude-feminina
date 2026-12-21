@@ -156,6 +156,7 @@ async function susLoad(path, draw) {
     const data = await api('sus/' + path)
     if (!node.isConnected || node.token !== token) return
     node.current = null
+    node.reportSteps = data.steps || data.items || []
     node.innerHTML = draw(data, node)
     Experience.enterScreen(node)
     if (node.getBoundingClientRect().top < 0) node.scrollIntoView()
@@ -409,6 +410,7 @@ function susTimeline(j) {
                   (parent ? '<small>Após ' + esc(parent.name) + '</small>' : '') +
                   susStepDates(v) +
                   barrierButton(v.id) +
+                  susReportButton(v, active) +
                   (active && !v.closed && !v.attended
                     ? ['appointment', 'request', 'task']
                         .map((k, i) =>
@@ -739,6 +741,67 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
   toggle()
   if (post) el.attended.closest('.exDateField').querySelector('[data-date-display]').focus()
 }
+function susReportButton(step, active) {
+  const waiting = active && step.days !== null && !step.closed && !step.attended
+  return (
+    '<button type="button" class="pill" data-sus-report="' + esc(step.id) +
+    '" data-waiting="' + waiting + '" onclick="openSusReport(this)"' +
+    (waiting || step.hasBarrier ? '' : ' hidden') +
+    '>Preparar relato para a ouvidoria</button>'
+  )
+}
+async function openSusReport(button) {
+  const step = $('#susContent')?.reportSteps.find((item) => item.id === button.dataset.susReport)
+  if (!step) return
+  try {
+    const barrier = await api('sus/barrier?stepId=' + encodeURIComponent(step.id))
+    if (!button.isConnected || dlg.open) return
+    if (barrier.removed && button.dataset.waiting !== 'true') {
+      button.hidden = true
+      return toast('Não há barreira ativa nesta etapa.')
+    }
+    const choices = barrier.removed ? [] : barrier.choices.filter((i) => i < 12)
+    const rule = step.overdueRight
+    const draft = [
+      'Solicito orientação sobre uma etapa do meu atendimento no SUS.',
+      'Tipo de pedido: ' + step.kind,
+      step.specialty && 'Especialidade: ' + step.specialty,
+      step.unit && 'Unidade: ' + step.unit,
+      'Data do pedido: ' + fmt(step.requested),
+      step.days !== null && 'Espera registrada: ' + careQty(step.days, 'dia'),
+      choices.length && 'Barreiras informadas: ' + choices.map((i) => barrierChoices[i]).join(', '),
+      rule && 'Prazo de referência: ' + rule.description + ' Fonte: ' + rule.source,
+    ].filter(Boolean).join('\n')
+    const note = step.detail?.note
+    pop(
+      'Preparar relato para a ouvidoria',
+      '<div class="stack" id="susReport"><p>Revise as informações que você registrou e edite o relato antes de copiar. A HERA não envia o texto.</p>' +
+      susArea('Relato editável', 'report', draft, 8000) +
+      (note ? check('Incluir observação privada desta etapa', 'includeReportNote', false) +
+        '<div id="susReportNote" hidden>' + susArea('Observação opcional', 'reportNote', note) + '</div>' : '') +
+      '<button type="button" class="btn" id="copySusReport">Copiar texto</button><p role="status"></p>' +
+      '<p><a href="tel:136">Disque Saúde 136</a> · <a href="https://falabr.cgu.gov.br/" target="_blank" rel="noopener noreferrer">Fala.BR</a></p></div>',
+    )
+    const report = $('#susReport')
+    const optional = report.querySelector('[name=includeReportNote]')
+    if (optional) optional.onchange = () => { $('#susReportNote').hidden = !optional.checked }
+    $('#copySusReport').onclick = async () => {
+      const area = report.querySelector('[name=report]')
+      const extra = optional?.checked ? report.querySelector('[name=reportNote]').value.trim() : ''
+      const status = report.querySelector('[role=status]')
+      try {
+        await navigator.clipboard.writeText(area.value + (extra ? '\n\nObservação: ' + extra : ''))
+        status.textContent = 'Texto copiado.'
+      } catch {
+        area.focus()
+        area.select()
+        status.textContent = 'A cópia automática está indisponível. Copie o texto selecionado manualmente.'
+      }
+    }
+  } catch (e) {
+    toast(e.message)
+  }
+}
 function loadWaits(page = 1) {
   return susLoad(
     'waits?page=' + page,
@@ -778,6 +841,7 @@ function loadWaits(page = 1) {
                   '</p>' +
                   susStepDates(v) +
                   barrierButton(v.id) +
+                  susReportButton(v, true) +
                   (!v.closed && !v.attended
                     ? ['appointment', 'request', 'task']
                         .map((k, i) =>
