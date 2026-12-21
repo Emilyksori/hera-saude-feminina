@@ -78,8 +78,13 @@ it('documenta o parâmetro de anexo e exige sessão nas leituras privadas', asyn
   expect(spec.paths['/api/attachments/{id}'].get.parameters).toContainEqual(
     expect.objectContaining({ in: 'path', name: 'id', required: true }),
   )
-  for (const route of ['state', 'support', 'insights', 'attachments/' + randomUUID()])
-    expect((await send(route)).status).toBe(401)
+  for (const route of ['state', 'support', 'insights', 'attachments/' + randomUUID()]) {
+    const response = await app.inject({ url: '/api/' + route })
+    expect(response.statusCode).toBe(401)
+    expect(response.headers['cache-control']).toBe('no-store')
+    expect(response.headers['x-content-type-options']).toBe('nosniff')
+    expect(Object.keys(response.json())).toEqual(['error'])
+  }
 })
 it('conta vazia, CRUD, isolamento, concorrência e sessão', async () => {
   const a = fixture(),

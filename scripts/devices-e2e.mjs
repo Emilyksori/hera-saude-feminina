@@ -82,7 +82,8 @@ async function login(name, role) {
 }
 
 const fixtures = process.env.HERA_QA_FIXTURES || 'qa/fixtures/hera-devices/'
-await mkdir(fixtures, { recursive: true })
+const generatedVisors = dir + '/visores/'
+await mkdir(generatedVisors, { recursive: true })
 const p = await login('Jardim', 'USER')
 const click = (op, id) =>
   p
@@ -174,7 +175,7 @@ async function benchmark() {
       },
       { name, kind, lines, scale, skew },
     )
-    await writeFile(fixtures + name + '.png', Buffer.from(result.image, 'base64'))
+    await writeFile(generatedVisors + name + '.png', Buffer.from(result.image, 'base64'))
     for (const [key, v] of Object.entries(expected)) {
       const got = result.row[key] || ''
       results.push({
@@ -232,14 +233,14 @@ try {
   await p
     .locator('.dvFile')
     .last()
-    .setInputFiles(fixtures + 'pressao.png')
+    .setInputFiles(generatedVisors + 'pressao.png')
   await p.locator('.dvFrame canvas').waitFor()
   await click('cancel')
   assert.equal(await p.locator('.dvFrame canvas').count(), 0)
   await p
     .locator('.dvFile')
     .last()
-    .setInputFiles(fixtures + 'pressao.png')
+    .setInputFiles(generatedVisors + 'pressao.png')
   await p.locator('#dvAdjust:visible').waitFor()
   await snap('recorte')
   const before = sent

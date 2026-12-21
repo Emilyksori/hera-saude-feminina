@@ -1,0 +1,1398 @@
+[
+  {
+    "id": "CT-BUILD",
+    "requisito": "RNF-MAN-001",
+    "modulo": "Engenharia",
+    "titulo": "Build e análise estática",
+    "regra": "As verificações básicas devem concluir com Node 24.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Sanity",
+      "Regression"
+    ],
+    "tecnica": "Checklist",
+    "precondicoes": "Cópia local da revisão e dependências do lockfile.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Instalar pelo lockfile",
+      "Rodar setup, build, lint e typecheck"
+    ],
+    "esperado": "Todos os comandos concluem com saída zero.",
+    "automacao": [
+      "package.json"
+    ],
+    "execucao": "build",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-SMOKE",
+    "requisito": "RNF-DISP-001",
+    "modulo": "Infraestrutura",
+    "titulo": "Saúde e correspondência dos arquivos estáticos",
+    "regra": "Interface e API devem sinalizar disponibilidade.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Smoke"
+    ],
+    "tecnica": "Particionamento",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Conferir saúde da API e banco",
+      "Comparar bytes, MIME e presença de arquivos"
+    ],
+    "esperado": "API retorna ok e ativos correspondem à origem, inclusive OCR.",
+    "automacao": [
+      "scripts/verify.mjs"
+    ],
+    "execucao": "smoke-files",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-AUTH",
+    "requisito": "RF-AUTH-001",
+    "modulo": "Autenticação",
+    "titulo": "Sessão e recuperação de conta",
+    "regra": "Conta nasce vazia, recuperação usa token uma vez e sessões antigas são encerradas.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Security",
+      "Integration"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "API com PostgreSQL descartável e marcador test=true.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Cadastrar uma titular fictícia",
+      "Trocar sessão e redefinir senha em ambiente sem SMTP"
+    ],
+    "esperado": "Rotas privadas exigem sessão e tokens não se repetem.",
+    "automacao": [
+      "backend/tests/integration.test.ts"
+    ],
+    "execucao": "integration",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-AUTH-UI",
+    "requisito": "RF-AUTH-002",
+    "modulo": "Autenticação",
+    "titulo": "Entrada, onboarding e retorno de sessões",
+    "regra": "A entrada da titular e do acompanhante deve respeitar o perfil da conta.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Smoke",
+      "Functional"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Entrar no fluxo de cadastro",
+      "Gravar dados sintéticos e sair",
+      "Entrar novamente em perfis distintos"
+    ],
+    "esperado": "Dados próprios persistem e o acesso segue o papel.",
+    "automacao": [
+      "cypress/e2e/core.cy.js"
+    ],
+    "execucao": "smoke-core",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-AUTH-FORM",
+    "requisito": "RF-AUTH-003",
+    "modulo": "Autenticação",
+    "titulo": "Validações de formulário e expiração no navegador",
+    "regra": "Formato de e-mail, senha, duplicidade e mensagens devem guiar a usuária.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Exploratory"
+    ],
+    "tecnica": "Partições e limites",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Variar entradas ausentes, inválidas e duplicadas",
+      "Conferir exibir e ocultar senha",
+      "Expirar a sessão em ambiente isolado"
+    ],
+    "esperado": "Sem criação inválida e com mensagem acionável.",
+    "automacao": [],
+    "execucao": null,
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-SEG",
+    "requisito": "RNF-SEG-001",
+    "modulo": "Segurança",
+    "titulo": "Isolamento, propriedade, papel e origem",
+    "regra": "API valida sessão, titularidade e origem das gravações.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Security",
+      "Integration"
+    ],
+    "tecnica": "Tabela de decisão",
+    "precondicoes": "API com PostgreSQL descartável e marcador test=true.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Comparar acesso anônimo, titular, outra titular e acompanhante",
+      "Conferir proteção de anexo, revogação e origem"
+    ],
+    "esperado": "Somente o papel e a conta autorizados leem ou alteram dados.",
+    "automacao": [
+      "backend/tests/integration.test.ts",
+      "backend/tests/network.test.ts",
+      "backend/tests/devices.test.ts"
+    ],
+    "execucao": "integration",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-SEG-REVIEW",
+    "requisito": "RNF-SEG-002",
+    "modulo": "Segurança",
+    "titulo": "Dependências, segredos e controles defensivos",
+    "regra": "Dependências ou arquivos públicos não devem expor segredos ou dados privados.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Security"
+    ],
+    "tecnica": "Revisão estática",
+    "precondicoes": "Cópia local da revisão e dependências do lockfile.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Revisar inventário versionado e advisories",
+      "Inspecionar validação, headers e política de gravação"
+    ],
+    "esperado": "Achados e limites da verificação registrados.",
+    "automacao": [
+      "package-lock.json"
+    ],
+    "execucao": "security-review",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": false
+  },
+  {
+    "id": "CT-DASH",
+    "requisito": "RF-DASH-001",
+    "modulo": "Dashboard",
+    "titulo": "Preferências, modo Essencial e atalhos",
+    "regra": "A titular controla ordem e exibição; modos mantêm acesso a tarefas essenciais.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Accessibility"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Alterar atalhos e indicadores",
+      "Recarregar",
+      "Ativar Essencial e ampliar texto"
+    ],
+    "esperado": "Preferências persistem sem impedir acesso.",
+    "automacao": [
+      "scripts/experience-e2e.mjs"
+    ],
+    "execucao": "experience",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-CICLO",
+    "requisito": "RF-CICLO-001",
+    "modulo": "Ciclo",
+    "titulo": "Registro de fluxo, sintomas e reload",
+    "regra": "Dias da usuária são armazenados no calendário de São Paulo.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Regression"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Registrar dia de fluxo e sintomas",
+      "Reabrir calendário e histórico após login"
+    ],
+    "esperado": "Datas e sintomas reaparecem com o mesmo significado.",
+    "automacao": [
+      "cypress/e2e/core.cy.js"
+    ],
+    "execucao": "smoke-core",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-CICLO-EST",
+    "requisito": "RF-CICLO-002",
+    "modulo": "Ciclo",
+    "titulo": "Estimativas e história insuficiente",
+    "regra": "Estimativas não equivalem a diagnóstico; dados insuficientes não viram certeza.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Exploratory",
+      "Functional"
+    ],
+    "tecnica": "Partições",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Comparar conta vazia, ciclo irregular e histórico suficiente",
+      "Revisar aviso de estimativa e métodos disponíveis"
+    ],
+    "esperado": "Calendário preserva o histórico e comunica incerteza.",
+    "automacao": [],
+    "execucao": null,
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": false
+  },
+  {
+    "id": "CT-GEST",
+    "requisito": "RF-GEST-001",
+    "modulo": "Gestação",
+    "titulo": "Navegação e persistência de fase",
+    "regra": "A fase é informada e os campos adicionais pertencem à titular.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Integration"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Abrir configurações em conta fictícia.",
+      "Selecionar Gestação e aguardar a gravação.",
+      "Recarregar e abrir Pré-natal na aba da fase."
+    ],
+    "esperado": "A fase selecionada permanece após recarga e a seção correspondente fica disponível.",
+    "automacao": [
+      "cypress/e2e/qa-phases.cy.js"
+    ],
+    "execucao": "phases-retest",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-POS",
+    "requisito": "RF-POS-001",
+    "modulo": "Pós-parto",
+    "titulo": "Navegação e persistência de fase",
+    "regra": "A fase é informada e os campos adicionais pertencem à titular.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Integration"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Abrir configurações em conta fictícia.",
+      "Selecionar Pós-parto e aguardar a gravação.",
+      "Recarregar e abrir Recuperação na aba da fase."
+    ],
+    "esperado": "A fase selecionada permanece após recarga e a seção correspondente fica disponível.",
+    "automacao": [
+      "cypress/e2e/qa-phases.cy.js"
+    ],
+    "execucao": "phases-retest",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-MENO",
+    "requisito": "RF-MENO-001",
+    "modulo": "Climatério",
+    "titulo": "Navegação e persistência de fase",
+    "regra": "A fase é informada e os campos adicionais pertencem à titular.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Integration"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Abrir configurações em conta fictícia.",
+      "Selecionar Menopausa e aguardar a gravação.",
+      "Recarregar e abrir Sintomas na aba da fase."
+    ],
+    "esperado": "A fase selecionada permanece após recarga e a seção correspondente fica disponível.",
+    "automacao": [
+      "cypress/e2e/qa-phases.cy.js"
+    ],
+    "execucao": "phases-retest",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-FEEL",
+    "requisito": "RF-FEEL-001",
+    "modulo": "Feelings",
+    "titulo": "Seleção de personagens e histórico privado",
+    "regra": "A escolha atual alimenta o registro privado e admite interação equivalente por teclado.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Accessibility"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Usar gesto, setas e teclado",
+      "Registrar sentimentos e reler histórico"
+    ],
+    "esperado": "Personagem e rótulo correspondem à seleção e o histórico é preservado.",
+    "automacao": [
+      "scripts/experience-e2e.mjs"
+    ],
+    "execucao": "experience",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-CARE",
+    "requisito": "RF-CARE-001",
+    "modulo": "Care",
+    "titulo": "Episódios, filtros e comparação",
+    "regra": "Zero é distinto de ausente e a comparação mantém unidades e períodos válidos.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Regression"
+    ],
+    "tecnica": "Análise de limites",
+    "precondicoes": "API com PostgreSQL descartável e marcador test=true.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Exercitar intensidade 0 e 10, datas-limite e amostra vazia",
+      "Comparar séries equivalentes"
+    ],
+    "esperado": "Sem imputação e sem comparação de unidades incompatíveis.",
+    "automacao": [
+      "backend/tests/care.test.ts"
+    ],
+    "execucao": "unit",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-MAPA",
+    "requisito": "RF-CARE-002",
+    "modulo": "Care",
+    "titulo": "Regiões do mapa corporal e frequência",
+    "regra": "Lista textual e mapa sincronizam as regiões do episódio privado.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Accessibility"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Marcar regiões frontal e dorsal",
+      "Salvar e revisar a seleção"
+    ],
+    "esperado": "Regiões e frequência continuam vinculadas ao episódio.",
+    "automacao": [
+      "scripts/experience-e2e.mjs"
+    ],
+    "execucao": "experience",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-VISION",
+    "requisito": "RF-VISION-001",
+    "modulo": "Vision",
+    "titulo": "Exame, revisão e histórico",
+    "regra": "Revisão humana decide valores, anexos e texto salvos.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Functional",
+      "Regression"
+    ],
+    "tecnica": "Partições e limites",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Importar PDF textual, digitalizado e misto",
+      "Revisar, confirmar e reler",
+      "Conferir limites e ilegível"
+    ],
+    "esperado": "Somente resultados autorizados são gravados; o histórico preserva a origem.",
+    "automacao": [
+      "cypress/e2e/vision.cy.js"
+    ],
+    "execucao": "cypress:vision",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-OCR",
+    "requisito": "RF-VISION-002",
+    "modulo": "Vision",
+    "titulo": "OCR de JPEG sem metadados e recorte",
+    "regra": "Formato reconhecido pelo conteúdo, unidade e origem preservadas, confirmação antes de salvar.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Sanity",
+      "Compatibility"
+    ],
+    "tecnica": "Partições",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Importar foto sintética sem MIME/extensão",
+      "Rodar rotação e recorte",
+      "Conferir valores e ausência de escrita prévia"
+    ],
+    "esperado": "Revisão apresenta resultados corretos e nenhum dado é confirmado automaticamente.",
+    "automacao": [
+      "scripts/ocr-images-e2e.mjs"
+    ],
+    "execucao": "ocr-chromium",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-OCR-WK",
+    "requisito": "RNF-COMP-001",
+    "modulo": "Vision",
+    "titulo": "OCR em WebKit de laboratório",
+    "regra": "O fluxo deve ser reproduzível em outro motor com os mesmos oráculos.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Compatibility"
+    ],
+    "tecnica": "Comparação",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Repetir os cinco JPEGs com WebKit"
+    ],
+    "esperado": "Resultados e revisão correspondentes ao cenário; sem alegação de teste em iPhone.",
+    "automacao": [
+      "scripts/ocr-images-e2e.mjs"
+    ],
+    "execucao": "ocr-webkit-retest",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-DEV",
+    "requisito": "RF-DEV-001",
+    "modulo": "Devices",
+    "titulo": "Unidades, arquivos e leituras",
+    "regra": "Valores inválidos e duplicatas têm tratamento explícito; unidades nunca são inferidas silenciosamente.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Functional",
+      "Integration"
+    ],
+    "tecnica": "Equivalência e limites",
+    "precondicoes": "API com PostgreSQL descartável e marcador test=true.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Importar amostras CSV, XML e ZIP sintéticas",
+      "Exercitar vírgula, unidades, datas inválidas e duplicatas"
+    ],
+    "esperado": "Dados reconhecidos ficam sujeitos à revisão e são persistidos com unidade e origem.",
+    "automacao": [
+      "scripts/device.test.mjs",
+      "backend/tests/devices.test.ts"
+    ],
+    "execucao": "integration",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-DEV-UI",
+    "requisito": "RF-DEV-002",
+    "modulo": "Devices",
+    "titulo": "Cadastro, medição, histórico e painel",
+    "regra": "Dispositivo e medições podem ser revisados, editados e visualizados sem sincronização física.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Regression"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Cadastrar equipamento",
+      "Registrar e importar medições sintéticas",
+      "Comparar histórico e painel"
+    ],
+    "esperado": "Painel, filtros e histórico mostram a origem e dados autorizados.",
+    "automacao": [
+      "scripts/devices-e2e.mjs"
+    ],
+    "execucao": "devices-lab-retest",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-REDE",
+    "requisito": "RF-REDE-001",
+    "modulo": "Rede de apoio",
+    "titulo": "Consentimento, escopos e revogação",
+    "regra": "Acesso exige autorização por vínculo e escopo vigente.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Security",
+      "Integration"
+    ],
+    "tecnica": "Tabela de decisão",
+    "precondicoes": "API com PostgreSQL descartável e marcador test=true.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Convidar, aceitar e limitar escopos",
+      "Consultar em outra sessão",
+      "Revogar e consultar de novo"
+    ],
+    "esperado": "Dados fora do escopo ou após revogação ficam indisponíveis.",
+    "automacao": [
+      "backend/tests/network.test.ts",
+      "backend/tests/integration.test.ts"
+    ],
+    "execucao": "integration",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-APOIO",
+    "requisito": "RF-APOIO-001",
+    "modulo": "Acompanhante",
+    "titulo": "Portal e papéis de apoio",
+    "regra": "Vínculo e convite não dão acesso ao prontuário privado.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Security",
+      "Smoke"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Alternar titular e acompanhante",
+      "Compartilhar seleção mínima e revogar"
+    ],
+    "esperado": "Respostas e permissões são coerentes entre as duas sessões.",
+    "automacao": [
+      "cypress/e2e/core.cy.js"
+    ],
+    "execucao": "smoke-core",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-APOIO-GUIA",
+    "requisito": "RF-APOIO-002",
+    "modulo": "Acompanhante",
+    "titulo": "Guia, preferências e tipos de vínculo",
+    "regra": "Sugestões usam preferências compartilhadas e contexto do vínculo.",
+    "criticidade": "Média",
+    "prioridade": "P2",
+    "suites": [
+      "Functional",
+      "Exploratory"
+    ],
+    "tecnica": "Tabela de decisão",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Comparar vínculos familiar, amizade e parceria",
+      "Revisar preferências ausentes ou revogadas"
+    ],
+    "esperado": "Orientações e sugestões respeitam vínculo e permissão.",
+    "automacao": [],
+    "execucao": null,
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": false
+  },
+  {
+    "id": "CT-ALERTA",
+    "requisito": "RF-ALERTA-001",
+    "modulo": "HERA Alerta",
+    "titulo": "Treinamento sintético e acesso aos alertas",
+    "regra": "Alerta é ferramenta de simulação em laboratório com aceite e escopo.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Security",
+      "Integration"
+    ],
+    "tecnica": "Tabela de decisão",
+    "precondicoes": "API com PostgreSQL descartável e marcador test=true.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Verificar cenários, ausência de sinal e repetição",
+      "Testar permissão, expiração e revogação"
+    ],
+    "esperado": "Sem valor ou entrega para vínculo sem permissão; contexto de treinamento explícito.",
+    "automacao": [
+      "backend/tests/training.test.ts",
+      "backend/tests/network.test.ts"
+    ],
+    "execucao": "integration",
+    "implementacao": "SIMULADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-BLOOM",
+    "requisito": "RF-BLOOM-001",
+    "modulo": "Bloom",
+    "titulo": "Jardim, doações declaradas e evolução",
+    "regra": "Doação declarada é registro pessoal; cancelamento e empresas não recebem recompensa pessoal.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Integration"
+    ],
+    "tecnica": "Estados e limites",
+    "precondicoes": "API com PostgreSQL descartável e marcador test=true.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Criar jardim vazio",
+      "Aplicar declaração, cancelar, editar posição e reabrir",
+      "Tentar concorrência"
+    ],
+    "esperado": "Histórico e posições ficam consistentes sem transação financeira.",
+    "automacao": [
+      "backend/tests/bloom.test.ts"
+    ],
+    "execucao": "integration",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-BLOOM-UI",
+    "requisito": "RF-BLOOM-002",
+    "modulo": "Bloom",
+    "titulo": "Jardim responsivo e coleta municipal",
+    "regra": "Jardim e catálogo municipal mantêm as ações disponíveis em tema claro e escuro.",
+    "criticidade": "Média",
+    "prioridade": "P2",
+    "suites": [
+      "Functional",
+      "Compatibility"
+    ],
+    "tecnica": "Exploração guiada",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Abrir jardim, coleção e edição",
+      "Alternar cidade e tema",
+      "Conferir listas de coleta"
+    ],
+    "esperado": "A interface reflete a cidade escolhida e mantém registros anteriores.",
+    "automacao": [
+      "scripts/bloom-e2e.mjs"
+    ],
+    "execucao": "bloom-lab",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-SUS",
+    "requisito": "RF-SUS-001",
+    "modulo": "SUS",
+    "titulo": "Jornada, espera, catálogo e direitos",
+    "regra": "Datas são informadas e catálogo parcial não equivale a fila ou agendamento.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Regression"
+    ],
+    "tecnica": "Estados e partições",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Buscar município e negar localização",
+      "Criar jornada e etapas",
+      "Registrar retorno e arquivar"
+    ],
+    "esperado": "Espera e histórico seguem as datas; acesso oficial é distinguível.",
+    "automacao": [
+      "cypress/e2e/sus.cy.js"
+    ],
+    "execucao": "cypress:sus",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-BAR",
+    "requisito": "RF-SUS-002",
+    "modulo": "SUS",
+    "titulo": "Barreiras, dignidade e consentimento",
+    "regra": "Respostas são opcionais e permanecem privadas por padrão.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Security"
+    ],
+    "tecnica": "Tabela de decisão",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Criar duas barreiras, editar, excluir e retirar consentimento"
+    ],
+    "esperado": "Estado persistente com histórico e sem autorização implícita.",
+    "automacao": [
+      "cypress/e2e/barreiras.cy.js"
+    ],
+    "execucao": "cypress:barreiras",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-MED",
+    "requisito": "RF-MED-001",
+    "modulo": "Medicamentos",
+    "titulo": "Retiradas e legado",
+    "regra": "Horários e retiradas são registros informados; referências a receita não prescrevem.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Integration"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "API com PostgreSQL descartável e marcador test=true.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Salvar preferências e registro legado",
+      "Registrar retirada e novo login",
+      "Conferir outra conta"
+    ],
+    "esperado": "Histórico reaparece somente para a titular.",
+    "automacao": [
+      "backend/tests/integration.test.ts"
+    ],
+    "execucao": "integration",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-INS",
+    "requisito": "RF-INS-001",
+    "modulo": "Insights",
+    "titulo": "Consentimento, agregação e supressão",
+    "regra": "Gestão recebe somente agregados autorizados, inclusive supressão complementar.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Security",
+      "Integration"
+    ],
+    "tecnica": "Tabela de decisão e limites",
+    "precondicoes": "API com PostgreSQL descartável e marcador test=true.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Variar papéis, autorização, municípios e grupos no limite",
+      "Revogar contribuição"
+    ],
+    "esperado": "Grupos pequenos, complementos e contas privadas não são expostos.",
+    "automacao": [
+      "backend/tests/insights.test.ts",
+      "backend/tests/integration.test.ts"
+    ],
+    "execucao": "integration",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-INS-DEMO",
+    "requisito": "RF-INS-002",
+    "modulo": "Insights",
+    "titulo": "Painel sintético e relatórios",
+    "regra": "Demonstração é rotulada e independente da população privada.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Regression"
+    ],
+    "tecnica": "Equivalência",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Abrir painel demo e filtrar",
+      "Validar CSV, PNG, PDF e período vazio"
+    ],
+    "esperado": "Saída identifica fonte sintética e omite registros individuais.",
+    "automacao": [
+      "cypress/e2e/insights.cy.js"
+    ],
+    "execucao": "cypress:insights",
+    "implementacao": "SIMULADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-PDF",
+    "requisito": "RF-PDF-001",
+    "modulo": "Relatórios",
+    "titulo": "Passaporte baixado e minimizado",
+    "regra": "PDF inclui apenas dados escolhidos e legíveis, com origem e unidade.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Functional",
+      "Security"
+    ],
+    "tecnica": "Tabela de decisão",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Gerar PDF da consulta após revisão",
+      "Ler o texto extraído",
+      "Comparar itens marcados e desmarcados"
+    ],
+    "esperado": "Arquivo abre e contém somente os itens autorizados do cenário.",
+    "automacao": [
+      "cypress/e2e/vision.cy.js",
+      "cypress/e2e/sus.cy.js"
+    ],
+    "execucao": "cypress:vision",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-PDF-LAYOUT",
+    "requisito": "RF-PDF-002",
+    "modulo": "Relatórios",
+    "titulo": "Documento longo e inspeção visual",
+    "regra": "Formato A4 e paginação devem manter legibilidade em exportação longa.",
+    "criticidade": "Média",
+    "prioridade": "P2",
+    "suites": [
+      "Exploratory",
+      "Functional"
+    ],
+    "tecnica": "Valores-limite",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Gerar dados sintéticos extensos",
+      "Inspecionar páginas, títulos, unidades, acentos e margens"
+    ],
+    "esperado": "Sem sobreposição ou truncamento em páginas adicionais.",
+    "automacao": [],
+    "execucao": null,
+    "implementacao": "PARCIAL",
+    "elegivel": false
+  },
+  {
+    "id": "CT-PERFIL",
+    "requisito": "RF-PERFIL-001",
+    "modulo": "Perfil",
+    "titulo": "Configuração persistida por papel",
+    "regra": "Cidade, preferências e fases são privativas da conta.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Regression"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Editar preferências, sair e entrar",
+      "Comparar outro perfil"
+    ],
+    "esperado": "A nova sessão reflete os registros da própria conta.",
+    "automacao": [
+      "cypress/e2e/core.cy.js",
+      "scripts/final-private-e2e.mjs"
+    ],
+    "execucao": "smoke-core",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-AI-OFF",
+    "requisito": "RF-AI-001",
+    "modulo": "HERA AI",
+    "titulo": "Care por regras na indisponibilidade",
+    "regra": "Sem modelo, o Care permanece determinístico; dados dependem de seleção explícita.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Regression"
+    ],
+    "tecnica": "Falha de dependência",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Abrir Care sem Ollama",
+      "Revisar lista, gerar e levar seleção ao passaporte"
+    ],
+    "esperado": "Resumo mostra regras e exclui itens desmarcados.",
+    "automacao": [
+      "cypress/real/offline.cy.js"
+    ],
+    "execucao": "offline-retest",
+    "implementacao": "PARCIAL",
+    "elegivel": true
+  },
+  {
+    "id": "CT-CLIN",
+    "requisito": "RNF-CLIN-001",
+    "modulo": "Segurança das informações",
+    "titulo": "Conteúdo limitado e não clínico",
+    "regra": "A saída estruturada rejeita condutas, doses, urgência e fatos não fornecidos.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Security",
+      "Functional"
+    ],
+    "tecnica": "Tabela de decisão",
+    "precondicoes": "Cópia local da revisão e dependências do lockfile.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Usar saídas sintéticas ambíguas, chaves extras, conduta, urgência e valores inventados"
+    ],
+    "esperado": "O adaptador recusa saídas inválidas e mantém fallback seguro.",
+    "automacao": [
+      "backend/tests/ai.test.ts",
+      "backend/tests/care.test.ts"
+    ],
+    "execucao": "unit",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-CLIN-UX",
+    "requisito": "RNF-CLIN-002",
+    "modulo": "Segurança das informações",
+    "titulo": "Enunciados negados, históricos e ambíguos",
+    "regra": "Limites devem ser claros e texto livre não deve induzir diagnóstico nem prescrição.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Exploratory"
+    ],
+    "tecnica": "Experiência",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Ler telas de ciclo, cuidado e medicamentos",
+      "Comparar enunciados sintéticos negados, históricos e ambíguos"
+    ],
+    "esperado": "Interface distingue registro, orientação e simulação.",
+    "automacao": [],
+    "execucao": null,
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": false
+  },
+  {
+    "id": "CT-PWA",
+    "requisito": "RF-PWA-001",
+    "modulo": "PWA",
+    "titulo": "Manifesto, ícones e cache privado",
+    "regra": "A instalação usa manifesto; navegação privada não cria cache de sessão via SW.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Smoke",
+      "Security"
+    ],
+    "tecnica": "Inspeção de armazenamento",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Ler manifesto e ícones",
+      "Inspecionar Cache Storage com uma sessão sintética"
+    ],
+    "esperado": "Manifesto e ícones válidos sem persistência privada no cache observado.",
+    "automacao": [
+      "scripts/experience-e2e.mjs"
+    ],
+    "execucao": "experience",
+    "implementacao": "PARCIAL",
+    "elegivel": true
+  },
+  {
+    "id": "CT-MOBILE",
+    "requisito": "RNF-COMP-002",
+    "modulo": "Compatibilidade",
+    "titulo": "iPhone físico e tecnologias assistivas",
+    "regra": "Câmera, instalação, safe areas e leitor de tela exigem observação em dispositivo físico.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Compatibility",
+      "Accessibility"
+    ],
+    "tecnica": "Exploração guiada",
+    "precondicoes": "Safari em iPhone físico e ambiente isolado com HTTPS.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Importar foto, instalar PWA, ampliar e testar teclado/VoiceOver e orientação"
+    ],
+    "esperado": "Operações acessíveis sem cortar conteúdo ou salvar sem revisão.",
+    "automacao": [],
+    "execucao": null,
+    "implementacao": "PARCIAL",
+    "elegivel": false
+  },
+  {
+    "id": "CT-ACC",
+    "requisito": "RNF-ACC-001",
+    "modulo": "Acessibilidade",
+    "titulo": "axe, teclado, foco e movimento reduzido",
+    "regra": "Fluxos essenciais preservam foco, legibilidade e alternativas de interação.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Accessibility"
+    ],
+    "tecnica": "Verificação baseada em critérios",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Auditar as superfícies selecionadas com axe",
+      "Usar teclado, ver foco e animação reduzida"
+    ],
+    "esperado": "Sem violação automática nas regras executadas e sem bloqueio de teclado no roteiro.",
+    "automacao": [
+      "scripts/experience-e2e.mjs"
+    ],
+    "execucao": "experience",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-LAYOUT",
+    "requisito": "RNF-ACC-002",
+    "modulo": "Responsividade",
+    "titulo": "Paletas, modos e larguras representativas",
+    "regra": "Texto e controles devem caber com temas e tamanhos distintos.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Accessibility",
+      "Compatibility"
+    ],
+    "tecnica": "Cobertura combinatória",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Variar 320–1440 px, temas e aparências no cenário Experience",
+      "Verificar overflow e contraste"
+    ],
+    "esperado": "Layout utilizável nas combinações exercitadas.",
+    "automacao": [
+      "scripts/experience-e2e.mjs"
+    ],
+    "execucao": "experience",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-LAYOUT-EXT",
+    "requisito": "RNF-COMP-003",
+    "modulo": "Compatibilidade",
+    "titulo": "Firefox, Edge e extremos complementares",
+    "regra": "Larguras extras devem manter a entrada utilizável em Electron e Firefox.",
+    "criticidade": "Média",
+    "prioridade": "P2",
+    "suites": [
+      "Compatibility"
+    ],
+    "tecnica": "Cobertura combinatória",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Amostrar 375 e 1920 px em Electron e Firefox.",
+      "Testar entrada, campos e overflow."
+    ],
+    "esperado": "Controles e texto permanecem utilizáveis.",
+    "automacao": [
+      "cypress/e2e/qa-compat.cy.js"
+    ],
+    "execucao": "compat-electron",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-PERF",
+    "requisito": "RNF-PERF-001",
+    "modulo": "Desempenho",
+    "titulo": "Cálculo de indicadores com população sintética",
+    "regra": "Benchmarks documentam amostra, latência e memória em ambiente controlado.",
+    "criticidade": "Média",
+    "prioridade": "P2",
+    "suites": [
+      "Performance"
+    ],
+    "tecnica": "Benchmark",
+    "precondicoes": "Cópia local da revisão e dependências do lockfile.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Executar gerador de 10.000 participantes",
+      "Medir mediana e p95 com 20 repetições"
+    ],
+    "esperado": "Medições e ambiente registrados, sem extrapolação para produção.",
+    "automacao": [
+      "scripts/benchmark-insights.mjs"
+    ],
+    "execucao": "perf-insights",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-WEBPERF",
+    "requisito": "RNF-PERF-002",
+    "modulo": "Desempenho",
+    "titulo": "Carregamento e estabilidade visual em laboratório",
+    "regra": "Medições LCP, CLS e latência caracterizam o carregamento observado.",
+    "criticidade": "Média",
+    "prioridade": "P2",
+    "suites": [
+      "Performance"
+    ],
+    "tecnica": "Amostragem",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Medir navegação fria em Chromium",
+      "Registrar recursos, LCP e CLS"
+    ],
+    "esperado": "Amostras e indisponibilidade de métricas são explicitadas.",
+    "automacao": [
+      "qa/web-vitals.mjs"
+    ],
+    "execucao": "web-vitals",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-PERSIST",
+    "requisito": "RNF-INT-001",
+    "modulo": "Persistência",
+    "titulo": "Sessão e releitura dos registros",
+    "regra": "Novo login conserva documentos, fase, medições e edição do OCR.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Integration",
+      "Regression"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "API com PostgreSQL descartável e marcador test=true.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Gravar fixture sintética",
+      "Reler na sessão e após novo login"
+    ],
+    "esperado": "Valores e autorização são preservados no PostgreSQL.",
+    "automacao": [
+      "scripts/persistence.mjs"
+    ],
+    "execucao": "persistence-restart",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-RESTORE",
+    "requisito": "RNF-INT-002",
+    "modulo": "Recuperação",
+    "titulo": "Backup e restauração em banco vazio",
+    "regra": "Dump sintético restaurado deve conservar as migrations e os dados de domínio.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Integration",
+      "Regression"
+    ],
+    "tecnica": "Recuperação",
+    "precondicoes": "API com PostgreSQL descartável e marcador test=true.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Gerar dump customizado",
+      "Verificar inventário e SHA-256",
+      "Restaurar em outro banco e comparar dados"
+    ],
+    "esperado": "Conteúdo e histórico de migrations coincidem.",
+    "automacao": [
+      "qa/restore-local.sh"
+    ],
+    "execucao": "restore",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-PROD",
+    "requisito": "RNF-DISP-002",
+    "modulo": "Produção",
+    "titulo": "Disponibilidade do domínio informado",
+    "regra": "Hostname solicitado precisa resolver e responder por HTTPS antes dos demais smokes.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Smoke"
+    ],
+    "tecnica": "Pré-condição de ambiente",
+    "precondicoes": "Acesso a DNS e HTTPS público, somente leitura.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Resolver herasaude.tech",
+      "Solicitar /healthz sem escrita"
+    ],
+    "esperado": "Hostname resolve e retorna HTTP 200 com TLS válido.",
+    "automacao": [
+      "curl"
+    ],
+    "execucao": "prod",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  },
+  {
+    "id": "CT-PROD-OCR",
+    "requisito": "RF-VISION-003",
+    "modulo": "Produção",
+    "titulo": "Limitação de OCR no ambiente publicado",
+    "regra": "Sem alvo disponível ou autorização para escrita, diagnóstico fica pendente.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Sanity",
+      "Compatibility"
+    ],
+    "tecnica": "Equivalência",
+    "precondicoes": "Ambiente publicado acessível, sessão demonstrativa e somente revisão sem gravação.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Abrir revisão de foto sintética",
+      "Conferir recursos locais e saída",
+      "Cancelar"
+    ],
+    "esperado": "Documento não é gravado e a limitação fica caracterizada.",
+    "automacao": [],
+    "execucao": null,
+    "implementacao": "PARCIAL",
+    "elegivel": false
+  },
+  {
+    "id": "CT-SYNC",
+    "requisito": "RF-DEV-003",
+    "modulo": "Devices",
+    "titulo": "Sincronização física contínua",
+    "regra": "Importação de arquivos e simulador são as opções observadas no baseline.",
+    "criticidade": "Baixa",
+    "prioridade": "P3",
+    "suites": [
+      "Functional"
+    ],
+    "tecnica": "Inspeção",
+    "precondicoes": "Cópia local da revisão e dependências do lockfile.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "passos": [
+      "Revisar inventário de integrações"
+    ],
+    "esperado": "Sincronização nativa fica fora do escopo.",
+    "automacao": [],
+    "execucao": null,
+    "implementacao": "PLANEJADO",
+    "elegivel": false
+  },
+  {
+    "id": "CT-FASE-NAV",
+    "requisito": "RF-PERFIL-002",
+    "modulo": "Perfil",
+    "titulo": "Rótulo da fase na navegação principal",
+    "regra": "A documentação do Experience define a segunda aba pelo nome da fase atual.",
+    "criticidade": "Média",
+    "prioridade": "P2",
+    "suites": [
+      "Functional",
+      "Exploratory"
+    ],
+    "tecnica": "Transição de estados",
+    "precondicoes": "Titular sintética autenticada no ambiente local.",
+    "massa": "Conta criada e removida pelo helper de Cypress.",
+    "passos": [
+      "Abrir configurações e escolher Gestação, Pós-parto ou Menopausa.",
+      "Conferir o rótulo da segunda aba antes de abrir a jornada."
+    ],
+    "esperado": "A navegação apresenta a fase selecionada.",
+    "automacao": [],
+    "execucao": null,
+    "implementacao": "PARCIAL",
+    "elegivel": true
+  },
+  {
+    "id": "CT-PROD-SMOKE",
+    "requisito": "RNF-DISP-003",
+    "modulo": "Produção",
+    "titulo": "Operação no domínio publicado",
+    "regra": "O alvo publicado deve abrir rotas, navegação e recursos essenciais com HTTPS.",
+    "criticidade": "Crítica",
+    "prioridade": "P0",
+    "suites": [
+      "Smoke",
+      "Compatibility"
+    ],
+    "tecnica": "Checklist",
+    "precondicoes": "DNS do hostname solicitado, HTTPS e conta demonstrativa autorizada.",
+    "massa": "Conta demonstrativa, sem dados reais nem gravação de registros.",
+    "passos": [
+      "Verificar HTTPS, headers, API, favicon e manifesto.",
+      "Abrir as telas principais com as contas demonstrativas em leitura.",
+      "Inspecionar cache e service worker."
+    ],
+    "esperado": "O alvo permanece disponível e mostra somente conteúdo autorizado.",
+    "automacao": [],
+    "execucao": null,
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true
+  }
+]

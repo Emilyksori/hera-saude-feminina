@@ -14,7 +14,7 @@ const open = () => {
 it('INS · visão geral, teclado, mapa e seleção de município', () => {
   open()
   cy.window().then((w) =>
-    cy.writeFile('qa/evidencias/hera-insights/carregamento.json', {
+    cy.writeFile(Cypress.config('screenshotsFolder') + '/insights-carregamento.json', {
       ambiente: 'Cypress Electron · demo · 1250px',
       ateMapaMs: Math.round(w.performance.now()),
       recursos: w.performance

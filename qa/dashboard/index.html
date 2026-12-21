@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HERA Quality Assurance</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-content">
+      <h1>HERA <span>Quality Assurance</span></h1>
+      <nav aria-label="Painel"><a href="#resultados">Resultados</a><a href="#casos">Casos</a><a href="#medicoes">Medições</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section aria-labelledby="run-heading" class="overview">
+      <div>
+        <h2 id="run-heading">Avaliação da release</h2>
+        <p id="run-meta" role="status">Carregando a execução…</p>
+      </div>
+      <div id="gate" class="gate"></div>
+    </section>
+    <section aria-label="Indicadores principais" class="kpis" id="kpis"></section>
+    <section id="resultados" aria-labelledby="results-heading">
+      <h2 id="results-heading">Resultados por categoria</h2>
+      <div class="panels" id="groups"></div>
+    </section>
+    <section id="casos" aria-labelledby="cases-heading">
+      <div class="section-head">
+        <h2 id="cases-heading">Casos de teste</h2>
+        <div><label for="status">Resultado</label> <select id="status"><option value="">Todos</option><option>PASS</option><option>FAIL</option><option>BLOCKED</option><option>NOT RUN</option><option>SKIPPED</option><option>NOT APPLICABLE</option></select></div>
+      </div>
+      <div class="table-scroll" tabindex="0" aria-label="Tabela de casos">
+        <table><thead><tr><th scope="col">Caso</th><th scope="col">Módulo</th><th scope="col">Título</th><th scope="col">Resultado</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+      <p id="filtered-count" role="status"></p>
+    </section>
+    <section id="medicoes" aria-labelledby="measures-heading">
+      <h2 id="measures-heading">Medições e limitações</h2>
+      <div class="panels" id="measures"></div>
+    </section>
+  </main>
+</body>
+</html>

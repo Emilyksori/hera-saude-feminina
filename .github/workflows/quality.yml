@@ -1,0 +1,74 @@
+name: HERA quality
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_DB: hera_quality_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:55462:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d hera_quality_test"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      QA_RESULTS: qa/evidencias/hera-quality-assurance/ci
+      HERA_TEST: '1'
+      SMTP_URL: ''
+      MAIL_FROM: ''
+      CARE_LOCAL_AI: 'false'
+      ALLOW_REMOTE_AI: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run setup
+      - run: npm run build
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: |
+          set -o pipefail
+          mkdir -p "$QA_RESULTS/automacao"
+          npm test | tee "$QA_RESULTS/automacao/unit.log"
+      - name: Migrations e integração
+        env:
+          DATABASE_URL: postgresql://postgres@127.0.0.1:55462/hera_quality_test
+          NODE_ENV: test
+        run: |
+          set -o pipefail
+          npm run migrate | tee "$QA_RESULTS/automacao/migrate.log"
+          npm run test:integration | tee "$QA_RESULTS/automacao/integration.log"
+      - run: npx --no-install cypress install
+      - name: Smoke de navegador
+        env:
+          DATABASE_URL: postgresql://postgres@127.0.0.1:55462/hera_experience_test
+          HERA_QA_SMOKE_ONLY: '1'
+        run: |
+          docker exec "${{ job.services.postgres.id }}" createdb -U postgres hera_experience_test
+          npm run migrate
+          bash qa/run-browser.sh "$QA_RESULTS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-qa-results
+          path: |
+            qa/evidencias/hera-quality-assurance/ci/automacao/*.log
+            qa/evidencias/hera-quality-assurance/ci/browser-results.tsv
+            qa/evidencias/hera-quality-assurance/ci/navegador/*.xml
+            qa/evidencias/hera-quality-assurance/ci/navegador/**/screenshots/*.png
+          if-no-files-found: ignore
+          retention-days: 7
