@@ -25,3 +25,10 @@ A pedido da usuária, foram cadastradas em produção as contas sintéticas vazi
 ## Conteúdo de demonstração
 
 Na VPS, foram gravadas preferências e metas de bem-estar das duas contas e três metas não clínicas no Bloom de Emily. As gravações foram conferidas pelo acesso autenticado. O histórico clínico sintético completo permaneceu no PostgreSQL isolado do notebook. A prévia local em `http://127.0.0.1:3529` passou no cenário Playwright de login, compartilhamento e jardim em 360 e 390 px.
+
+## 21/12/2026 · Publicação da correção de OCR
+
+- Às 10h04 de São Paulo, `/opt/hera/current` passou de `e3cafcf` para `e9d4e09`, commit `e9d4e09dffa1b8df35f24cb1907d3298b9018512` confirmado na branch remota `redesign-v2`. As imagens `linux/amd64` foram preparadas no notebook e publicadas com os scripts de `deploy/`. O manifesto foi verificado nas duas pontas.
+- Backup privado em `/opt/hera/backups/20261221T130234Z-final-pre-e9d4e09` com escritas interrompidas. Inventário, leitura integral do dump e SHA-256 passaram. Um dump sintético separado foi restaurado em banco local isolado. As 12 migrations tiveram os mesmos checksums antes e depois. As imagens anteriores ficaram disponíveis para a reversão, que não foi necessária.
+- Build, testes, lint, typecheck e 102 integrações passaram. HTTPS, redirecionamento, health checks, integridade dos arquivos servidos e certificado público foram conferidos. Em Chromium a 390 px na origem pública, passaram os cinco JPEGs sintéticos de pressão, glicose, temperatura, oximetria e laudo. A revisão estava desmarcada por padrão e a sessão de demonstração terminou sem gravar medições ou laudos. A captura por câmera física não foi ensaiada.
+- Amostra final com 1.257 MiB de RAM disponível, 36 GiB livres em disco, swap sem uso e zero reinícios nos quatro contêineres. Banco, volumes, credenciais e HTTPS preservados. Nenhuma conta excluída. Nenhum commit ou push feito.
