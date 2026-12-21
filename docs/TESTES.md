@@ -383,3 +383,23 @@ HERA_TEST_ORIGIN=http://127.0.0.1:3520 node scripts/final-private-e2e.mjs
 ```
 
 O segundo script confirma `/api/health/db` antes de registrar a conta sintética. Para salvar capturas do primeiro, configure `HERA14_EVIDENCE=qa/evidencias/hera-etapa-14`. Consulte o [resultado da etapa](PROGRESSO_ETAPA_14.md) e a [galeria](../qa/evidencias/hera-etapa-14/index.html).
+
+## Regressão de OCR no navegador
+
+Em 21/12/2026, a versão anterior carregou o motor local no Chromium, mas o fluxo Devices recusou um JPEG válido sem MIME e o Vision recusou o mesmo arquivo sem extensão. A importação corrigida identifica o formato pelo conteúdo e usa o decodificador de imagem do navegador quando `createImageBitmap` está indisponível.
+
+O roteiro abaixo exige o marcador `test: true` em um ambiente isolado. Ele gera cinco JPEGs individuais, carrega os arquivos pelos seletores da interface e confere o texto e os campos propostos na revisão. A foto de glicose passa por rotação, recorte e releitura. O roteiro também confirma que as propostas permanecem sem gravação até a revisão.
+
+```sh
+HERA_OCR_ORIGIN=http://127.0.0.1:3629 node scripts/ocr-images-e2e.mjs
+```
+
+| Imagem sintética | Resultado conferido na revisão |
+| --- | --- |
+| Pressão | 120/80 mmHg, pulso 72 bpm |
+| Glicose no aparelho | 98 mg/dL |
+| Temperatura | 36,7 °C |
+| Oxímetro | SpO₂ 98%, pulso 74 bpm apresentado separadamente |
+| Laudo | Glicose 92 mg/dL, colesterol total 178 mg/dL e hemoglobina 13,4 g/dL |
+
+Os cinco casos passaram no Chromium em desenvolvimento, inclusive com o decodificador alternativo forçado, e no Chromium e WebKit com o frontend do Dockerfile de produção atrás do Caddy em HTTPS local. Foram conferidos o worker local, os modelos português e inglês, o tipo MIME do WASM, a CSP e `nosniff`. A composição de produção passou no validador com configuração sintética. Também passaram os seis cenários do Cypress Vision, build, testes, lint e typecheck. A captura pela câmera física do celular fica pendente.

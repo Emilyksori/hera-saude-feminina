@@ -55,7 +55,7 @@ export function scanner({ box, signal, photo }) {
   const reset = () => {
     revision++
     job?.abort()
-    image?.close()
+    image?.close?.()
     image = null
     angle = 0
     canvas.width = 0
@@ -77,25 +77,28 @@ export function scanner({ box, signal, photo }) {
         if (!file) return
         reset()
         const current = revision
-        if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 8000000) {
+        if (!file.size || file.size > 8000000) {
           status.textContent = 'Escolha JPEG, PNG ou WebP até 8 MB.'
           return
         }
         try {
-          const bitmap = await createImageBitmap(file)
+          const bitmap = await VisionReader.decodeImage(file, await VisionReader.format(file))
           if (current !== revision) {
-            bitmap.close()
+            bitmap.close?.()
             return
           }
-          if (bitmap.width * bitmap.height > 32000000) {
-            bitmap.close()
+          if (bitmap.width * bitmap.height > 32000000 || Math.min(bitmap.width, bitmap.height) < 32) {
+            bitmap.close?.()
             throw Error()
           }
           image = bitmap
           controls.hidden = false
           draw()
-        } catch {
-          status.textContent = 'Imagem incompatível. Repita a captura ou registre manualmente.'
+        } catch (error) {
+          if (current === revision)
+            status.textContent = /^Formato /.test(error.message)
+              ? error.message
+              : 'Imagem incompatível. Repita a captura ou registre manualmente.'
         }
       }),
   )
@@ -109,22 +112,28 @@ export function scanner({ box, signal, photo }) {
     if (op !== 'ocr' || !image) return
     job = new AbortController()
     const current = revision
-    box.querySelectorAll('input,select,button:not([data-dv=cancel])').forEach((e) => (e.disabled = true))
+    const locked = box.querySelectorAll('input,select,button:not([data-dv=cancel])')
+    locked.forEach((e) => (e.disabled = true))
     status.textContent = 'Preparando imagem…'
     let text = ''
     try {
       const blob = await new Promise((resolve) => canvas.toBlob(resolve))
       if (current !== revision) return
+      if (!blob) throw Error('A prévia não pôde ser lida. Ajuste o recorte ou escolha outra foto.')
       const [p] = await VisionReader.read(
         [new File([blob], 'visor.png', { type: 'image/png' })],
         job.signal,
         (_, n, t) => {
           if (current === revision) status.textContent = t + ' ' + Math.round(n * 100) + '%'
         },
+        { align: false },
       )
       text = p.text
-    } catch {
+    } catch (error) {
       if (current !== revision) return
+      status.textContent = error.message
+      locked.forEach((e) => (e.disabled = false))
+      return
     }
     if (current !== revision) return
     const row = extract(kind.value, text)
@@ -132,12 +141,16 @@ export function scanner({ box, signal, photo }) {
     ref.width = canvas.width
     ref.height = canvas.height
     ref.getContext('2d').drawImage(canvas, 0, 0)
-    reset()
+    locked.forEach((e) => (e.disabled = false))
+    status.textContent = text.trim()
+      ? 'Leitura concluída. Confira o resultado ou ajuste a foto.'
+      : 'Nenhum texto reconhecido. Ajuste o recorte ou preencha a medição manualmente.'
     photo(row, {
       canvas: ref,
+      text,
       repeat: () => {
         dlg.close()
-        box.querySelector('input[capture]').focus()
+        box.querySelector('[data-dv=ocr]').focus()
       },
     })
   }

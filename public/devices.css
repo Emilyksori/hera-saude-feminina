@@ -146,6 +146,9 @@
   width: 1px;
   height: 1px;
 }
+#dvAdjust[hidden] {
+  display: none;
+}
 .dvFrame {
   display: grid;
   place-items: center;

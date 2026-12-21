@@ -111,14 +111,38 @@ const VisionReader = (() => {
           : /^RIFF....WEBP/s.test(header)
             ? 'webp'
             : ''
-    const ext = file.name.toLowerCase().split('.').pop().replace(/^jpg$/, 'jpeg')
+    const declared = file.type.toLowerCase().replace(/^image\/jpg$/, 'image/jpeg')
     if (
       !type ||
-      ext !== type ||
-      (file.type && file.type !== (type === 'pdf' ? 'application/pdf' : 'image/' + type))
+      (declared &&
+        declared !== 'application/octet-stream' &&
+        declared !== (type === 'pdf' ? 'application/pdf' : 'image/' + type))
     )
       throw Error('Formato ou conteúdo inválido. Use JPG, PNG, WEBP ou PDF.')
     return type
+  }
+  async function decodeImage(file, type) {
+    if (type === 'pdf') throw Error('Formato inválido. Escolha uma imagem JPEG, PNG ou WebP.')
+    const blob = new Blob([file], { type: 'image/' + type })
+    if (typeof createImageBitmap === 'function') {
+      try {
+        return await createImageBitmap(blob, { imageOrientation: 'from-image' })
+      } catch {
+        // Alguns navegadores móveis só decodificam a foto em um elemento de imagem.
+      }
+    }
+    const url = URL.createObjectURL(blob)
+    try {
+      const image = new Image()
+      await new Promise((resolve, reject) => {
+        image.onload = resolve
+        image.onerror = () => reject(Error('Formato de imagem incompatível com este navegador.'))
+        image.src = url
+      })
+      return image
+    } finally {
+      URL.revokeObjectURL(url)
+    }
   }
   function textLines(items) {
     const rows = []
@@ -145,19 +169,19 @@ const VisionReader = (() => {
     if (window.Tesseract) return Promise.resolve()
     return new Promise((resolve, reject) => {
       const script = document.createElement('script')
-      script.src = 'ocr/tesseract.min.js'
+      script.src = base + 'tesseract.min.js'
       script.onload = resolve
       script.onerror = reject
       document.head.append(script)
     })
   }
-  const base = new URL('ocr/', location.href).href
-  async function read(files, signal, progress, turn = 0) {
+  const base = new URL('/ocr/', location.origin).href
+  async function read(files, signal, progress, { turn = 0, align = true } = {}) {
     if (!files.length || files.some((f) => !f.size) || files.reduce((n, f) => n + f.size, 0) > maxBytes)
       throw Error('Escolha arquivos não vazios de até 12 MB no total.')
     if (files.length > maxPages) throw Error('Escolha até 8 páginas por vez.')
     const formats = await Promise.all(files.map(format))
-    let worker, task, timer, loading
+    let worker, task, timer, loading, failRecognition
     const pages = []
     function cancel() {
       if (worker) worker.terminate()
@@ -173,12 +197,16 @@ const VisionReader = (() => {
     }
     signal.addEventListener('abort', cancel, { once: true })
     async function recognize(c) {
-      await loadOCR()
-      signal.throwIfAborted()
-      const timeout = new Promise((_, reject) => {
+      let abort
+      const interrupted = new Promise((_, reject) => {
+        failRecognition = reject
+        abort = () => reject(signal.reason)
+        signal.addEventListener('abort', abort, { once: true })
         timer = setTimeout(() => reject(Error('Tempo de leitura excedido.')), 60000)
       })
       try {
+        await Promise.race([loadOCR(), interrupted])
+        signal.throwIfAborted()
         loading ??= Tesseract.createWorker('por+eng', 1, {
           workerPath: base + 'worker.min.js',
           workerBlobURL: false,
@@ -186,14 +214,22 @@ const VisionReader = (() => {
           langPath: base,
           gzip: false,
           cacheMethod: 'none',
+          errorHandler: () =>
+            failRecognition?.(Error('Leitor local indisponível. Reabra a leitura ou digite os dados.')),
           logger: (m) => {
             if (m.status === 'recognizing text') progress(pages.length, m.progress, 'Reconhecendo texto')
           },
         })
-        worker ??= await Promise.race([loading, timeout])
+        worker ??= await Promise.race([loading, interrupted])
         signal.throwIfAborted()
-        return (await Promise.race([worker.recognize(c), timeout])).data
+        return (await Promise.race([worker.recognize(c), interrupted])).data
+      } catch (error) {
+        signal.throwIfAborted()
+        if (error instanceof Error && /^(?:Tempo |Leitor local )/.test(error.message)) throw error
+        throw Error('Leitor local indisponível. Reabra a leitura ou digite os dados.', { cause: error })
       } finally {
+        failRecognition = null
+        signal.removeEventListener('abort', abort)
         clearTimeout(timer)
       }
     }
@@ -206,7 +242,7 @@ const VisionReader = (() => {
       if (!native.trim()) {
         origin = 'OCR'
         c = rotate(c, turn)
-        angle = turn ? 0 : tilt(c)
+        angle = align && !turn ? tilt(c) : 0
         c = rotate(c, angle)
         const { out, blank, weak } = enhance(c)
         const data = blank ? {} : await recognize(out)
@@ -255,7 +291,7 @@ const VisionReader = (() => {
           task = null
         } else {
           if (pages.length >= maxPages) throw Error('Escolha até 8 páginas por vez.')
-          const im = await createImageBitmap(file, { imageOrientation: 'from-image' })
+          const im = await decodeImage(file, formats[i])
           try {
             if (im.width * im.height > 48000000 || Math.min(im.width, im.height) < 32)
               throw Error('Dimensões de imagem inválidas.')
@@ -264,7 +300,7 @@ const VisionReader = (() => {
             c.getContext('2d').drawImage(im, 0, 0, c.width, c.height)
             await process(c)
           } finally {
-            im.close()
+            im.close?.()
           }
         }
       }
@@ -276,5 +312,5 @@ const VisionReader = (() => {
       cancel()
     }
   }
-  return { read, format, tilt }
+  return { read, format, decodeImage, tilt }
 })()

@@ -36,6 +36,7 @@ async function imageInput(el) {
   if (el) {
     if (!el.files.length) return
     visionFiles = Array.from(el.files)
+    visionTurn = 0
   } else visionTurn = (visionTurn + 90) % 360
   visionJob?.abort()
   const job = (visionJob = new AbortController())
@@ -55,14 +56,14 @@ async function imageInput(el) {
         else bar.removeAttribute('value')
         $('#reading p').textContent = label + ' · página ' + (label === 'Página pronta' ? n : n + 1)
       },
-      visionTurn,
+      { turn: visionTurn },
     )
     if (job.signal.aborted || !dlg.open) return
     visionPages = pages
     reviewPhoto()
   } catch (err) {
     if (job.signal.aborted || !dlg.open) return
-    const message = /^(Escolha |Formato |Dimensões |Texto |Tempo )/.test(err.message)
+    const message = /^(Escolha |Formato |Dimensões |Texto |Tempo |Leitor local )/.test(err.message)
       ? err.message
       : 'Tente uma imagem mais nítida ou um PDF válido e sem senha.'
     pop(
@@ -235,6 +236,7 @@ function reviewPhoto(index = -1) {
           (visionPages.some((p) => p.origin === 'OCR')
             ? link('Girar fotos 90° e ler de novo', 'imageInput()')
             : '') +
+          link('Escolher outro arquivo', 'captureDoc()') +
           '<div class="soft" role="status"><b>' +
           results.length +
           ' resultado' +

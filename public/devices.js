@@ -324,11 +324,12 @@ function record(g, save, r = {}, photo) {
       field('Observação privada', 'note', r.note, 'text', 'maxlength="450"') +
       (scan
         ? '<label class="row"><input name="reviewed" type="checkbox" required>Conferi valor, unidade e horário no aparelho.</label>' +
-          action('Fotografar novamente', 'again')
+          action('Voltar à foto e ao recorte', 'again')
         : '') +
       (editing ? '<small>O histórico da correção será preservado.</small>' : ''),
     editing ? 'Confirmar correção' : 'Confirmar medição',
     async (x) => {
+      if (scan && !x.reviewed) throw Error('Confira os dados do visor antes de salvar.')
       const k = x.indicator || code
       const row = Object.fromEntries(
         privateFields.filter((key) => r[key] != null).map((key) => [key, r[key]]),
@@ -442,7 +443,14 @@ function record(g, save, r = {}, photo) {
       'Pulso sugerido · ' + r.heart + ' bpm. Registre separadamente após conferir.'
   }
   if (scan) {
-    f.querySelector('.dvReview').append(photo.canvas)
+    const preview = f.querySelector('.dvReview')
+    preview.append(photo.canvas)
+    if (photo.text.trim()) {
+      const details = document.createElement('details')
+      details.innerHTML = '<summary>Texto lido do visor</summary><p></p>'
+      details.querySelector('p').textContent = photo.text.trim()
+      preview.append(details)
+    }
     f.querySelector('[data-dv=again]').onclick = photo.repeat
     dlg.addEventListener(
       'close',
