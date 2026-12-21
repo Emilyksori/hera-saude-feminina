@@ -74,26 +74,7 @@ A porta 11434 escuta somente em `127.0.0.1`. Processos locais ainda podem acess�
 4. O servidor limita o retorno a 64 KiB e confere modelo, término, ausência de ferramentas e estrutura JSON. A validação independente das frases exige as chaves previstas e os marcadores exatos. Só então a HERA substitui os marcadores pelos dados calculados, inclui registros e perguntas e identifica a origem. O texto editado posteriormente pela usuária não passa por validação factual.
 5. Sem dados não há geração. Para explicar padrões, são necessários dois dias de diário, um par observado na mesma data ou resultados comparáveis. Dados insuficientes, indisponibilidade, limite interno, ocupação, timeout e saída inválida usam o resumo por regras. Cancelamento descarta o retorno. Falhas de sessão, seleção ou autorização e o limite HTTP impedem a operação. Nada é salvo na conta. Não há migration nova.
 
-## Benchmark local de 19/12/2026
-
-[Sete execuções e textos sintéticos](../qa/evidencias/hera-ai/benchmark-19.json) · [Ollama ps](../qa/evidencias/hera-ai/gpu.txt) · [script](../scripts/benchmark-ai.mjs) · [rodada anterior de 18/12](../qa/evidencias/hera-ai/benchmark.json)
-
-| Medida | Resultado |
-| --- | --- |
-| Carregamento inicial reportado pelo Ollama | 2.993,15 ms |
-| Primeira resposta completa, incluindo carga | 6.305,52 ms |
-| Mediana das seis respostas seguintes | 4.048,34 ms |
-| Mediana da taxa de geração, sete respostas | 61,58 tokens/s |
-| RAM do serviço, inicial e pico amostrado | 461,52 e 3.349,86 MiB |
-| VRAM total da placa, inicial e pico amostrado | 99 e 3.297 MiB |
-| GPU, média e pico | 58,36% e 89% |
-| CPU média do serviço | 99,95% de um núcleo |
-| Disco por `du -sm` | 2.592 MiB no runtime e 2.382 MiB em modelos |
-| Saúde do backend e banco em 3300 | Mediana de 2,38 ms antes e 3,53 ms durante a inferência. Máximo durante a inferência de 11,86 ms. |
-
-O modelo Q4_K_M estava fora da VRAM no início. A leitura de `/api/ps` mostrou 3.175.004.241 bytes de 3.175.004.241 na GPU, com contexto 4.096. O indicador de 100% do Ollama descreve a alocação do modelo. A utilização foi amostrada separadamente pelo nvidia-smi. A RAM é a contabilizada pelo systemd, incluindo cache. Houve 15 consultas de referência e 92 durante as gerações. O tempo mede a chamada completa pelo socket, sem interface. O teste de saúde não mede vazão de usuários simultâneos.
-
-Foram três resumos, duas preparações de consulta e duas explicações com a mesma massa. As sete respostas passaram na gramática e mantiveram os três registros em dois dias, a média de dor de 3/10, máxima de 6/10, duração média de 1,5 h, um dia com impacto e 4,5 mmol/L. O texto em português foi compreensível, com alguma repetição e perguntas semelhantes. A amostra pequena e a inserção determinística de fatos limitam a conclusão à fidelidade desse fluxo. Veja os [testes reproduzíveis](TESTES.md#qa-do-hera-ai).
+Para medir em um ambiente de teste isolado, use o [script de benchmark](../scripts/benchmark-ai.mjs) com dados sintéticos.
 
 ## Possível uso futuro com a VPS
 

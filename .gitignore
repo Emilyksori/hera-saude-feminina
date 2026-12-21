@@ -22,3 +22,9 @@ cypress/downloads/
 !qa/fixtures/hera-devices/export.zip
 
 /referencias/experience/
+
+# Evidências e relatórios gerados por testes
+/qa/evidencias/
+/playwright-report/
+/test-results/
+/playwright/.cache/

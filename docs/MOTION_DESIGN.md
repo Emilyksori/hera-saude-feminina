@@ -42,7 +42,7 @@ Os gestos duram de 270 a 360 ms no modo Completo, com um atraso pequeno para det
 
 ## Teste de mudanças
 
-Associe um propósito ao efeito, preserve a ação sem movimento e verifique começo, interrupção, fechamento e foco. Use transformações e opacidade com área pequena. Evite depender de fim de animação para salvar, abrir, fechar ou habilitar controles. Confira arquivos em [Evidências da revisão](../qa/evidencias/hera-experience-revisao/index.html) e teste o dispositivo físico conforme [Acessibilidade](ACESSIBILIDADE.md).
+Associe um propósito ao efeito, preserve a ação sem movimento e verifique começo, interrupção, fechamento e foco. Use transformações e opacidade com área pequena. Evite depender de fim de animação para salvar, abrir, fechar ou habilitar controles. Teste o dispositivo físico conforme [Acessibilidade](ACESSIBILIDADE.md).
 
 A abertura de uma seção recolhível dá feedback com opacidade de 140 ms quando o navegador fornece o estado anterior do evento nativo. O foco continua no controle da seção. Avisos de sucesso entram com deslocamento de 5 px e duração de 160 ms na primeira mensagem, enquanto mensagens consecutivas trocam texto imediatamente. Ao mudar de tela, ocultar a aba ou optar por Sem animação, a animação ativa da barra de rota também é cancelada.
 

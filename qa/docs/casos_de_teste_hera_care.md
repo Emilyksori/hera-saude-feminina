@@ -1,5 +1,7 @@
 # 🧪 Casos de teste do HERA Care
 
+Os estados de execução neste catálogo são históricos. Use o roteiro de testes para verificar a versão em avaliação.
+
 Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificações de requisitos. Vários casos podem utilizar uma única execução automatizada. Os links de evidência indicam a linha do cenário ou o log da persistência. Consulte a [matriz](matriz_rastreabilidade.md) e o [controle de execução](controle_de_execucao.md#hera-care).
 
 <a id="ct-care-001"></a>
@@ -17,7 +19,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Contagens zero e medidas indisponíveis. |
 | Resultado obtido | Zero registros, média e máxima nulas. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L67) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · distingue conta vazia, episódio único e campos ausentes |
 
 </details>
@@ -37,7 +38,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Contar um dia e manter fase desconhecida. |
 | Resultado obtido | Um episódio, um dia e fase unknown. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L67) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · distingue conta vazia, episódio único e campos ausentes |
 
 </details>
@@ -57,7 +57,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Um único dia para o par. |
 | Resultado obtido | Um dia com três episódios associados. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L69) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · conta pares por dia, recorrência mensal e fase por evento |
 
 </details>
@@ -77,7 +76,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Duas datas em meses distintos. |
 | Resultado obtido | Fevereiro e março retornados e dois dias. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L69) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · conta pares por dia, recorrência mensal e fase por evento |
 
 </details>
@@ -97,7 +95,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Manter zero e fase escolhida. |
 | Resultado obtido | Barra 0/10 e um episódio no pós-parto. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress](../evidencias/hera-care/cypress.txt#L26) |
 | Teste automatizado | [cypress/e2e/care.cy.js](../../cypress/e2e/care.cy.js) · registra a fase do episódio e mantém o zero após recarregar |
 
 </details>
@@ -117,7 +114,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Usar duas avaliações e preservar o máximo. |
 | Resultado obtido | Média 5 e máxima 10. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L68) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · preserva extremos 0 e 10, horas, trabalho e escola |
 
 </details>
@@ -137,7 +133,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Ignorar campos ausentes. |
 | Resultado obtido | Nenhuma avaliação nem resposta de impacto. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L67) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · distingue conta vazia, episódio único e campos ausentes |
 
 </details>
@@ -157,7 +152,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Indicar insuficiência para a comparação. |
 | Resultado obtido | Variações de episódios, dias e dor nulas. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L70) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · não imputa período vazio nem média ausente |
 
 </details>
@@ -177,7 +171,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Preservar a diferença numérica sem percentual. |
 | Resultado obtido | Diferença 2,5 e percentual nulo. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L77) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · compara decimais sem misturar unidades, datas empatadas ou dividir por zero |
 
 </details>
@@ -197,7 +190,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Recusar a requisição. |
 | Resultado obtido | HTTP 400 nos casos exercitados. |
 | Status | ✅ Aprovado |
-| Evidências | [Integração](../evidencias/hera-care/integracao.txt#L40) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) · protege as rotas, documenta filtros e rejeita períodos inválidos |
 
 </details>
@@ -217,7 +209,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Iniciar depois de 29/02. |
 | Resultado obtido | Início em 01/03/2024. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L71) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · atravessa mês, ano e fevereiro bissexto com janelas equivalentes |
 
 </details>
@@ -237,7 +228,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Duas janelas inclusivas adjacentes. |
 | Resultado obtido | Início em 27/12 e janela anterior de 20 a 26/12. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L71) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · atravessa mês, ano e fevereiro bissexto com janelas equivalentes |
 
 </details>
@@ -257,7 +247,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Mudar de ano à meia-noite local. |
 | Resultado obtido | 31/12/2026 e 01/01/2027. |
 | Status | ✅ Aprovado |
-| Evidências | [Integração](../evidencias/hera-care/integracao.txt#L40) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) · protege as rotas, documenta filtros e rejeita períodos inválidos |
 
 </details>
@@ -277,7 +266,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Excluir o último intervalo da distribuição. |
 | Resultado obtido | Média nula com um início. Com três, média 29, mediana 29 e amplitude 2. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L72) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · exclui ciclo incompleto e calcula proximidade, dispersão e médias |
 
 </details>
@@ -297,7 +285,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Suprimir a análise menstrual. |
 | Resultado obtido | Bloco nulo. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L75) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · oculta calendário fora da fase Ciclo, modo 3 |
 
 </details>
@@ -317,7 +304,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Suprimir a análise menstrual. |
 | Resultado obtido | Bloco nulo. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L73) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · oculta calendário fora da fase Ciclo, modo 1 |
 
 </details>
@@ -337,7 +323,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Evitar comparação cruzada. |
 | Resultado obtido | Duas séries, item isolado sem diferença. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L77) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · compara decimais sem misturar unidades, datas empatadas ou dividir por zero |
 
 </details>
@@ -357,7 +342,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Distinguir sinal, módulo e empate. |
 | Resultado obtido | Δ −0,4, módulo 0,4 e −16%. Empates sem diferença. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L77) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · compara decimais sem misturar unidades, datas empatadas ou dividir por zero |
 
 </details>
@@ -377,7 +361,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Incluir apenas itens selecionados e descartar edição obsoleta. |
 | Resultado obtido | PDF com REVISTO, Item A, Documento A e 4,5 mmol/L. Editor descartado após mudança. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress](../evidencias/hera-care/cypress.txt#L25) |
 | Teste automatizado | [cypress/e2e/care.cy.js](../../cypress/e2e/care.cy.js) · exporta apenas a seleção revisada e descarta o rascunho se a seleção mudar |
 
 </details>
@@ -397,7 +380,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Excluir conteúdo privado, texto integral e itens desmarcados. |
 | Resultado obtido | PDF sem SEGREDO, PRIVADO, TEXTO OCR, HDL ou Item B. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress](../evidencias/hera-care/cypress.txt#L25) |
 | Teste automatizado | [cypress/e2e/care.cy.js](../../cypress/e2e/care.cy.js) · exporta apenas a seleção revisada e descarta o rascunho se a seleção mudar |
 
 </details>
@@ -417,7 +399,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Impedir leitura indevida e seleção obsoleta. |
 | Resultado obtido | Segunda conta vazia, seleções inválidas com 409 e userId rejeitado. |
 | Status | ✅ Aprovado |
-| Evidências | [Integração](../evidencias/hera-care/integracao.txt#L41) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) · isola contas, exige revisão atual e minimiza o resumo da consulta |
 
 </details>
@@ -437,7 +418,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Preservar a ordem fixa e rejeitar conteúdo externo. |
 | Resultado obtido | Ordem padrão nos dois casos e validação rejeitou o campo. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L78) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · funciona sem provedor e rejeita saída não estruturada ou inventada |
 
 </details>
@@ -457,7 +437,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Bloquear envio sem aceite e invalidar a chamada cancelada. |
 | Resultado obtido | Uma única invocação e retorno na ordem padrão. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L79) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · exige consentimento e interrompe provedor externo após revogação |
 
 </details>
@@ -477,7 +456,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Bloquear o excesso e manter a consulta disponível. |
 | Resultado obtido | Décima primeira recusada e ordem padrão após timeout. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L80) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · limita chamadas e aplica timeout com retorno determinístico |
 
 </details>
@@ -497,7 +475,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Distinguir categorias e considerar duração zero. |
 | Resultado obtido | Um dia em cada categoria e média 1,25 h. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L68) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · preserva extremos 0 e 10, horas, trabalho e escola |
 
 </details>
@@ -517,7 +494,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Distinguir intervalos anterior, durante e posterior e ignorar rótulos sem sintoma. |
 | Resultado obtido | Três relações temporais identificadas e um sintoma sem par. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L81) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · separa registros sem sintoma nomeado e situa o início do método |
 
 </details>
@@ -537,7 +513,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Recuperar a tela e aplicar a janela escolhida. |
 | Resultado obtido | Estado vazio e período de 29/02 a 01/03 exibidos. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress](../evidencias/hera-care/cypress.txt#L23) |
 | Teste automatizado | [cypress/e2e/care.cy.js](../../cypress/e2e/care.cy.js) · vazio, falha recuperável, filtro personalizado e retorno aos sete dias |
 
 </details>
@@ -557,7 +532,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Exibir referência e apenas a cólica no detalhe, sem estouro horizontal. |
 | Resultado obtido | Detalhe filtrado e limites de largura respeitados nas 20 combinações. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress](../evidencias/hera-care/cypress.txt#L24) |
 | Teste automatizado | [cypress/e2e/care.cy.js](../../cypress/e2e/care.cy.js) · abre registros, compara leituras e cabe nas cinco larguras e quatro paletas |
 
 </details>
@@ -577,7 +551,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Ocultar calendário. |
 | Resultado obtido | Bloco nulo. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L74) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · oculta calendário fora da fase Ciclo, modo 2 |
 
 </details>
@@ -597,7 +570,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Ocultar calendário. |
 | Resultado obtido | Bloco nulo. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L76) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · oculta calendário fora da fase Ciclo, modo 4 |
 
 </details>
@@ -617,7 +589,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Exigir autenticação e documentar filtros. |
 | Resultado obtido | HTTP 401 nas seis rotas, parâmetros e corpo verificados. |
 | Status | ✅ Aprovado |
-| Evidências | [Integração](../evidencias/hera-care/integracao.txt#L40) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) · protege as rotas, documenta filtros e rejeita períodos inválidos |
 
 </details>
@@ -637,7 +608,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Proibir dados íntimos e exigir seleção para a nota. |
 | Resultado obtido | Campo íntimo rejeitado com 400 e SEGREDO só no resumo autorizado. |
 | Status | ✅ Aprovado |
-| Evidências | [Integração](../evidencias/hera-care/integracao.txt#L41) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) · isola contas, exige revisão atual e minimiza o resumo da consulta |
 
 </details>
@@ -657,7 +627,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Manter eventos, média, exames e documentos. |
 | Resultado obtido | Comparações de estado e média zero concluídas nas duas sessões. |
 | Status | ✅ Aprovado |
-| Evidências | [Persistência](../evidencias/hera-care/persistencia.txt) |
 | Teste automatizado | [scripts/persistence.mjs](../../scripts/persistence.mjs) · npm run test:persistence |
 
 </details>
@@ -677,7 +646,6 @@ Rodada de 18/12/2026 com dados inteiramente sintéticos. Casos são verificaçõ
 | Resultado esperado | Contar registros próximos e comparar médias de dor. |
 | Resultado obtido | Três episódios próximos e mudança de −5 pontos. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-care/local.txt#L72) |
 | Teste automatizado | [backend/tests/care.test.ts](../../backend/tests/care.test.ts) · exclui ciclo incompleto e calcula proximidade, dispersão e médias |
 
 </details>

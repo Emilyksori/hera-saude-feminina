@@ -1,9 +1,0 @@
-  1) SUS 14 · busca manual, localização negada, distância, mapa e filtros:
-     AssertionError: Timed out retrying after 10000ms: Expected <a> not to exist in the DOM, but it was continuously found. Queried from:
-
-              > <article#unit1.soft.stack.mini>
-  1) SUS 14 · busca manual, localização negada, distância, mapa e filtros:
-     AssertionError: Timed out retrying after 10000ms: expected '<article#unit0.soft.stack.mini>' to contain '11,1 km'
-
-  1) SUS 18 · quatro paletas e cinco larguras no painel e na linha do tempo:
-     CypressError: `cy.screenshot()` timed out waiting `30000ms` to complete.

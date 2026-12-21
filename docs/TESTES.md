@@ -88,7 +88,7 @@ Sem `--local`, o teste reinicia e recria os serviços de `hera-test`, preserva o
 
 ## Roteiro de conferência visual e funcional
 
-Compare a interface com as [referências](referencias/) em 360 e 390 px. Os conteúdos da conta variam conforme os registros. Verifique também a navegação por teclado, o foco nos diálogos e a legibilidade dos botões.
+Confira a interface em 360 e 390 px. Os conteúdos da conta variam conforme os registros. Verifique também a navegação por teclado, o foco nos diálogos e a legibilidade dos botões.
 
 | Fluxo | Resultado esperado |
 | --- | --- |
@@ -279,7 +279,7 @@ npm run migrate
 npm run dev
 ```
 
-4. Em terminal de testes sem segredos, execute em sequência. O Playwright requer o Chromium correspondente ao lockfile. Instale-o se necessário com `npx playwright install --only-shell chromium`. Preserve evidências anteriores antes de repetir o Cypress ou gerar novas capturas.
+4. Em terminal de testes sem segredos, execute em sequência. O Playwright requer o Chromium correspondente ao lockfile. Instale-o se necessário com `npx playwright install --only-shell chromium`. As capturas e os relatórios gerados ficam fora do Git.
 
 ```sh
 export HERA_TEST=1 HERA_TEST_PORT=3300 CYPRESS_BASE_URL=http://localhost:3300
@@ -289,7 +289,7 @@ npm run test:e2e -- --config specPattern=cypress/real/offline.cy.js
 npm run test:persistence -- --local
 ```
 
-Durante os 15 segundos indicados pelo último script, reinicie apenas o PostgreSQL dedicado aos testes. A verificação agora inclui o convite pendente depois do reinício e de novo login, sem recuperar o código. Para o teste real da IA siga a seção HERA AI com o mesmo destino de QA e o socket local. Não há dependência de IA na rede. O Playwright recusa API sem marcador, usa contas temporárias independentes, descarta só as que criou e grava [capturas e tempos](../qa/evidencias/hera-support/). Os tempos incluem o intervalo de polling. O plano detalhado está nos [casos de teste](../qa/docs/casos_de_teste_hera_support.md).
+Durante os 15 segundos indicados pelo último script, reinicie apenas o PostgreSQL dedicado aos testes. A verificação agora inclui o convite pendente depois do reinício e de novo login, sem recuperar o código. Para o teste real da IA siga a seção HERA AI com o mesmo destino de QA e o socket local. Não há dependência de IA na rede. O Playwright recusa API sem marcador, usa contas temporárias independentes, descarta só as que criou e grava capturas e tempos em `qa/evidencias/hera-support/`. Os tempos incluem o intervalo de polling. O plano detalhado está nos [casos de teste](../qa/docs/casos_de_teste_hera_support.md).
 
 ### Roteiro para a banca
 
@@ -312,7 +312,7 @@ Testes em Chromium com viewport ajustada não substituem essa conferência.
 1. Use Node 24 e as dependências já instaladas. Para instalação limpa, siga o README. Antes de aplicar a migration 010 em banco existente, valide backup privado. Execute `npm run build`, `npm run lint`, `npm run typecheck` e `npm test`.
 2. Para as integrações use uma DATABASE_URL de PostgreSQL isolado com sufixo `_test`, HERA_TEST=1, NODE_ENV=test e SMTP desabilitado, conforme a seção inicial. Execute `npm run migrate` e `npm run test:integration`. Jamais aponte esse comando para as pilhas de desenvolvimento ou apresentação.
 3. `npm run lab:bloom` prepara um Compose local com banco e .env.bloom-lab privados. Para reusar imagens já atualizadas, use `HERA_REUSE_LOCAL=1 npm run lab:bloom`. Em [3400](http://localhost:3400/api/health/db) exija ok e test iguais a true. O endereço para o navegador é localhost, não uma origem externa. Use contas fictícias. A aceleração exige HERA_TEST=1, HERA_BLOOM_DEMO=1, APP_ORIGIN=http://localhost:3400 e ambiente fora de produção.
-4. Com Chromium do Playwright instalado, execute `HERA_TEST=1 npm run test:bloom`. Se necessário defina PLAYWRIGHT_BROWSERS_PATH para o cache do navegador. O teste cria contas sintéticas e salva capturas e medições em [evidências](../qa/evidencias/hera-bloom/). Use uma cópia isolada da suíte Cypress para não sobrescrever capturas anteriores. Execute separadamente de Playwright, com CYPRESS_BASE_URL=http://localhost:3400 e HERA_TEST_PORT=3400. Não desative o limitador. O teste real de Ollama exige outra pilha de teste com o socket local, como na seção de IA.
+4. Com Chromium do Playwright instalado, execute `HERA_TEST=1 npm run test:bloom`. Se necessário defina PLAYWRIGHT_BROWSERS_PATH para o cache do navegador. O teste cria contas sintéticas e salva capturas e medições em `qa/evidencias/hera-bloom/`. Execute separadamente de Playwright, com CYPRESS_BASE_URL=http://localhost:3400 e HERA_TEST_PORT=3400. Não desative o limitador. O teste real de Ollama exige outra pilha de teste com o socket local, como na seção de IA.
 5. Para persistência, use `HERA_TEST=1 HERA_TEST_PORT=3400 npm run test:persistence -- --local`. Ao aviso, reinicie apenas o PostgreSQL de hera-bloom-lab no segundo terminal. Para repetir a recriação use o mesmo projeto, arquivos Compose, secrets e variáveis do script bloom-lab.mjs, com `up -d --force-recreate --no-build --wait`. Confira os dois retornos da posição 2×4 e das demais áreas. Não remova volumes.
 6. Para encerrar somente a demonstração use `npm run lab:bloom -- stop`. Veja os [70 casos](../qa/docs/casos_de_teste_hera_bloom.md) e o [roteiro](HERA_BLOOM.md).
 
@@ -326,11 +326,11 @@ Execute localmente com Node 24 e dependências do projeto. Use somente contas si
 
 1. `npm run build`, `npm run lint`, `npm run typecheck` e `npm test`. O script device.test.mjs cobre parser, limites e arquivos.
 2. Prepare PostgreSQL exclusivo com nome terminado em _test, DATABASE_URL local de teste e HERA_TEST=1. Execute `npm run migrate` nesse banco e `npm run test:integration`. O teste recusa bancos sem sufixo.
-3. `npm run lab:devices` em 3500. Com HERA_TEST=1, rode `npm run test:devices` e `npm run test:support -- --devices`. Requer Chromium Playwright instalado. Os roteiros gravam evidências sintéticas em qa/evidencias/hera-devices. Preserve cópias se quiser manter uma execução anterior.
+3. `npm run lab:devices` em 3500. Com HERA_TEST=1, rode `npm run test:devices` e `npm run test:support -- --devices`. Requer Chromium Playwright instalado. Os roteiros gravam evidências sintéticas em qa/evidencias/hera-devices.
 4. Cypress com CYPRESS_BASE_URL=http://localhost:3500, HERA_TEST_PORT=3500 e HERA_TEST=1. Rode `npm run test:e2e` e o caso separado `npm run test:e2e -- --config specPattern=cypress/real/offline.cy.js`. Para o caso real ollama.cy.js utilize a pilha isolada com o socket local descrita na seção de IA. O módulo Devices independe desse serviço.
 5. `HERA_TEST=1 HERA_TEST_PORT=3500 npm run test:persistence -- --local` aguarda reinício externo controlado. Recrie somente o laboratório com o mesmo Compose e o mesmo volume. Verifique sucesso após novo login.
 
-Roteiros de banca no [guia](HERA_DEVICES.md). Casos e validações físicas em [QA](../qa/docs/casos_de_teste_hera_devices.md). Confira os [tempos e limites](../qa/docs/desempenho_hera_devices.md).
+Roteiros de banca no [guia](HERA_DEVICES.md). Casos e validações físicas em [QA](../qa/docs/casos_de_teste_hera_devices.md).
 
 ## Etapa 13
 
@@ -359,7 +359,7 @@ HERA_TEST=1 HERA_QA_EVIDENCE=qa/evidencias/hera-experience-revisao/reteste node 
 HERA_TEST=1 HERA_QA_VIDEO=1 node scripts/experience-evidence.mjs depois
 ```
 
-Use `HERA_AXE_PATH` para aplicar a auditoria automatizada com axe-core local. O roteiro de capturas usa 29 referências iniciais e cria a amostra posterior, incluindo os dez personagens em execução. Para usar WebKit, instale o navegador e as bibliotecas de sistema adequadas e execute com `HERA_QA_WEBKIT=1`. Consulte a [galeria](../qa/evidencias/hera-experience-revisao/index.html), o [registro de execução](PROGRESSO_ETAPA_13_REVISAO.md) e o [roteiro do iPhone](ACESSIBILIDADE.md#validação-em-safari-no-iphone).
+Use `HERA_AXE_PATH` para aplicar a auditoria automatizada com axe-core local. Para usar WebKit, instale o navegador e as bibliotecas de sistema adequadas e execute com `HERA_QA_WEBKIT=1`. Consulte o [roteiro do iPhone](ACESSIBILIDADE.md#validação-em-safari-no-iphone).
 
 ## Etapa 14
 
@@ -382,11 +382,9 @@ HERA_TEST_ORIGIN=http://127.0.0.1:3520 node scripts/final-experience-e2e.mjs
 HERA_TEST_ORIGIN=http://127.0.0.1:3520 node scripts/final-private-e2e.mjs
 ```
 
-O segundo script confirma `/api/health/db` antes de registrar a conta sintética. Para salvar capturas do primeiro, configure `HERA14_EVIDENCE=qa/evidencias/hera-etapa-14`. Consulte o [resultado da etapa](PROGRESSO_ETAPA_14.md) e a [galeria](../qa/evidencias/hera-etapa-14/index.html).
+O segundo script confirma `/api/health/db` antes de registrar a conta sintética. Para salvar capturas do primeiro, configure `HERA14_EVIDENCE=qa/evidencias/hera-etapa-14`.
 
 ## Regressão de OCR no navegador
-
-Em 21/12/2026, a versão anterior carregou o motor local no Chromium, mas o fluxo Devices recusou um JPEG válido sem MIME e o Vision recusou o mesmo arquivo sem extensão. A importação corrigida identifica o formato pelo conteúdo e usa o decodificador de imagem do navegador quando `createImageBitmap` está indisponível.
 
 O roteiro abaixo exige o marcador `test: true` em um ambiente isolado. Ele gera cinco JPEGs individuais, carrega os arquivos pelos seletores da interface e confere o texto e os campos propostos na revisão. A foto de glicose passa por rotação, recorte e releitura. O roteiro também confirma que as propostas permanecem sem gravação até a revisão.
 
@@ -402,4 +400,6 @@ HERA_OCR_ORIGIN=http://127.0.0.1:3629 node scripts/ocr-images-e2e.mjs
 | Oxímetro | SpO₂ 98%, pulso 74 bpm apresentado separadamente |
 | Laudo | Glicose 92 mg/dL, colesterol total 178 mg/dL e hemoglobina 13,4 g/dL |
 
-Os cinco casos passaram no Chromium em desenvolvimento, inclusive com o decodificador alternativo forçado, e no Chromium e WebKit com o frontend do Dockerfile de produção atrás do Caddy em HTTPS local. Foram conferidos o worker local, os modelos português e inglês, o tipo MIME do WASM, a CSP e `nosniff`. A composição de produção passou no validador com configuração sintética. Também passaram os seis cenários do Cypress Vision, build, testes, lint e typecheck. A captura pela câmera física do celular fica pendente.
+Para executar as verificações de interface do redesign em uma origem de teste, configure `HERA_QA_ORIGIN` e rode `node scripts/premium-e2e.mjs` e `node scripts/design-polish-e2e.mjs`. Para guardar capturas localmente, configure `HERA_QA_EVIDENCE` sob `qa/evidencias/`.
+
+Consulte o [plano de testes](../qa/docs/plano_de_testes.md), a [matriz de rastreabilidade](../qa/docs/matriz_rastreabilidade.md) e o [histórico de QA](../qa/docs/controle_de_execucao.md).

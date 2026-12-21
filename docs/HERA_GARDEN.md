@@ -8,7 +8,7 @@ Plano de 960 × 680, canvas de 1440 × 1020, grade 7 × 7. Para a posição (x, 
 
 A edição mantém cópia e até 15 passos de desfazer. A organização automática começa pelas peças fixas, posiciona estruturas, animais e plantas, pondera distância e profundidade e limita árvores altas a 14 na parte posterior para preservar clareiras. É possível preencher mais posições à mão. O excesso permanece no inventário. Salvar envia identificadores, posição, orientação e fixação. Cancelar abandona o rascunho. Não há reorganização durante a leitura.
 
-O motor conserva os dois terrenos mais recentes e até 88 imagens de objetos por tipo, luz e etapa. Um único requestAnimationFrame por cena anima movimentos discretos e partículas. A cena interrompe o desenho com aba oculta e respeita movimento reduzido. A medição de QA usa um laço separado, sem o limitador das animações ambientais. Consulte o [benchmark](../qa/docs/desempenho_hera_bloom.md).
+O motor conserva os dois terrenos mais recentes e até 88 imagens de objetos por tipo, luz e etapa. Um único requestAnimationFrame por cena anima movimentos discretos e partículas. A cena interrompe o desenho com aba oculta e respeita movimento reduzido. A medição de QA usa um laço separado, sem o limitador das animações ambientais.
 
 ## Catálogo e crescimento
 

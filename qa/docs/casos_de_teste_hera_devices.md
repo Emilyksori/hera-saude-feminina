@@ -1,5 +1,7 @@
 # Casos de teste · HERA Devices
 
+Os estados de execução neste catálogo são históricos. Use o roteiro de testes para verificar a versão em avaliação.
+
 Data de execução 20/12/2026. Contas sintéticas, laboratório local. Os casos mapeiam verificações e não são somados à quantidade de testes dos executores.
 
 | Caso | Procedimento | Resultado esperado | Execução |
@@ -76,4 +78,4 @@ Data de execução 20/12/2026. Contas sintéticas, laboratório local. Os casos 
 | CT-DEV-PRIV-07 | Alternar entre duas titulares e revogar vínculo | Conteúdo da pessoa anterior ausente | S · passou |
 | CT-DEV-PRIV-08 | Expirar permissão temporária durante a consulta | Próxima consulta não entrega valores | Manual pendente |
 
-71 casos, 59 mapeados para verificações executadas e 12 manuais pendentes. N usa scripts/device.test.mjs. B usa backend/tests/devices.test.ts. P usa scripts/devices-e2e.mjs. S usa scripts/support-e2e.mjs --devices. R usa scripts/persistence.mjs --local. A automação de persistência depende de reinício orquestrado fora do script. Os casos de benchmark medem resultados e não exigem acerto integral. Confira [evidências](../evidencias/hera-devices/) e [desempenho](desempenho_hera_devices.md).
+71 casos, 59 mapeados para verificações executadas e 12 manuais pendentes. N usa scripts/device.test.mjs. B usa backend/tests/devices.test.ts. P usa scripts/devices-e2e.mjs. S usa scripts/support-e2e.mjs --devices. R usa scripts/persistence.mjs --local. A automação de persistência depende de reinício orquestrado fora do script. Os casos de benchmark medem resultados e não exigem acerto integral. Consulte o [histórico de QA](controle_de_execucao.md#hera-devices).

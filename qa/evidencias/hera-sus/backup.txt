@@ -1,3 +1,0 @@
-hera.dump: OK
-Leitura completa do arquivo pelo pg_restore e inventário verificados.
-13 tabelas anteriores conferidas.

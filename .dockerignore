@@ -17,4 +17,7 @@ backend/tests
 .local-backups
 
 referencias
-qa/evidencias
+qa
+playwright-report
+test-results
+playwright/.cache

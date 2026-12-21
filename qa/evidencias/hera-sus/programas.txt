@@ -1,8 +1,0 @@
-200 https://www.gov.br/saude/pt-br/composicao/seidigi/meususdigital/perguntas-e-respostas/cidadao/
-200 https://www.gov.br/saude/pt-br/composicao/saps/dignidade-menstrual
-200 https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular
-200 https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-mulher
-200 https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-mulher/saude-sexual-e-reprodutiva/contracepcao
-200 https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/g/gravidez/pre-natal/pre-natal/
-200 https://www.gov.br/saude/pt-br/composicao/saes/desmad/raps/caps/caps
-200 https://www.gov.br/saude/pt-br/composicao/saps/atencao-primaria

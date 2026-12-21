@@ -1,5 +1,7 @@
 # 🧪 Casos de teste do HERA AI
 
+Os estados de execução neste catálogo são históricos. Use o roteiro de testes para verificar a versão em avaliação.
+
 Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020 correspondem aos 20 novos testes. Persistência e benchmark têm execuções próprias. Veja a [matriz](matriz_rastreabilidade.md#hera-ai), o [roteiro](../../docs/TESTES.md#qa-do-hera-ai) e o [controle de execução](controle_de_execucao.md#hera-ai).
 
 <a id="ct-ai-001"></a>
@@ -17,7 +19,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Substituir apenas marcadores válidos. |
 | Resultado obtido | O texto trouxe 1 registro em 1 dia. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L62) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -37,7 +38,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Recusar rede externa e manter o Care disponível. |
 | Resultado obtido | Sem adaptador com URL e retorno offline. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L63) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -57,7 +57,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Abortar o transporte ao esgotar o prazo. |
 | Resultado obtido | Sinal abortado e motivo timeout. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L64) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -77,7 +76,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Admitir uma geração de cada vez e liberar a vaga após cancelar. |
 | Resultado obtido | B recebeu busy, A recebeu cancelled e B pôde gerar. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L65) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -97,7 +95,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Limitar A sem bloquear B. |
 | Resultado obtido | A sétima recebeu limit e B gerou texto. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L66) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -117,7 +114,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Rejeitar todas as formas incompatíveis. |
 | Resultado obtido | As cinco tentativas falharam na validação. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L67) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -137,7 +133,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Bloquear redação fora da gramática. |
 | Resultado obtido | Nenhuma variação foi aceita. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L68) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -157,7 +152,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Excluir comando, datas individuais e ferramentas da requisição. |
 | Resultado obtido | Sem texto injetado ou data, sem ferramentas, contexto 4.096 e thinking desativado. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L69) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -177,7 +171,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Manter unidade e separador originais sem comparar unidades diferentes. |
 | Resultado obtido | Ambos os valores foram preservados e nenhuma diferença foi calculada. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L70) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -197,7 +190,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Não afirmar evolução sem dados comparáveis. |
 | Resultado obtido | A seleção recebeu marca de insuficiência e mensagem explicativa. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L71) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -217,7 +209,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Omitir detalhes do erro e o texto recebido. |
 | Resultado obtido | Os resultados continham apenas os motivos offline e invalid. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L72) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -237,7 +228,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Preservar o zero sem imputar valores ausentes. |
 | Resultado obtido | Uma avaliação e média 0/10. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L73) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -257,7 +247,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Só a solicitação válida deve chegar ao provedor simulado. |
 | Resultado obtido | Uma chamada válida. Recusas com 400, 401, 403, 409 e 429. A prévia omitiu relato, nota e detalhes não marcados. |
 | Status | ✅ Aprovado |
-| Evidências | [Integração](../evidencias/hera-ai/integracao.txt#L42) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -277,7 +266,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Devolver regras e manter o estado. |
 | Resultado obtido | Motivos offline e insufficient, valor 4,2 mmol/L, revisão 1 e contrato documentado. |
 | Status | ✅ Aprovado |
-| Evidências | [Integração](../evidencias/hera-ai/integracao.txt#L43) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -297,7 +285,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Orientar o primeiro registro sem habilitar geração. |
 | Resultado obtido | A orientação apareceu e o botão de gerar estava ausente. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress](../evidencias/hera-ai/regressao.txt#L24) |
 | Teste automatizado | [cypress/e2e/ai.cy.js](../../cypress/e2e/ai.cy.js) |
 
 </details>
@@ -317,7 +304,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Exigir novo aceite, evitar rolagem horizontal e descartar resposta tardia. |
 | Resultado obtido | As 20 combinações passaram. Sem texto após cancelamento e sem notas na prévia. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress](../evidencias/hera-ai/regressao.txt#L25) e [390 px](../evidencias/hera-ai/ai-390-tema-1.png) |
 | Teste automatizado | [cypress/e2e/ai.cy.js](../../cypress/e2e/ai.cy.js) |
 
 </details>
@@ -337,7 +323,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Identificar a origem por regras e permitir descarte. |
 | Resultado obtido | Aviso e origem visíveis. O editor foi removido. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress](../evidencias/hera-ai/regressao.txt#L26) |
 | Teste automatizado | [cypress/e2e/ai.cy.js](../../cypress/e2e/ai.cy.js) |
 
 </details>
@@ -357,7 +342,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Exigir origem Ollama, manter fatos e edição, excluir dados desmarcados e não salvar respostas na conta. |
 | Resultado obtido | As três origens foram confirmadas. O PDF preservou a edição, o separador e 4,5 mmol/L, sem HDL ou nota privada. Revisão 1. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress real](../evidencias/hera-ai/ollama.txt#L24) e [consulta](../evidencias/hera-ai/ai-consulta-real.png) |
 | Teste automatizado | [cypress/real/ollama.cy.js](../../cypress/real/ollama.cy.js) |
 
 </details>
@@ -377,7 +361,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Preservar o fluxo por regras e identificar a origem. |
 | Resultado obtido | O Passaporte exibiu o resumo por regras com zero, sem o segundo sintoma. O Care manteve dois episódios. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress sem IA](../evidencias/hera-ai/offline.txt#L24) |
 | Teste automatizado | [cypress/real/offline.cy.js](../../cypress/real/offline.cy.js) |
 
 </details>
@@ -397,7 +380,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Distinguir conteúdo rejeitado de falha de conexão. |
 | Resultado obtido | Cinco motivos invalid e, após o fechamento, offline. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/hera-ai/local.txt#L74) |
 | Teste automatizado | [backend/tests/ai.test.ts](../../backend/tests/ai.test.ts) |
 
 </details>
@@ -417,7 +399,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Manter registros e média zero. |
 | Resultado obtido | Dados e sessão conferidos após recriação e dados relidos após login. |
 | Status | ✅ Aprovado |
-| Evidências | [Docker](../evidencias/hera-ai/persistencia.txt#L37) |
 | Teste automatizado | [scripts/persistence.mjs](../../scripts/persistence.mjs) |
 
 </details>
@@ -437,7 +418,6 @@ Rodada de 19/12/2026. Todas as massas são sintéticas. Os casos CT-AI-001 a 020
 | Resultado esperado | Usar GPU e preservar os fatos nas três modalidades. |
 | Resultado obtido | Sete saídas validadas. Modelo inteiramente na GPU, contexto 4.096 e mediana aquecida de 4.048,34 ms. |
 | Status | ✅ Aprovado |
-| Evidências | [Ollama](../evidencias/hera-ai/gpu.txt#L4) e [métricas](../evidencias/hera-ai/benchmark-19.json) |
 | Teste automatizado | [scripts/benchmark-ai.mjs](../../scripts/benchmark-ai.mjs) |
 
 </details>

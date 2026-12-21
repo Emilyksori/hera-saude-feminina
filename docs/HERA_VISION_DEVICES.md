@@ -27,6 +27,6 @@ O Playwright gera dez [imagens sintéticas](../qa/fixtures/hera-devices/) com Ca
 | Unidades principais | 10 | 0 | 0 | 0 |
 | Total | 26 | 0 | 3 | 0 |
 
-Exato exige a mesma string. Parcial designa substring menor e não vazia. Os três campos ausentes ocorreram sob reflexo. Veja [resultado campo a campo](../qa/evidencias/hera-devices/ocr.json). Os 89,7% observados aqui não estimam precisão em pessoas ou aparelhos reais.
+Exato exige a mesma string. Parcial designa substring menor e não vazia. Os três campos ausentes ocorreram sob reflexo. Os 89,7% observados aqui não estimam precisão em pessoas ou aparelhos reais.
 
 Uma rotina de sete segmentos exigiria isolar cada dígito e tratar polaridade, bordas, pontos decimais e segmentos apagados. Sem amostra física rotulada, o risco de sugerir dígitos errados motivou manter o reconhecimento conservador e revisão manual. Não há retificação de perspectiva, classificação de qualidade clínica ou leitor especializado de sete segmentos nesta etapa.

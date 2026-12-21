@@ -1,8 +1,0 @@
-Toque alternativo, desfazer e cancelar sem persistir a pedra.
-Cadastro, entrega, broto, rega, muda, arraste (3,3 → 4,2), fixação, arranjo, nome e novo login preservados.
-Segundo contexto sem o item da primeira conta. Cinco espécies de entrega, árvore bônus e capivara.
-Jardim em quatro paletas × cinco larguras sem overflow horizontal.
-As cinco seções cabem nas cinco larguras na paleta original.
-Noite, imagem PNG, inventário, coleção, apoio, filtro mensal, barra e meta conferidos.
-Leitura de embalagem sintética sem POST, sem preencher a validade obrigatória e sem marcar revisão. Município vazio e Sorocaba diferenciados.
-50 contribuições sintéticas, terreno e excedentes separados. Nenhum erro HTTP ou JS.

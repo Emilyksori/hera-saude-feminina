@@ -1,8 +1,10 @@
 # Casos de teste · HERA Insights e Barreiras
 
+Os estados de execução neste catálogo são históricos. Use o roteiro de testes para verificar a versão em avaliação.
+
 Use somente as massas sintéticas do [roteiro isolado](../../docs/TESTES.md#etapa-07). Códigos de caso identificam verificações, várias delas no mesmo teste executável. A última coluna aponta para os conjuntos de evidências de 19/12/2026.
 
-| Caso | Ação e pré-condição | Resultado esperado | Evidência |
+| Caso | Ação e pré-condição | Resultado esperado | Verificação |
 | --- | --- | --- | --- |
 | CT-INS-001 | Consultar sem sessão | HTTP 401 | I |
 | CT-INS-002 | Abrir a rota privada como titular | HTTP 403 | I |
@@ -62,4 +64,4 @@ Use somente as massas sintéticas do [roteiro isolado](../../docs/TESTES.md#etap
 | CT-BAR-016 | Responder dignidade e recarregar | Mantém resposta sem ampliar autorização | C, I |
 | CT-BAR-017 | Reiniciar e recriar serviços de teste | Decisões, barreiras e dignidade preservadas inclusive após login | P |
 
-U corresponde aos [testes locais](../evidencias/hera-insights/local.txt) e [código unitário](../../backend/tests/insights.test.ts). I corresponde à [integração](../evidencias/hera-insights/integracao.txt) e [código PostgreSQL](../../backend/tests/integration.test.ts). C corresponde ao [Cypress](../evidencias/hera-insights/regressao.txt). B registra o [benchmark](../evidencias/hera-insights/benchmark.json) e P registra a [persistência](../evidencias/hera-insights/persistencia.txt).
+U corresponde aos [testes locais](../../backend/tests/insights.test.ts) e [código unitário](../../backend/tests/insights.test.ts). I corresponde à [integração](../../backend/tests/integration.test.ts) e [código PostgreSQL](../../backend/tests/integration.test.ts). C corresponde ao [Cypress](../../cypress/e2e/insights.cy.js). B registra o benchmark e P registra a [persistência](../../scripts/persistence.mjs).

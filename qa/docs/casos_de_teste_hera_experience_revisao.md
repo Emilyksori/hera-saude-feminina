@@ -2,7 +2,7 @@
 
 Pré-condições comuns. Use o preview sintético com `test: true`, uma conta temporária vazia e navegador com idioma pt-BR e timezone America/Sao_Paulo. A automação registra eventos e mede o histórico nessa conta. A demonstração do Insights usa dados agregados sintéticos.
 
-| Caso | Passos | Resultado esperado | Evidência |
+| Caso | Passos | Resultado esperado | Verificação |
 | --- | --- | --- | --- |
 | CT-EXP-001 | Abrir boas-vindas, login e cadastro. Exibir senha, ocultar, abrir recuperação e voltar. Continuar cadastro. | A imagem mantém o painel desktop. A troca preserva e-mail, esconde a senha ao voltar e leva foco ao título. | Playwright Experience e capturas públicas |
 | CT-UI-001 | Abrir Personalizar meu início. Subir Meus registros. Desligar sentimentos e indicadores, salvar e recarregar. Restaurar padrão. | A ordem e os controles persistem na conta e retornam ao padrão após confirmação. | Playwright Experience e captura de organização |
@@ -15,7 +15,7 @@ Pré-condições comuns. Use o preview sintético com `test: true`, uma conta te
 | CT-MOTION-002 | Abrir e fechar Registrar e testar modo Essencial e Reduzir Movimento. | Foco volta ao acionador e o comportamento se mantém com o efeito desativado. | Playwright, gravação e quadros da entrada |
 | CT-EXP-002 | Gravar mapa, sentimentos, configurações e atalhos em banco de teste. Após reinício, repetir na mesma sessão e depois de novo login. | Estado persistido sem usar armazenamento do navegador. | `npm run test:persistence -- --local` |
 
-Consulte [resultados e retestes](../../docs/PROGRESSO_ETAPA_13_REVISAO.md) e [galeria real](../evidencias/hera-experience-revisao/index.html).
+Automação em [Playwright Experience](../../scripts/experience-e2e.mjs).
 
 | Caso adicional | Passos e resultado esperado |
 | --- | --- |

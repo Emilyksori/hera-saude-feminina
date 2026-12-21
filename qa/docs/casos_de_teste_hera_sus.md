@@ -1,5 +1,7 @@
 # 🧪 Casos de teste do HERA SUS
 
+Os estados de execução neste catálogo são históricos. Use o roteiro de testes para verificar a versão em avaliação.
+
 Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificações agrupadas nos 19 testes SUS. Um teste pode exercer mais de um requisito. As verificações externas e de persistência estão no [controle de execução](controle_de_execucao.md#hera-sus). Consulte a [matriz](matriz_rastreabilidade.md#hera-sus) e o [plano](plano_de_testes.md).
 
 <a id="ct-sus-001"></a>
@@ -17,7 +19,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Contar dias completos a partir de zero. |
 | Resultado obtido | O cálculo retornou zero. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest · SUS 01](../evidencias/hera-sus/local.txt#L66) |
 | Teste automatizado | [backend/tests/sus.test.ts](../../backend/tests/sus.test.ts) |
 
 </details>
@@ -37,7 +38,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Contar o dia 29 e atravessar dezembro. |
 | Resultado obtido | Os intervalos foram de 2 e 1 dias. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest · SUS 02](../evidencias/hera-sus/local.txt#L67) |
 | Teste automatizado | [backend/tests/sus.test.ts](../../backend/tests/sus.test.ts) |
 
 </details>
@@ -57,7 +57,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Rejeitar data inexistente e pedido futuro. |
 | Resultado obtido | Ambas as entradas foram rejeitadas. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest · SUS 03](../evidencias/hera-sus/local.txt#L68) |
 | Teste automatizado | [backend/tests/sus.test.ts](../../backend/tests/sus.test.ts) |
 
 </details>
@@ -77,7 +76,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Bloquear as quatro combinações. |
 | Resultado obtido | Todos os casos retornaram falso. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest · SUS 03](../evidencias/hera-sus/local.txt#L68) |
 | Teste automatizado | [backend/tests/sus.test.ts](../../backend/tests/sus.test.ts) |
 
 </details>
@@ -97,7 +95,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Exigir realização, retorno coerente e ausência de lembrete ativo. |
 | Resultado obtido | Só a combinação com retorno posterior sem lembrete foi aceita. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest · SUS 04](../evidencias/hera-sus/local.txt#L69) |
 | Teste automatizado | [backend/tests/sus.test.ts](../../backend/tests/sus.test.ts) |
 
 </details>
@@ -117,7 +114,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Distinguir pedido, agendamento e atendimento. |
 | Resultado obtido | Foram observados Aguardando, Agendado e Realizado. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest · SUS 05](../evidencias/hera-sus/local.txt#L70) |
 | Teste automatizado | [backend/tests/sus.test.ts](../../backend/tests/sus.test.ts) |
 
 </details>
@@ -137,7 +133,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Recusar campos e associações inválidas. |
 | Resultado obtido | As quatro falharam na validação. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest · SUS 06](../evidencias/hera-sus/local.txt#L71) |
 | Teste automatizado | [backend/tests/sus.test.ts](../../backend/tests/sus.test.ts) |
 
 </details>
@@ -157,7 +152,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Rejeitar o código e sinalizar erro de leitura. |
 | Resultado obtido | O esquema recusou o valor e a leitura falhou conforme esperado. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest · SUS 07](../evidencias/hera-sus/local.txt#L72) |
 | Teste automatizado | [backend/tests/sus.test.ts](../../backend/tests/sus.test.ts) |
 
 </details>
@@ -177,7 +171,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Obter cerca de 111,195 km apenas no primeiro cenário. |
 | Resultado obtido | O valor ficou na tolerância e as duas ausências retornaram distância nula. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest · SUS 08](../evidencias/hera-sus/local.txt#L73) |
 | Teste automatizado | [backend/tests/sus.test.ts](../../backend/tests/sus.test.ts) |
 
 </details>
@@ -197,7 +190,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Ignorar acentos e combinar filtros. |
 | Resultado obtido | A UBS foi encontrada, a combinação com CAPS ficou vazia e o CAPS voltou ao limpar. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest · SUS 09](../evidencias/hera-sus/local.txt#L74) |
 | Teste automatizado | [backend/tests/sus.test.ts](../../backend/tests/sus.test.ts) |
 
 </details>
@@ -217,7 +209,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Recusar a operação sem expor conteúdo. |
 | Resultado obtido | As requisições testadas retornaram 401 e 403, respectivamente. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 10](../evidencias/hera-sus/integracao.txt#L44) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -237,7 +228,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Responder com o recorte do código solicitado. |
 | Resultado obtido | Uma unidade no primeiro e lista vazia no segundo. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 10](../evidencias/hera-sus/integracao.txt#L44) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -257,7 +247,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Validar a unidade e restringir o favorito à titular. |
 | Resultado obtido | Código incompatível retornou 400. A passou de um para zero e B permaneceu sem favoritos. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 10](../evidencias/hera-sus/integracao.txt#L44) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -277,7 +266,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Exigir corpo documentado. |
 | Resultado obtido | requestBody.required estava ativo. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 10](../evidencias/hera-sus/integracao.txt#L44) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -297,7 +285,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Recusar seleção obsoleta e aceitar vínculos atuais. |
 | Resultado obtido | Entradas inválidas retornaram 409 e a jornada válida iniciou na versão 1. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 11](../evidencias/hera-sus/integracao.txt#L45) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -317,7 +304,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Impedir acesso e alteração. |
 | Resultado obtido | Vínculos e mudança recusados, detalhe 404 e lista vazia. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 11](../evidencias/hera-sus/integracao.txt#L45) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -337,7 +323,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Incrementar uma vez sem perder a edição. |
 | Resultado obtido | Versão 2, duas alterações, título Editada e conflito 409. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 11](../evidencias/hera-sus/integracao.txt#L45) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -357,7 +342,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Preservar a associação com o exame B e o acompanhamento anterior. |
 | Resultado obtido | A chave vinculada acompanhou a nova posição e o acompanhamento permaneceu igual. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 11](../evidencias/hera-sus/integracao.txt#L45) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -377,7 +361,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Rejeitar alterações e preservar a jornada independente. |
 | Resultado obtido | Respostas 409, 400 e 404. A outra jornada manteve a versão 1. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 12](../evidencias/hera-sus/integracao.txt#L46) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -397,7 +380,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Encerrar a espera da consulta e manter o exame aberto sem notas no painel. |
 | Resultado obtido | Dois dias para a consulta, um realizado, um aguardando, nenhum detalhe privado no item aberto e zero pedidos na outra conta. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 12](../evidencias/hera-sus/integracao.txt#L46) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -417,7 +399,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Restringir o vínculo à jornada e preservar a ordem. |
 | Resultado obtido | Duas operações foram recusadas com 400 e a válida preservou o identificador da origem. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 12](../evidencias/hera-sus/integracao.txt#L46) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -437,7 +418,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Retirar do painel e preservar histórico de etapas. |
 | Resultado obtido | Alteração bloqueada com 409, espera vazia e duas etapas preservadas. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 12](../evidencias/hera-sus/integracao.txt#L46) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -457,7 +437,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Recusar zero e entregar só o último item na segunda página. |
 | Resultado obtido | Página zero retornou 400 e a segunda continha um item. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 13](../evidencias/hera-sus/integracao.txt#L47) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -477,7 +456,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Incluir ambos no texto para revisão. |
 | Resultado obtido | O resumo continha os dois textos informados. |
 | Status | ✅ Aprovado |
-| Evidências | [PostgreSQL · SUS 13](../evidencias/hera-sus/integracao.txt#L47) |
 | Teste automatizado | [backend/tests/integration.test.ts](../../backend/tests/integration.test.ts) |
 
 </details>
@@ -497,7 +475,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Explicar o erro e omitir campos ausentes. |
 | Resultado obtido | O erro apareceu e a unidade incompleta ficou sem telefone, turno ou rota. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 14](../evidencias/hera-sus/sus.txt#L24) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -517,7 +494,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Manter a busca após a negativa e aceitar entrada manual. |
 | Resultado obtido | O GPS aguardou ação. A recusa foi informada, a autorização exibiu zero km, a limpeza retirou a distância e o cálculo manual indicou 10,3 km. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 14](../evidencias/hera-sus/sus.txt#L24) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -537,7 +513,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Exibir estado vazio e gerar link somente com destino público. |
 | Resultado obtido | A URL continha apenas api e destination. A ação passou a Remover dos favoritos com resposta simulada. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 14](../evidencias/hera-sus/sus.txt#L24) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -557,7 +532,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Mostrar estado inicial e falha recuperável. |
 | Resultado obtido | A tela mostrou Comece quando precisar e Catálogo indisponível. Direitos continuaram acessíveis. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 15](../evidencias/hera-sus/sus.txt#L25) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -577,7 +551,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Mostrar oito links oficiais com proteção de referenciador, sem pedir login. |
 | Resultado obtido | Oito endereços do Ministério com noreferrer e nenhum campo de entrada. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 15](../evidencias/hera-sus/sus.txt#L25) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -597,7 +570,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Mostrar a mudança no cartão. |
 | Resultado obtido | O item passou de Pendente a Concluído e o título revisado foi recuperado. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 16](../evidencias/hera-sus/sus.txt#L26) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -617,7 +589,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Manter a etapa em acompanhamento e exibir os dados preenchidos. |
 | Resultado obtido | A situação foi Agendado e o painel mostrou solicitação, lembrete e unidade. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 16](../evidencias/hera-sus/sus.txt#L26) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -637,7 +608,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Usar o relato e sugerir a data informada na etapa vinculada. |
 | Resultado obtido | A tela exibiu Realizado e o medicamento informado. O retorno trouxe 08/03 e referência à consulta. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 16](../evidencias/hera-sus/sus.txt#L26) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -657,7 +627,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Manter o título e permitir nova etapa após reabertura. |
 | Resultado obtido | As duas situações foram exibidas e Registrar etapa voltou após reabrir. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 16](../evidencias/hera-sus/sus.txt#L26) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -677,7 +646,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Marcar só os vínculos escolhidos. |
 | Resultado obtido | Dois registros associados, outros dois e observações desmarcados. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 17](../evidencias/hera-sus/sus.txt#L27) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -697,7 +665,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Preservar os valores escolhidos e excluir os demais. |
 | Resultado obtido | A prévia continha a seleção, incluindo intensidade zero e duração de duas horas, sem os marcadores privados. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 17](../evidencias/hera-sus/sus.txt#L27) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -717,7 +684,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Exportar a revisão e omitir a nota. |
 | Resultado obtido | O PDF continha a edição e a alergia e omitiu SEGREDO. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 17](../evidencias/hera-sus/sus.txt#L27) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -737,7 +703,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Abrir o objetivo consulta com os vínculos sem consentimento prévio. |
 | Resultado obtido | Os dois itens vinculados estavam marcados, os demais e o consentimento ficaram desmarcados. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 17](../evidencias/hera-sus/sus.txt#L27) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -757,7 +722,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Evitar rolagem horizontal indevida. |
 | Resultado obtido | As verificações de largura passaram nas 20 combinações em cada tela. Os títulos e o retorno na paleta vinho usaram a cor clara prevista. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 18](../evidencias/hera-sus/sus.txt#L28) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>
@@ -777,7 +741,6 @@ Rodada de 19/12/2026 com dados sintéticos. Os 39 casos documentam as verificaç
 | Resultado esperado | Manter os dois registros sem deduzir solicitação. |
 | Resultado obtido | O título apareceu nos dois locais e Minha espera ficou sem solicitações. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress · SUS 19](../evidencias/hera-sus/sus.txt#L29) |
 | Teste automatizado | [cypress/e2e/sus.cy.js](../../cypress/e2e/sus.cy.js) |
 
 </details>

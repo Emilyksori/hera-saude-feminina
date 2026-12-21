@@ -1,10 +1,12 @@
 # Casos de teste · HERA Support e HERA Alerta
 
+Os estados de execução neste catálogo são históricos. Use o roteiro de testes para verificar a versão em avaliação.
+
 Usar contas sintéticas em QA isolada. Salvo indicação contrária, considerar vínculo confirmado, escopo e item pertinentes autorizados. Para negações, retirar somente a condição citada. Consulte o [procedimento](../../docs/TESTES.md#etapa-10).
 
 U indica unidade em training.test.ts, I integração em network.test.ts, B navegador em support-e2e.mjs e P reinício com persistence.mjs. M indica caso manual pendente. Um mesmo teste executável pode verificar mais de uma linha. O [controle de execução](controle_de_execucao.md) separa as contagens.
 
-| Caso | Ação e pré-condição | Resultado esperado | Evidência |
+| Caso | Ação e pré-condição | Resultado esperado | Verificação |
 | --- | --- | --- | --- |
 | CT-SUP-001 | Gerar convite autenticado | Hash persistido sem código na listagem e QR local na resposta | I |
 | CT-SUP-002 | Abrir novo convite sem selecionar escopos | Nenhuma permissão marcada | B |

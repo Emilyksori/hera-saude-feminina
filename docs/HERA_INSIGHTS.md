@@ -4,7 +4,7 @@ O acesso normal em [localhost:3000](http://localhost:3000/) usa a sessão de uma
 
 ## Demonstração local
 
-A [demonstração](http://localhost:3000/#demo) é opcional, somente leitura e não depende do Ollama. Em uma instalação existente, antes da primeira atualização confira o backup e a migration descritos em [implementação](IMPLEMENTACAO.md). Para iniciar a pilha local de demonstração em uma instalação já preparada, execute na raiz.
+A [demonstração](http://localhost:3000/#demo) é opcional, somente leitura e não depende do Ollama. Em uma instalação existente, antes da primeira atualização confira o backup e siga o processo de atualização em [operação e backup](DEPLOY_PRODUCAO.md#backup-restauração-e-reversão). Para iniciar a pilha local de demonstração em uma instalação já preparada, execute na raiz.
 
 ```sh
 docker compose -f compose.yaml -f compose.override.yaml -f compose.demo.yaml up -d --build --wait
@@ -33,4 +33,4 @@ node scripts/insights-cnes.mjs
 
 Selecione o período, o estado e, se desejar, o município. Abra o mapa para trocar de indicador. Selecione uma barra de evolução para consultar outro mês. As barras de categorias abrem as contagens e bases de pessoas. Nos relatórios, o CSV inclui dados das categorias, o PDF traz os indicadores executivos e o PNG representa a série escolhida. Antes de baixar, a tela solicita novos agregados. Não há envio de arquivos a terceiros.
 
-A consulta atual agrupa até seis meses no PostgreSQL e calcula as distribuições no processo Fastify. Não há cache persistente, pré-agregação ou teste de carga concorrente em produção. O [benchmark](../qa/docs/desempenho_hera_insights.md) separa cálculo, HTTP, integração e carregamento. A proteção estatística tem riscos residuais e precisa de revisão antes de qualquer uso institucional.
+A consulta atual agrupa até seis meses no PostgreSQL e calcula as distribuições no processo Fastify. Não há cache persistente, pré-agregação ou teste de carga concorrente em produção. A proteção estatística tem riscos residuais e precisa de revisão antes de qualquer uso institucional.

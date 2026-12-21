@@ -18,6 +18,12 @@ O formulário de sintomas inclui intensidade numérica e visual, frequência e u
 
 ## Revisão incremental
 
-O Início mantém a estrutura de HERA Devices. Em **Personalizar meu início**, a titular escolhe e ordena atalhos e ajusta a presença da seleção rápida de sentimentos e dos indicadores. **Registrar** abre ações complementares e conserva a aba ativa. O Essencial traz quatro ações antes dos resumos. O [sistema de movimento](MOTION_DESIGN.md) descreve as transições, o histórico e a adaptação de intensidade. [Progresso da revisão](PROGRESSO_ETAPA_13_REVISAO.md)
+O Início mantém a estrutura de HERA Devices. Em **Personalizar meu início**, a titular escolhe e ordena atalhos e ajusta a presença da seleção rápida de sentimentos e dos indicadores. **Registrar** abre ações complementares e conserva a aba ativa. O Essencial traz quatro ações antes dos resumos. O [sistema de movimento](MOTION_DESIGN.md) descreve as transições, o histórico e a adaptação de intensidade.
 
 **Ajuda nesta tela** fica no rodapé das telas privadas. A lista abre pelos assuntos da área atual, como pressão e glicose em Dispositivos. Cada tutorial tem uma instrução por etapa, indicação de progresso e ações de avançar, voltar, reiniciar e sair. Seguir um tutorial mantém a usuária no contexto de onde abriu a ajuda e não preenche nem salva dados.
+
+## Fases da vida e medicamentos
+
+Gestação, pós-parto e climatério têm navegação própria e registros editáveis por data. A gestação inclui caderneta, plano de parto e cronômetro de contrações. O pós-parto reúne recuperação, bem-estar e alimentação opcional. O climatério compara registros de dois períodos de 30 dias. Os campos são opcionais no contrato e as anotações anteriores continuam no diário. [Caderneta Brasileira da Gestante](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-z/s/saude-da-mulher/publicacoes/caderneta-brasileira-da-gestante.pdf/view) · [Saúde Materna](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-z/s/saude-da-mulher/saude-materna) · [Menopausa e climatério](https://bvsms.saude.gov.br/menopausa-e-climaterio/)
+
+**Meus medicamentos** guarda cadastro, horários, retiradas, histórico e arquivamento reversível. A titular pode informar a referência da receita ou associar um documento do Vision. Os lembretes incluem retiradas vencidas ou nos próximos sete dias. A inclusão no Passaporte é individual.

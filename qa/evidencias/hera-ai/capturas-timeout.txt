@@ -1,7 +1,0 @@
-  1) AI 16 · consentimento, cancelamento e paletas com resposta simulada
-  1) AI 16 · consentimento, cancelamento e paletas com resposta simulada:
-     CypressError: `cy.screenshot()` timed out waiting `30000ms` to complete.
-  1) Care abre registros, compara leituras e cabe nas cinco larguras e quatro paletas
-  1) Care abre registros, compara leituras e cabe nas cinco larguras e quatro paletas:
-     CypressError: `cy.screenshot()` timed out waiting `30000ms` to complete.
-    ✖  2 of 4 failed (50%)                      02:04       14       12        2        -        -

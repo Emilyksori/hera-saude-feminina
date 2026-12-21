@@ -1,5 +1,7 @@
 # Casos de teste · HERA Bloom
 
+Os estados de execução neste catálogo são históricos. Use o roteiro de testes para verificar a versão em avaliação.
+
 Usar somente contas sintéticas. U identifica garden.test.ts, I identifica bloom.test.ts incluindo verificações diretas do motor, B identifica o fluxo de navegador bloom-e2e.mjs e P a reabertura por persistence.mjs. M indica roteiro manual pendente. As linhas são requisitos testáveis e não somam executáveis. Consulte o [controle](controle_de_execucao.md) para resultados efetivos.
 
 | Caso | Ação | Resultado esperado | Cobertura |

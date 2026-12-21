@@ -41,7 +41,7 @@ docker compose -f compose.yaml -f compose.override.yaml -f compose.demo.yaml -f 
 npm run verificar
 ```
 
-Acesse [localhost](http://localhost:3000) e o [Swagger local](http://localhost:3000/api/docs/). Veja [testes](TESTES.md#etapa-10) e [progresso](PROGRESSO_ETAPA_10.md). Para uma futura publicação autorizada, seguir [o procedimento de produção](DEPLOY_PRODUCAO.md), sem composições de desenvolvimento ou treinamento. Validar backup restaurável, migration aditiva, imagem amd64, Caddy e cookies em homologação. Medir polling e fotos em equipamento equivalente, limitar retenção, verificar privacidade com usuários e manter uma imagem anterior compatível. Não reverter com reset. A versão publicada não recebeu a Etapa 10.
+Acesse [localhost](http://localhost:3000) e o [Swagger local](http://localhost:3000/api/docs/). Veja [testes](TESTES.md#etapa-10). Para uma futura publicação autorizada, seguir [o procedimento de produção](DEPLOY_PRODUCAO.md), sem composições de desenvolvimento ou treinamento. Validar backup restaurável, migration aditiva, imagem amd64, Caddy e cookies em homologação. Medir polling e fotos em equipamento equivalente, limitar retenção, verificar privacidade com usuários e manter uma imagem anterior compatível. Não reverter com reset.
 
 ## Limitações
 

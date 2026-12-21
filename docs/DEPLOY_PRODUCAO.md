@@ -1,6 +1,6 @@
 # HERA · Operação na HostGator
 
-Domínio autorizado `herasaude.duckdns.org`. Consulte o [registro da implantação](PROGRESSO_ETAPA_09.md) para saber a última etapa verificada. Acesso administrativo pelo agente SSH na porta 22022, com verificação estrita da chave conhecida conforme [guia da VPS](../deploy/VPS.md).
+O acesso administrativo usa agente SSH e verificação estrita da chave conhecida. A composição de produção usa `DOMAIN` sem protocolo ou caminho e `APP_ORIGIN` com a origem HTTPS exata, sem barra final.
 
 ## Endereços e limites do protótipo
 
@@ -95,7 +95,7 @@ bash deploy/operate.sh exec -T postgres pg_restore --list < "$destino/hera.dump"
 (cd "$destino" && sha256sum hera.dump inventario > SHA256SUMS && sha256sum -c SHA256SUMS)
 ```
 
-A cópia inicial de esquema vazio está em /opt/hera/backups/b4d2a75-09.2-pre-publicacao. Ela antecede a homologação. Não contém registros posteriores. O armazenamento no mesmo disco não protege contra perda da VPS. Ainda não há agendamento, destino externo criptografado ou política de retenção definidos.
+Defina retenção, objetivo de recuperação e destino externo criptografado. Uma cópia na própria VPS compartilha o risco de perda do disco.
 
 **Ensaio em PostgreSQL 17 isolado**. Use somente um dump sintético, sem montar o volume da produção ou conectá-lo à rede de teste. Confira SHA-256 e o inventário. Providencie os papéis necessários e crie um banco vazio com nome novo terminado em `_test`. Dentro do ambiente de teste, com o host de laboratório confirmado, execute o equivalente a estes comandos.
 
@@ -106,24 +106,11 @@ psql -X -U postgres -d hera09_restore_test -c \
   'SELECT migration_name,checksum FROM _prisma_migrations WHERE finished_at IS NOT NULL ORDER BY 1'
 ```
 
-Compare esquema, contagens e conteúdo sintético com a origem. No ensaio desta etapa foram idênticos os oito registros de migrations com checksums, a contagem de 22 tabelas incluindo a de ensaio e os 30 registros fictícios comparados linha a linha. Para uma recuperação real, use autorização específica, outra instância isolada, papéis compatíveis, validação de integridade e troca planejada de destino. Nunca restaure diretamente sobre o banco em uso.
+Compare esquema, contagens e conteúdo com a origem. Para recuperação de dados reais, use autorização específica, instância isolada, papéis compatíveis e troca planejada de destino.
 
 **Rollback**. A primeira publicação não tem versão anterior homologada. Em incidente, use `cd -P /opt/hera/current` e `bash deploy/operate.sh stop caddy` para interromper o acesso web mantendo SSH, banco e volumes. Se houver risco de escritas indevidas, pare também frontend e backend. Preserve o estado e investigue. Não use reset, limpeza de volumes ou edição das migrations.
 
 Em uma release posterior com esquema compatível, entre no diretório físico da versão anterior, confirme o manifesto, carregue suas imagens e execute check, start e publish como acima. O nome de projeto e os volumes continuam os mesmos. Confira saúde, autenticação e HTTPS antes de atualizar o link current. Mudar apenas o link não substitui os contêineres. Se o esquema não for compatível ou houver migration incompleta, mantenha a aplicação fechada e prepare correção progressiva ou recuperação autorizada em ambiente separado.
-
-## Medições de 19/12/2026
-
-Release b4d2a75-09.2, PostgreSQL 17.12, Caddy 2.11.9, Docker 29.10.2 e Compose 5.8.1. Seis amostras durante uma jornada sintética em Chromium. Os máximos por coluna não ocorreram necessariamente juntos.
-
-| Serviço | Maior RAM observada | Maior CPU observada | Reinícios |
-| --- | ---: | ---: | ---: |
-| PostgreSQL | 82,61 MiB | 5,30% | 0 |
-| Fastify | 204,20 MiB | 9,10% | 0 |
-| Frontend | 82,71 MiB | 1,84% | 0 |
-| Caddy | 22,22 MiB | 2,23% | 0 |
-
-RAM disponível de 1.277 a 1.323 MiB, swap usada de 0 MiB e disco livre de 36,69 GiB. Amostras externas independentes com curl deram 69 ms para /, 88 ms para /healthz, 93 ms para /api/health e 90 ms para /api/health/db. O navegador exibiu o mapa em 469 ms e a tela de boas-vindas em 164 ms após carregar o painel. São medições pontuais, sem teste de concorrência ou garantia de latência.
 
 ### Conferência externa a cada atualização
 
@@ -138,21 +125,27 @@ openssl s_client -connect herasaude.duckdns.org:443 -servername herasaude.duckdn
 npm run verificar -- https://herasaude.duckdns.org
 ```
 
-Esperado HTTP 308 para HTTPS e 200 nas leituras HTTPS. Confirme o certificado público e as datas. O primeiro certificado tem validade até 20/03/2027 às 00h41 UTC. A renovação é administrada pelo Caddy e ainda não passou por um ciclo completo. O último comando deve ser executado no notebook com os arquivos da versão publicada.
+Esperado HTTP 308 para HTTPS e 200 nas leituras HTTPS. Confirme o certificado público e as datas. A renovação é administrada pelo Caddy. O último comando deve ser executado no notebook com os arquivos da versão publicada.
 
 ## Homologação manual no iPhone
 
 1. No Safari, abra o domínio por Wi-Fi e rede móvel. Confira o cadeado, o aviso de protótipo, as margens, a rolagem e o teclado em retrato e paisagem. Use somente dados fictícios e senha de teste inédita.
-2. Crie uma conta sintética, confirme o diário vazio, alterne as quatro paletas e registre um item fictício. Abra a análise do Care. Saia, entre novamente e confirme a persistência.
+2. Crie uma conta sintética, confirme o diário vazio, alterne as paletas e registre um item fictício. Abra a análise do Care. Saia, entre novamente e confirme a persistência.
 3. Em Exames, escolha Escanear documento. Teste a câmera com uma folha fictícia, Fotos e Arquivos com imagem e PDF sintéticos. Verifique cancelamento, permissão negada, rotação, revisão manual e a opção de não anexar a imagem. Siga também os [casos manuais do Vision](../qa/docs/casos_de_teste_ocr.md).
 4. Em Preparar consulta, escolha os itens do Passaporte e confira a prévia e o PDF salvo em Arquivos. Confira a legibilidade e a ausência dos itens desmarcados.
 5. Em SUS, busque Sorocaba, SP, sem usar localização real. Registre uma jornada e uma solicitação de teste. Confira Minha espera e encerre a sessão.
 6. Abra o [painel da banca](https://herasaude.duckdns.org/#demo), confirme o aviso de dados sintéticos, altere o mês, toque em SP, filtre um município e abra os relatórios. Verifique PDF, CSV e PNG no Safari e em Arquivos. A validação em Chromium não substitui o teste no aparelho.
-## Bloom
 
-Planejamento para uma futura janela autorizada. Nenhuma ação remota na Etapa 11.
+Ao reverter para um cliente anterior ao Bloom, suspenda escritas de contribuições e reconcilie registros antes de reabri-las. Preserve os dados do jardim e o histórico de migrations.
 
-1. Revalidar a versão realmente instalada e o histórico em _prisma_migrations. A versão pública pode anteceder a 009. Homologar também as migrations intermediárias na ordem, a partir de uma cópia isolada. Verificar cópia lógica privada, SHA-256, leitura integral e ensaio de restauração antes de migrar.
-2. Gerar imagens versionadas com schema, cliente Prisma e arte da mesma revisão. Excluir referências, evidências e arquivos de ambiente. Usar exclusivamente a composição de produção, sem os overrides locais. Manter HERA_TEST=0, NODE_ENV=production e HERA_BLOOM_DEMO ausente. Preservar Caddy, certificados e volumes. Não publicar o laboratório ou o Swagger.
-3. Validar `prisma migrate deploy` com a imagem da versão e conferir a 010 aditiva. Verificar saúde, sessão, importação e isolamento de uma conta sintética na homologação. Confirmar regras de doação e revisar retenção e privacidade antes da abertura.
-4. Antes da primeira escrita, manter as imagens anteriores como opção de reversão. Depois da importação, o cliente legado não conhece Garden. Suspender escritas de contribuições em caso de reversão e reconciliar registros antes de reabri-las. Preservar a tabela nova, volumes e histórico. Nunca restaurar uma cópia antiga sobre dados posteriores sem plano de recuperação.
+## Exclusão administrativa de contas
+
+Use somente na janela de manutenção autorizada. Suspenda a entrada de usuárias e as escritas durante o inventário, o backup, a restauração de validação e a remoção. Os acessos antigos serão invalidados junto com a remoção das contas. O procedimento alcança todas as funções de conta, inclusive gestão.
+
+1. Execute `node scripts/account-cleanup.mjs --dry-run` com `HERA_CLEANUP_DATABASE_URL` apontada para o ambiente autorizado. O relatório identifica o banco e agrega contas por função e registros por tabela.
+2. Gere um dump em formato custom com `pg_dump --format=custom`, guarde o arquivo com acesso restrito e calcule o SHA-256. Separe um banco PostgreSQL descartável, vazio, cujo nome termine em `_restore_test`.
+3. Em ambiente restrito, configure também `HERA_CLEANUP_BACKUP`, `HERA_CLEANUP_BACKUP_SHA256`, `HERA_CLEANUP_RESTORE_URL` e `HERA_CLEANUP_CONFIRM=EXCLUIR-CONTAS:<nome-do-banco>`. Use um arquivo de ambiente protegido ou o mecanismo de segredos do servidor. Mantenha o `pg_restore` disponível na mesma sessão.
+4. Execute `node scripts/account-cleanup.mjs --apply`. A rotina restaura o dump no banco descartável e compara o inventário e as identidades de conta antes de iniciar a transação. Mudanças no inventário, dependências remanescentes ou falha de restauração interrompem a operação.
+5. Confira as contagens finais. Valide o acesso público à HERA e à demonstração. Provisione novamente os acessos administrativos aprovados antes de encerrar a manutenção.
+
+As tabelas, as migrations e o catálogo público permanecem disponíveis. O relatório contém contagens e o nome do banco. O arquivo restaurado contém dados privados e precisa receber a mesma proteção do backup.

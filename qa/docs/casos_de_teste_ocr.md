@@ -1,5 +1,7 @@
 # 🧪 Casos de teste do HERA Vision
 
+Os estados de execução neste catálogo são históricos. Use o roteiro de testes para verificar a versão em avaliação.
+
 Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do laudo de teste servem apenas para verificar a cópia literal de texto. Os arquivos em memória são gerados por [vision.js](../fixtures/vision.js). Consulte o [controle de execução](controle_de_execucao.md) e o [registro de bugs](bugs_encontrados.md).
 
 <details>
@@ -16,7 +18,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Sete resultados atuais, laboratório e datas distintas. |
 | Resultado obtido | O parser encontrou sete linhas, Aurora Sintético, coleta em 10/12 e liberação em 11/12/2025. |
 | Status | ✅ Aprovado |
-| Evidências | [local](../evidencias/ocr/local.txt) |
 | Referência ao teste automatizado | [backend/tests/unit.test.ts L42](../../backend/tests/unit.test.ts#L42) |
 
 </details>
@@ -35,7 +36,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Preservar vírgula, ponto e caixa das unidades. |
 | Resultado obtido | Foram mantidos 4,20 mmol/L e 123.45 mg/dL. |
 | Status | ✅ Aprovado |
-| Evidências | [local](../evidencias/ocr/local.txt) |
 | Referência ao teste automatizado | [backend/tests/unit.test.ts L42](../../backend/tests/unit.test.ts#L42) |
 
 </details>
@@ -54,7 +54,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Reconhecer 22 marcadores previstos e Sódio. |
 | Resultado obtido | As 23 comparações passaram. O TSH em duas linhas manteve µUI/mL. |
 | Status | ✅ Aprovado |
-| Evidências | [local](../evidencias/ocr/local.txt) |
 | Referência ao teste automatizado | [backend/tests/unit.test.ts L55](../../backend/tests/unit.test.ts#L55) |
 
 </details>
@@ -73,7 +72,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Não sugerir valores negativos como positivos nem históricos como atuais. |
 | Resultado obtido | Os casos de sinal, referência e histórico não geraram candidatos. A data inválida ficou vazia. |
 | Status | ✅ Aprovado |
-| Evidências | [local](../evidencias/ocr/local.txt) |
 | Referência ao teste automatizado | [backend/tests/unit.test.ts L84](../../backend/tests/unit.test.ts#L84) · [backend/tests/unit.test.ts L129](../../backend/tests/unit.test.ts#L129) |
 
 </details>
@@ -92,7 +90,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Vincular apenas referências fornecidas. |
 | Resultado obtido | Foram lidas as faixas 3,1 a 5,5 e 10 a 200. A do colesterol ficou vazia. |
 | Status | ✅ Aprovado |
-| Evidências | [local](../evidencias/ocr/local.txt) |
 | Referência ao teste automatizado | [backend/tests/unit.test.ts L42](../../backend/tests/unit.test.ts#L42) |
 
 </details>
@@ -111,7 +108,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Nove candidatos, nenhum previamente selecionado. |
 | Resultado obtido | A tela mostrou 0 de 9 selecionados. O último candidato veio da segunda página. |
 | Status | ✅ Aprovado |
-| Evidências | [cypress](../evidencias/ocr/cypress.txt) |
 | Referência ao teste automatizado | [cypress/e2e/vision.cy.js L65](../../cypress/e2e/vision.cy.js#L65) |
 
 </details>
@@ -130,7 +126,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Ler o valor 85 por OCR. |
 | Resultado obtido | A primeira sugestão apresentou origem OCR e valor 85. |
 | Status | ✅ Aprovado |
-| Evidências | [cypress](../evidencias/ocr/cypress.txt) |
 | Referência ao teste automatizado | [cypress/e2e/vision.cy.js L150](../../cypress/e2e/vision.cy.js#L150) |
 
 </details>
@@ -149,7 +144,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Abrir uma página alinhada e manter o valor. |
 | Resultado obtido | A prévia indicou alinhamento e a leitura retornou 85. |
 | Status | ✅ Aprovado |
-| Evidências | [cypress](../evidencias/ocr/cypress.txt) |
 | Referência ao teste automatizado | [cypress/e2e/vision.cy.js L150](../../cypress/e2e/vision.cy.js#L150) |
 
 </details>
@@ -168,7 +162,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Alertar incerteza na primeira entrada e recusar a segunda. |
 | Resultado obtido | Zero resultados na página branca, formato inválido na falsa foto e nenhum documento persistido. |
 | Status | ✅ Aprovado |
-| Evidências | [cypress](../evidencias/ocr/cypress.txt) |
 | Referência ao teste automatizado | [cypress/e2e/vision.cy.js L150](../../cypress/e2e/vision.cy.js#L150) |
 
 </details>
@@ -187,7 +180,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Não gravar antes da confirmação. Manter a leitura original sem depender do texto integral. |
 | Resultado obtido | A lista inicial estava vazia. A conta recebeu 4,23 e preservou 4,20 com a unidade original. |
 | Status | ✅ Aprovado |
-| Evidências | [cypress](../evidencias/ocr/cypress.txt) · [captura](../evidencias/ocr/vision-revisao.png) |
 | Referência ao teste automatizado | [cypress/e2e/vision.cy.js L65](../../cypress/e2e/vision.cy.js#L65) |
 
 </details>
@@ -206,7 +198,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Mostrar o aviso somente durante a repetição. |
 | Resultado obtido | O aviso apareceu, sumiu após trocar a data e a linha manual permaneceu no histórico. |
 | Status | ✅ Aprovado |
-| Evidências | [cypress](../evidencias/ocr/cypress.txt) |
 | Referência ao teste automatizado | [cypress/e2e/vision.cy.js L65](../../cypress/e2e/vision.cy.js#L65) |
 
 </details>
@@ -225,7 +216,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Recusar lotes inválidos e proteger o documento da titular. |
 | Resultado obtido | Os envios inválidos retornaram 400. A segunda conta permaneceu vazia e a revisão não avançou. |
 | Status | ✅ Aprovado |
-| Evidências | [integracao](../evidencias/ocr/integracao.txt) |
 | Referência ao teste automatizado | [backend/tests/integration.test.ts L311](../../backend/tests/integration.test.ts#L311) |
 
 </details>
@@ -244,7 +234,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Recuperar o histórico, manter origem e excluir só o item escolhido. |
 | Resultado obtido | O item editado manteve a origem PDF e a consulta final retornou três itens. |
 | Status | ✅ Aprovado |
-| Evidências | [cypress](../evidencias/ocr/cypress.txt) |
 | Referência ao teste automatizado | [cypress/e2e/vision.cy.js L65](../../cypress/e2e/vision.cy.js#L65) |
 
 </details>
@@ -263,7 +252,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Excluir a série em mg/dL e respeitar o dia 29 de fevereiro. |
 | Resultado obtido | A série exibiu duas medições em mmol/L. Os cinco inícios de período passaram no teste de calendário. |
 | Status | ✅ Aprovado |
-| Evidências | [local](../evidencias/ocr/local.txt) · [cypress](../evidencias/ocr/cypress.txt) · [captura](../evidencias/ocr/vision-evolucao.png) |
 | Referência ao teste automatizado | [backend/tests/unit.test.ts L107](../../backend/tests/unit.test.ts#L107) · [cypress/e2e/vision.cy.js L65](../../cypress/e2e/vision.cy.js#L65) |
 
 </details>
@@ -282,7 +270,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Incluir apenas 4,23 mmol/L entre os itens importados. |
 | Resultado obtido | A leitura do PDF encontrou 4,23 mmol/L e não encontrou 123.45 nem o título Painel de teste. |
 | Status | ✅ Aprovado |
-| Evidências | [cypress](../evidencias/ocr/cypress.txt) |
 | Referência ao teste automatizado | [cypress/e2e/vision.cy.js L65](../../cypress/e2e/vision.cy.js#L65) |
 
 </details>
@@ -301,7 +288,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Incluir o título sem o valor e manter a lista de exames vazia. |
 | Resultado obtido | A conta preservou o texto e nenhum resultado. A prévia e o arquivo omitiram 83 mg/dL. |
 | Status | ✅ Aprovado |
-| Evidências | [cypress](../evidencias/ocr/cypress.txt) |
 | Referência ao teste automatizado | [cypress/e2e/vision.cy.js L204](../../cypress/e2e/vision.cy.js#L204) |
 
 </details>
@@ -320,7 +306,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Manter exatamente os dados confirmados e a leitura original. |
 | Resultado obtido | As duas comparações de exames e documento passaram. O esquema estava atualizado e ambas as bases de teste ficaram sem contas. |
 | Status | ✅ Aprovado |
-| Evidências | [persistencia](../evidencias/ocr/persistencia.txt) |
 | Referência ao teste automatizado | [scripts/persistence.mjs](../../scripts/persistence.mjs) |
 
 </details>
@@ -339,7 +324,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Recusar os arquivos excessivos e exigir novo aceite após edição. |
 | Resultado obtido | Os dois limites foram informados e a caixa de confirmação voltou a ficar desmarcada. |
 | Status | ✅ Aprovado |
-| Evidências | [cypress](../evidencias/ocr/cypress.txt) |
 | Referência ao teste automatizado | [cypress/e2e/vision.cy.js L177](../../cypress/e2e/vision.cy.js#L177) |
 
 </details>
@@ -358,7 +342,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Não ultrapassar a largura de tela nem a do diálogo. |
 | Resultado obtido | As verificações de largura passaram no Electron para o diálogo e a página. |
 | Status | ✅ Aprovado |
-| Evidências | [cypress](../evidencias/ocr/cypress.txt) · [captura](../evidencias/ocr/vision-revisao.png) |
 | Referência ao teste automatizado | [cypress/e2e/vision.cy.js L65](../../cypress/e2e/vision.cy.js#L65) |
 
 </details>
@@ -378,7 +361,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Prévia legível ou indicação de incerteza, com opção de girar e corrigir. Após recusa ou cancelamento, o seletor de arquivos e o cadastro manual continuam acessíveis. Nenhuma gravação antes da revisão. |
 | Resultado obtido | Não executado. Aguardando homologação na VPS e aparelhos físicos. |
 | Status | ⏳ Pendente |
-| Evidências | Nenhuma captura física disponível. |
 | Referência ao teste automatizado | Sem automação do sensor. O [cenário de imagem](../../cypress/e2e/vision.cy.js#L150) cobre apenas o arquivo. |
 
 </details>
@@ -397,7 +379,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Ignorar o histórico e as referências até uma nova seção de resultados. |
 | Resultado obtido | As páginas de continuação não geraram medições. A seção atual gerou uma. |
 | Status | ✅ Aprovado |
-| Evidências | [Vitest](../evidencias/ocr/local.txt) |
 | Referência ao teste automatizado | [unit.test.ts L143](../../backend/tests/unit.test.ts#L143) |
 
 </details>
@@ -416,7 +397,6 @@ Rodada de 18/12/2026. Os dados são inteiramente sintéticos. Os intervalos do l
 | Resultado esperado | Uma medição com origem OCR, leitura inicial e vínculo ao documento. |
 | Resultado obtido | As páginas indicaram PDF e OCR. O histórico e a API devolveram 86, com leitura inicial 85 e o UUID do laudo. |
 | Status | ✅ Aprovado |
-| Evidências | [Cypress](../evidencias/ocr/cypress.txt) |
 | Referência ao teste automatizado | [vision.cy.js L223](../../cypress/e2e/vision.cy.js#L223) |
 
 </details>
@@ -440,7 +420,6 @@ Estes casos e o [CT-OCR-020](#ct-ocr-020) dependem de um ambiente isolado com HT
 | Resultado esperado | JPEG e PNG abrem para revisão. Se o seletor entregar HEIC sem conversão, o formato é recusado sem gravação. Se entregar JPEG, a imagem segue para revisão. A cópia visual só aparece quando autorizada. |
 | Resultado obtido | Não executado após a hospedagem. |
 | Status | ⏳ Pendente |
-| Evidências | Nenhuma. Registrar separadamente a origem e o formato efetivamente recebido. |
 | Referência ao teste automatizado | [Vision com imagens](../../cypress/e2e/vision.cy.js#L150) cobre a leitura em Electron. O seletor nativo exige teste manual. |
 
 </details>
@@ -460,7 +439,6 @@ Estes casos e o [CT-OCR-020](#ct-ocr-020) dependem de um ambiente isolado com HT
 | Resultado esperado | O PDF textual oferece nove candidatos. O digitalizado usa OCR com revisão. Os recursos do leitor vêm da própria origem, sem envio do laudo a terceiros ou gravação antes do aceite. O cancelamento mantém a conta vazia. |
 | Resultado obtido | Não executado no Safari. |
 | Status | ⏳ Pendente |
-| Evidências | Nenhuma. Registrar versões e capturas sem cookies ou conteúdo das requisições privadas. |
 | Referência ao teste automatizado | [PDF textual](../../cypress/e2e/vision.cy.js#L65) e [PDF misto](../../cypress/e2e/vision.cy.js#L223) foram exercitados em Electron. |
 
 </details>
@@ -480,7 +458,6 @@ Estes casos e o [CT-OCR-020](#ct-ocr-020) dependem de um ambiente isolado com HT
 | Resultado esperado | A conta preserva a leitura original e a correção. O PDF mostra 4,23 mmol/L sem o valor anterior, o colesterol, a imagem ou o texto integral não selecionados. |
 | Resultado obtido | Não executado no Safari. |
 | Status | ⏳ Pendente |
-| Evidências | Nenhuma. Guardar somente evidências sintéticas após a execução. |
 | Referência ao teste automatizado | [Passaporte em Electron](../../cypress/e2e/vision.cy.js#L65). A abertura no visualizador nativo continua manual. |
 
 </details>

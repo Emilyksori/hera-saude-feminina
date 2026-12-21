@@ -13,3 +13,9 @@ A marca HERA faz uma entrada curta durante a verificação da sessão. Boas-vind
 ## Revisão incremental
 
 As doze paletas continuam aplicadas por tokens. A galeria usa radios nativos e mantém o rótulo ao lado do controle. As amostras mostram as cinco cores de cada família. As regras de `experience.css` que dão acabamento aos formulários públicos, à navegação e à personalização ficam junto aos respectivos seletores. Bloom, Devices, Support e Insights mantêm seus estilos de módulo. [Tokens e movimento](MOTION_DESIGN.md)
+
+## Controles temáticos e navegação
+
+Seletores de mês e território, tooltips e campos nativos do Insights usam superfícies e texto da paleta. Preserve o token de borda, o `color-scheme` e o foco visível ao alterar estilos dos controles. As regras ficam em `public/premium.css` e `public/insights.css`. Preserve os IDs legados de tema aceitos pelo perfil.
+
+Os arquivos locais de Manrope, Sora e Cormorant Garamond são distribuídos com os respectivos avisos SIL Open Font License em `public/`.
