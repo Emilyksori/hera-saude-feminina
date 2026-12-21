@@ -50,6 +50,148 @@ function municipalityMedicationLink(value) {
     ? '<p>' + outbound('Assistência farmacêutica e retirada · ' + city.name, city.pharmacy) + '</p>'
     : '<p>Consulte a assistência farmacêutica da sua cidade para informações de retirada.</p>'
 }
+const pharmacyProgram = 'https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/publicacoes/farmacias-participante-do-programa-farmacia-popular/view'
+const brazilStates = {
+  AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará',
+  DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso',
+  MS: 'Mato Grosso do Sul', MG: 'Minas Gerais', PA: 'Pará', PB: 'Paraíba', PR: 'Paraná',
+  PE: 'Pernambuco', PI: 'Piauí', RJ: 'Rio de Janeiro', RN: 'Rio Grande do Norte',
+  RS: 'Rio Grande do Sul', RO: 'Rondônia', RR: 'Roraima', SC: 'Santa Catarina',
+  SP: 'São Paulo', SE: 'Sergipe', TO: 'Tocantins',
+}
+function municipalityFields() {
+  return '<label>Estado (UF)<select name="uf"></select></label>' +
+    '<label>Município<select name="town" required></select></label>'
+}
+function connectMunicipality(form, cities, initial, changed) {
+  const uf = form.querySelector('[name=uf]'), town = form.querySelector('[name=town]')
+  const place = municipalityParts(initial)
+  const matches = cities.filter((city) => clean(city.name) === clean(place.name) && (!place.uf || city.uf === place.uf))
+  const first = matches.length === 1 ? matches[0] : null
+  const states = [...new Set(cities.map((city) => city.uf))]
+    .sort((a, b) => (brazilStates[a] || a).localeCompare(brazilStates[b] || b, 'pt-BR'))
+  uf.replaceChildren(new Option('Escolha o estado', ''), ...states.map((state) => new Option(brazilStates[state] || state, state)))
+  uf.required = true
+  function select(state, id = '') {
+    uf.value = state
+    const options = cities.filter((city) => city.uf === uf.value).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+    town.replaceChildren(new Option('Escolha o município', ''), ...options.map((city) => new Option(city.name, city.id)))
+    town.disabled = !options.length
+    town.value = id
+  }
+  select(first?.uf || place.uf, first?.id)
+  uf.onchange = () => { select(uf.value); changed() }
+  town.onchange = changed
+  return { select, selected: () => cities.find((city) => city.id === town.value && city.uf === uf.value) }
+}
+function neighborhoodOptions(select, units) {
+  const areas = [...new Set(units.map((unit) => unit.area?.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+  select.replaceChildren(new Option('Todos os bairros', ''), ...areas.map((area) => new Option(area)))
+  select.disabled = !areas.length
+}
+function municipalityInputChoices() {
+  return '<details class="municipalityChoices"><summary>Escolher estado e município da lista</summary>' +
+    '<div class="stack mini">' + municipalityFields() + '<small role="status"></small></div></details>'
+}
+function connectMunicipalityInput(root, input) {
+  const details = root.querySelector('.municipalityChoices')
+  if (!details || !input) return
+  details.ontoggle = async () => {
+    if (!details.open) return
+    details.ontoggle = null
+    const status = details.querySelector('[role=status]')
+    try {
+      const { cities } = await api('sus/cities')
+      if (!details.isConnected) return
+      details.querySelector('[name=uf]').disabled = false
+      const picker = connectMunicipality(details, cities, input.value, () => {
+        const city = picker.selected()
+        if (!city) return
+        input.value = city.name + '/' + city.uf
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      })
+      status.textContent = ''
+    } catch {
+      status.textContent = 'Lista indisponível. Você ainda pode informar o município no campo acima.'
+    }
+  }
+  for (const select of details.querySelectorAll('select')) {
+    select.disabled = true
+    select.required = false
+    select.setAttribute('form', 'municipality-display-only')
+  }
+}
+function pharmacySearchFields() {
+  return municipalityFields() +
+    '<label>Bairro (opcional)<select name="neighborhood" disabled><option>Todos os bairros</option></select></label>' +
+    '<button type="submit">Consultar</button>'
+}
+
+async function connectPharmacySearch(form, result, initial, localNotes = () => '') {
+  const neighborhood = form.elements.neighborhood
+  let revision = 0, entries = [], limit = 12, municipality
+  const stateLists = new Map()
+  function render() {
+    const selected = municipality.selected()
+    if (!selected) return
+    const list = entries.filter((unit) => !neighborhood.value || unit.area === neighborhood.value)
+    result.innerHTML =
+      '<h3>' + esc(selected.name) + ' · ' + esc(selected.uf) + '</h3>' +
+      '<p>' + list.length + ' registros de farmácias participantes neste recorte.</p>' +
+      '<small>Lista do Ministério da Saúde de 30/11/2026. Confirme atendimento e disponibilidade antes da visita. Participar do programa não significa receber doações.</small>' +
+      '<ul>' + list.slice(0, limit).map((unit) => '<li>' + esc([unit.address, unit.area].filter(Boolean).join(' · ') || 'Endereço não informado') + '</li>').join('') + '</ul>' +
+      (list.length > limit ? '<button type="button" class="pill" data-more-pharmacies>Ver mais farmácias</button>' : '') +
+      (list.length ? '' : '<p>Nenhuma farmácia consta para esta seleção na fonte consultada.</p>') +
+      '<p>' + outbound('Lista oficial do Farmácia Popular', pharmacyProgram) + '</p>' +
+      localNotes(selected.name + '/' + selected.uf)
+    const more = result.querySelector('[data-more-pharmacies]')
+    if (more) more.onclick = () => { limit += 12; render(); result.querySelector('[data-more-pharmacies]')?.focus() }
+  }
+  async function load() {
+    const current = ++revision
+    const selected = municipality.selected()
+    entries = []
+    limit = 12
+    neighborhoodOptions(neighborhood, entries)
+    result.textContent = selected ? 'Consultando farmácias…' : 'Selecione o estado e o município.'
+    if (!selected) return
+    try {
+      if (!stateLists.has(selected.uf)) {
+        const response = await fetch('farmacia-popular/' + encodeURIComponent(selected.uf) + '.json', { credentials: 'omit' })
+        if (!response.ok) throw Error('Lista indisponível')
+        stateLists.set(selected.uf, await response.json())
+      }
+      if (current !== revision || !form.isConnected) return
+      const rows = stateLists.get(selected.uf)[clean(selected.name).trim()] || []
+      entries = rows.map(([address, area]) => ({ address, area }))
+      neighborhoodOptions(neighborhood, entries)
+      render()
+    } catch {
+      if (current === revision && form.isConnected) {
+        result.innerHTML = '<p>Não foi possível carregar a lista.</p><p>' +
+          outbound('Consultar a lista oficial', pharmacyProgram) + '</p>'
+      }
+    }
+  }
+  form.onsubmit = (event) => { event.preventDefault(); if (municipality) void load() }
+  result.textContent = 'Carregando municípios…'
+  try {
+    const { cities } = await api('sus/cities')
+    if (!form.isConnected) return
+    municipality = connectMunicipality(form, cities, initial, load)
+    neighborhood.onchange = () => { limit = 12; render() }
+    await load()
+  } catch {
+    if (form.isConnected) result.textContent = 'Não foi possível carregar os municípios. Reabra a consulta para tentar novamente.'
+  }
+}
+
+function findPharmacies() {
+  pop('Farmácia Popular', '<form class="stack" id="pharmacySearch">' + pharmacySearchFields() +
+    '</form><div id="pharmacyResults" aria-live="polite"></div>')
+  void connectPharmacySearch($('#pharmacySearch'), $('#pharmacyResults'), s.city, municipalityMedicationLink)
+}
+
 async function findUnits(kind = 'Todas') {
   pop('HERA Localiza', '<div class="stack loc" id="loc"><p role="status">Consultando catálogo…</p></div>')
   const root = $('#loc')
@@ -58,10 +200,6 @@ async function findUnits(kind = 'Todas') {
   try {
     const [{ summary, cities }, { favorites }] = await Promise.all([api('sus/cities'), api('sus/favorites')])
     if (!alive()) return
-    const ufs = [...new Set(cities.map((c) => c.uf))].sort()
-    const profilePlace = municipalityParts(s.city)
-    const matches = cities.filter((c) => clean(c.name) === clean(profilePlace.name) && (!profilePlace.uf || c.uf === profilePlace.uf))
-    const town = matches.length === 1 ? matches[0] : null
     root.innerHTML =
       '<small>' +
       outbound('CNES · Ministério da Saúde', cnesSource) +
@@ -69,17 +207,10 @@ async function findUnits(kind = 'Todas') {
       fmt(summary.date) +
       ' · Recorte de atendimento ambulatorial SUS. Algumas unidades atendem públicos específicos. Confirme acesso e horários. A unidade mais próxima pode não ser sua UBS de referência.</small>' +
       '<div id="savedUnits"></div><form id="placeSearch" class="stack mini">' +
-      sel('Estado', 'uf', ufs, town?.uf || 'SP') +
-      field(
-        'Município',
-        'town',
-        town?.name || '',
-        'text',
-        'list="municipios" required maxlength="100" autocomplete="off"',
-      ) +
-      '<datalist id="municipios"></datalist><button class="btn">Buscar unidades</button></form>' +
+      municipalityFields() + '<button class="btn">Buscar unidades</button></form>' +
       '<div class="stack mini" id="locFilters" hidden>' +
       sel('Categoria', 'kind', susKinds, kind) +
+      '<label>Bairro<select name="neighborhood"></select></label>' +
       field('Bairro ou nome da unidade', 'area', '', 'search', 'maxlength="100"') +
       '<details><summary>Calcular distância aproximada</summary><p>A localização é opcional e fica nesta tela. Use o GPS ou digite as coordenadas. A distância é em linha reta.</p>' +
       '<button type="button" class="pill" id="locate">Usar minha localização</button>' +
@@ -91,8 +222,6 @@ async function findUnits(kind = 'Todas') {
     const search = $('#placeSearch'),
       result = $('#locResult'),
       filters = $('#locFilters')
-    const uf = search.elements.uf,
-      city = search.elements.town
     let selected,
       units = [],
       point = null,
@@ -101,14 +230,6 @@ async function findUnits(kind = 'Todas') {
       index = 0,
       onlyFavorite = ''
     const pick = (q) => root.querySelector(q)
-    const updateCities = () => {
-      pick('#municipios').innerHTML = cities
-        .filter((c) => c.uf === uf.value)
-        .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
-        .map((c) => '<option value="' + esc(c.name) + '"></option>')
-        .join('')
-    }
-    updateCities()
     const reset = () => {
       token++
       result.replaceChildren()
@@ -116,12 +237,7 @@ async function findUnits(kind = 'Todas') {
       units = []
       onlyFavorite = ''
     }
-    uf.onchange = () => {
-      city.value = ''
-      updateCities()
-      reset()
-    }
-    city.oninput = reset
+    const municipality = connectMunicipality(search, cities, s.city, reset)
     function favoritesList() {
       pick('#savedUnits').innerHTML = favorites.length
         ? '<details><summary>Minhas favoritas (' +
@@ -149,9 +265,7 @@ async function findUnits(kind = 'Todas') {
             const f = favorites[b.dataset.fav],
               c = cities.find((t) => t.id === f.city)
             if (!c) return
-            uf.value = c.uf
-            updateCities()
-            city.value = c.name
+            municipality.select(c.uf, c.id)
             pick('[name=area]').value = ''
             pick('[name=kind]').value = 'Todas'
             load(f.cnes)
@@ -161,7 +275,7 @@ async function findUnits(kind = 'Todas') {
     favoritesList()
     async function load(id = '') {
       reset()
-      selected = cities.find((c) => c.uf === uf.value && clean(c.name) === clean(city.value.trim()))
+      selected = municipality.selected()
       if (!selected) {
         result.textContent = 'Município não encontrado nesta UF. Confira o nome.'
         return
@@ -173,6 +287,7 @@ async function findUnits(kind = 'Todas') {
         const data = await api('sus/units?city=' + selected.id)
         if (!alive() || token !== request) return
         units = data.units
+        neighborhoodOptions(pick('[name=neighborhood]'), units)
         filters.hidden = false
         show()
       } catch {
@@ -183,7 +298,7 @@ async function findUnits(kind = 'Todas') {
       e.preventDefault()
       load()
     }
-    filters.querySelectorAll('[name=kind],[name=area]').forEach(
+    filters.querySelectorAll('[name=kind],[name=area],[name=neighborhood]').forEach(
       (el) =>
         (el.oninput = () => {
           onlyFavorite = ''
@@ -229,7 +344,8 @@ async function findUnits(kind = 'Todas') {
     function show(offset = 0) {
       index = offset
       const list = susUnitFilter(units, pick('[name=kind]').value, pick('[name=area]').value, point).filter(
-        (v) => !onlyFavorite || v.id === onlyFavorite,
+        (v) => (!onlyFavorite || v.id === onlyFavorite) &&
+          (!pick('[name=neighborhood]').value || v.area?.trim() === pick('[name=neighborhood]').value),
       )
       const chunk = list.slice(index, index + 8)
       result.innerHTML =

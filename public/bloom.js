@@ -194,10 +194,7 @@ ${g.demo && tab === 0 && !draft && !g.entries.length ? panel('Laboratório · Es
     picture(root)
     if (q('.bscene')) scene()
     const cityForm = q('#bloomCityForm')
-    if (cityForm) cityForm.onsubmit = (event) => {
-      event.preventDefault()
-      q('#bloomLocalSources').innerHTML = locationPanel(cityForm.elements.bloomCity.value.trim())
-    }
+    if (cityForm) void connectPharmacySearch(cityForm, q('#bloomLocalSources'), s.city, locationPanel)
   }
   function garden() {
     const nums = stats()
@@ -412,6 +409,7 @@ ${d.status !== 'Cancelada' ? button('Editar', 'entry', d.id) : ''}</div>`,
         field('Quantidade', 'qty', d.qty, 'number', 'required min="1" max="100000"') +
         sel('Unidade', 'unit', [], d.unit) +
         field('Município', 'city', d.city, 'text', company ? 'maxlength="90"' : 'required maxlength="90"') +
+        municipalityInputChoices() +
         '<div id="bwhere"></div>' +
         field('Data da entrega', 'date', d.date, 'date', 'required min="1900-01-01"' +
           (d.status === 'Declarada' ? ' max="' + g.today + '"' : '')) +
@@ -485,6 +483,7 @@ ${field('Validade conferida na embalagem', 'expiry', d.expiry, 'date', 'required
       dateLimits()
     }
     city.oninput = where
+    connectMunicipalityInput(f, city)
     date.oninput = dateLimits
     f.elements.category.onchange = change
     status.onchange = () => {
@@ -556,8 +555,8 @@ ${field('Validade conferida na embalagem', 'expiry', d.expiry, 'date', 'required
         'Medicamentos e programas locais',
         'Consulte o ' + source('https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular', 'Farmácia Popular') +
           ' para conhecer as regras nacionais.' +
-          '<form id="bloomCityForm" class="stack">' + field('Consultar município e UF', 'bloomCity', s.city, 'text', 'maxlength="90"') +
-          '<button type="submit">Consultar</button></form><div id="bloomLocalSources" aria-live="polite">' + locationPanel(s.city) + '</div>',
+          '<form id="bloomCityForm" class="stack">' + pharmacySearchFields() +
+          '</form><div id="bloomLocalSources" aria-live="polite"></div>',
       ],
       [
         'Preciso de fraldas',

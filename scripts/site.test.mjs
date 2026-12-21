@@ -4,6 +4,7 @@ import { makeServer } from './serve.mjs'
 import { readFile, readdir } from 'node:fs/promises'
 import { Script } from 'node:vm'
 import { once } from 'node:events'
+import { join, relative } from 'node:path'
 test('Scripts da interface têm sintaxe válida', async () => {
   for (const f of [
     'account',
@@ -35,8 +36,9 @@ test('Servidor entrega os arquivos da HERA e do OCR', async (t) => {
   assert.match(home, /HERA/)
   for (const [, f] of home.matchAll(/(?:href|src)="([^"]+)"/g))
     assert.equal((await fetch(base + '/' + f)).status, 200, f)
-  for (const f of await readdir('public', { recursive: true })) {
-    if (f === 'ocr') continue
+  for (const file of await readdir('public', { recursive: true, withFileTypes: true })) {
+    if (!file.isFile()) continue
+    const f = relative('public', join(file.parentPath, file.name))
     const r = await fetch(base + '/' + f)
     assert.equal(r.status, 200, f)
     if (f.endsWith('.wasm')) assert.equal(r.headers.get('content-type'), 'application/wasm')

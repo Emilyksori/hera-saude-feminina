@@ -256,6 +256,7 @@ function render(careSelection) {
     link('Minha conta', 'securityPanel()') +
     link('Sair', 'leave()') +
     '</div>'
+  if (page === 6 || page === 7) connectMunicipalityInput(main, $('#prefs [name=city]'))
   const footer = main.querySelector('.foot')
   if (page === 12)
     footer.insertAdjacentHTML('beforebegin', '<details class="card"><summary>Resumo do diário por mês</summary>' + careChart() + '</details>')
@@ -1671,6 +1672,7 @@ function personalFields(user) {
       field('E-mail', 'email', user.email, 'email', 'required readonly') +
       field('Nascimento', 'birth', user.birth, 'date', 'max="' + today + '"') +
       field('Cidade', 'city', user.city, 'text', 'maxlength="70"') +
+      (user.role === 'USER' ? municipalityInputChoices() : '') +
       hint,
   )
 }
@@ -1986,7 +1988,7 @@ function medicationPanel() {
     groups[0] + (groups[1] ? '<details><summary>Medicamentos arquivados</summary>' + groups[1] + '</details>' : '') +
     '<div class="row wrap">' + btn('Adicionar medicamento', 'openMedication()', 'btn', 7) +
     '<a href="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular" target="_blank" rel="noopener noreferrer">Farmácia Popular</a></div>' +
-    municipalityMedicationLink(s.city),
+    btn('Buscar Farmácia Popular por município', 'findPharmacies()', 'pill') + municipalityMedicationLink(s.city),
   )
 }
 function medicationForm(index) {

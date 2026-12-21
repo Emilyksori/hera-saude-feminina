@@ -79,7 +79,9 @@ export function makeServer() {
     }
     if (path === '/healthz') return res.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok')
     const rel = path === '/' ? 'index.html' : path.slice(1)
-    if (!/^(ocr\/)?[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)*$/.test(rel)) return res.writeHead(404).end()
+    const publicAsset = /^(ocr\/)?[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)*$/.test(rel)
+    const pharmacyCatalog = /^farmacia-popular\/[A-Z]{2}\.json$/.test(rel)
+    if (!publicAsset && !pharmacyCatalog) return res.writeHead(404).end()
     try {
       const buf = await readFile(join(root, rel))
       res.writeHead(200, {

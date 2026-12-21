@@ -527,9 +527,9 @@ const Net = (() => {
   function startInvite(replace = '') {
     show(
       'Quem você deseja convidar?',
-      '<p>Passo 1 de 2 · Escolha o vínculo.</p><fieldset class="netInviteChoices"><legend>Vínculo</legend>' +
+      '<p>Passo 1 de 2 · Escolha o vínculo.</p><fieldset class="netInviteChoices"><legend>Vínculo</legend><div class="netInviteOptions">' +
         ties.map((relation, i) => '<label><input type="radio" name="relation" value="' + esc(relation) + '" required>' + ic(i % 4 === 0 ? 13 : 5) + esc(relation) + '</label>').join('') +
-        '</fieldset>' + field('Se escolher outro vínculo, descreva aqui', 'custom', '', 'text', 'maxlength="48"'),
+        '</div></fieldset>' + field('Se escolher outro vínculo, descreva aqui', 'custom', '', 'text', 'maxlength="48"'),
       (data) => {
         const relation = data.relation === ties.at(-1) ? data.custom.trim() : data.relation
         if (!relation) throw Error('Informe o vínculo personalizado.')
@@ -539,11 +539,11 @@ const Net = (() => {
     )
   }
   function invitePresets() {
-    return '<p>Passo 2 de 2 · Escolha um modelo e revise as permissões individuais.</p><fieldset class="netInviteChoices"><legend>Modelos de compartilhamento</legend>' +
+    return '<p>Passo 2 de 2 · Escolha um modelo e revise as permissões individuais.</p><fieldset class="netInviteChoices"><legend>Modelos de compartilhamento</legend><div class="netInviteOptions">' +
       Object.entries(sharingPresets).map(([label, scopes]) => '<label><input type="radio" name="sharePreset" value="' + esc(label) + '" ' +
         (label === 'Personalizado' ? 'checked' : '') + '><span><strong>' + label + '</strong><small>' +
         (scopes.length ? scopes.map((scope) => flags[scope]).join(' · ') : 'Escolha cada permissão diretamente.') +
-        '</small></span></label>').join('') + '</fieldset>'
+        '</small></span></label>').join('') + '</div></fieldset>'
   }
   document.addEventListener('change', (event) => {
     const input = event.target

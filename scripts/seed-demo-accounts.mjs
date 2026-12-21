@@ -48,6 +48,19 @@ const settings = {
   tasks: [false, false, false],
   blocks: [0, 1, 2, 3],
 }
+const life = {
+  entries: [
+    { phase: 1, group: 'prenatal', kind: 'Dúvida', detail: 'Exemplo fictício de anotação para o pré-natal.' },
+    { phase: 2, group: 'recovery', kind: 'Recuperação do parto', detail: 'Exemplo fictício de nota de acompanhamento.' },
+    { phase: 3, group: 'symptom', kind: 'Ondas de calor', detail: 'Exemplo fictício de anotação no climatério.' },
+  ].map((record, index) => ({
+    ...record, id: index + 1, date: day(-4 - index), time: '14:00',
+    minutes: 0, seconds: 0, intensity: 0, sleep: false, context: 'Demonstração',
+  })),
+  plan: ['Exemplo fictício de preferência da titular'],
+  situation: 'Climatério',
+  feedingHidden: false,
+}
 
 async function seed(tx, hashes) {
   const existing = await tx.user.count({ where: { email: { in: accounts.map(({ email }) => email) } } })
@@ -69,7 +82,10 @@ async function seed(tx, hashes) {
           passwordHash: hashes[index],
           profile: { create: { name, nick: name, city: 'Curitiba/PR', birth: '', photo: '' } },
           preferences: {
-            create: { mode: 0, theme: 0, goals: [], settings: { ...settings, cycle: index ? null : 28 } },
+            create: {
+              mode: 0, theme: 0, goals: [],
+              settings: { ...settings, cycle: index ? null : 28, ...(index ? {} : { life }) },
+            },
           },
           consent: { create: { insights: false } },
         },
