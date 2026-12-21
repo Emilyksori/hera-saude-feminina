@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
-import { stepInput, stepState, waitDays, validDates, journeyInput } from '../src/sus-engine.js'
+import { stepInput, stepState, waitDays, validDates, journeyInput, overdueRight } from '../src/sus-engine.js'
 import { catalog, cityInput } from '../src/localiza.js'
 const base = {
   id: randomUUID(),
@@ -65,4 +65,18 @@ it('SUS 09 · categoria e bairro sem acentos, sem correspondência e dados incom
   expect(susUnitFilter(units, 'UBS', 'arvores', null)).toHaveLength(1)
   expect(susUnitFilter(units, 'CAPS', 'arvores', null)).toHaveLength(0)
   expect(susUnitFilter(units, 'CAPS', '', null)[0].name).toBe('Unidade B')
+})
+
+it('Prazos SUS · só avisa após o limite civil, inclusive na virada de ano e mês', () => {
+  const exam = { legal: { oncologyRequest: true } }
+  expect(overdueRight('Exame', '2025-12-31', exam, '2026-01-30', false)).toBeNull()
+  expect(overdueRight('Exame', '2025-12-31', exam, '2026-01-31', false)?.elapsed).toBe(31)
+  expect(overdueRight('Exame', '2025-12-31', exam, '2026-01-31', true)).toBeNull()
+  const treatment = { legal: { pathologyDate: '2024-01-01' } }
+  expect(overdueRight('Tratamento', '2024-02-01', treatment, '2024-03-01', false)).toBeNull()
+  expect(overdueRight('Tratamento', '2024-02-01', treatment, '2024-03-02', false)?.elapsed).toBe(61)
+  expect(overdueRight('Tratamento', '2024-02-01', {}, '2024-06-01', false)).toBeNull()
+  expect(valid({ legal: { oncologyRequest: true } })).toBe(false)
+  expect(valid({ kind: 'Tratamento', legal: { pathologyDate: '2024-03-03' } })).toBe(false)
+  expect(valid({ kind: 'Tratamento', legal: { pathologyDate: '2024-02-27' } })).toBe(true)
 })

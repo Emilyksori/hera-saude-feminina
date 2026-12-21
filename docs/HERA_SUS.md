@@ -78,3 +78,11 @@ Os oito atalhos levam a páginas do Ministério da Saúde, conferidas em 19/12/2
 - [Pré-natal](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/g/gravidez/pre-natal/pre-natal/)
 - [Saúde mental e CAPS](https://www.gov.br/saude/pt-br/composicao/saes/desmad/raps/caps/caps)
 - [Atenção básica](https://www.gov.br/saude/pt-br/composicao/saps/atencao-primaria)
+
+### Prazos informativos
+
+Ao registrar um exame ou encaminhamento, a titular pode indicar que existe uma solicitação médica fundamentada de exames para esclarecer a suspeita principal de neoplasia maligna. Em uma etapa de primeiro tratamento, pode informar a data do diagnóstico documentado no laudo patológico. A jornada usa somente essas informações declaradas. O aviso aparece na etapa pendente e em **Minha espera**, após o limite em dias corridos no calendário de São Paulo. A equipe de saúde orienta a usuária sobre seu caso. Os campos são privados e não integram os agregados do Observatório.
+
+Fontes conferidas em 21/12/2026. A [Lei 13.896/2019](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13896.htm) prevê até 30 dias para os exames nas condições descritas. A [Lei 12.732/2012](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12732.htm) prevê até 60 dias a partir do diagnóstico firmado em laudo patológico para o primeiro tratamento, ou prazo menor conforme necessidade terapêutica registrada.
+
+O [Ministério da Saúde](https://www.gov.br/saude/pt-br/canais-de-atendimento/ouvsus) informa os canais da Ouvidoria-Geral do SUS.

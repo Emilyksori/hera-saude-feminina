@@ -462,9 +462,25 @@ function susStepDates(v) {
       .filter((x) => x[1])
       .map(([label, d]) => '<p>' + label + ' · ' + fmt(d) + '</p>')
       .join('') +
+    susRightNotice(v.overdueRight) +
     '<small>Atualizado em ' +
     susTime(v.updatedAt) +
     '</small>'
+  )
+}
+function susRightNotice(rule) {
+  if (!rule) return ''
+  return (
+    '<div class="soft"><strong>Prazo informado ultrapassado</strong><p>' +
+    careQty(rule.elapsed, 'dia') +
+    ' desde ' +
+    fmt(rule.start) +
+    ', conforme a data que você informou.</p><p>' +
+    esc(rule.description) +
+    ' <a href="' +
+    esc(rule.source) +
+    '" target="_blank" rel="noopener noreferrer">Consultar a lei</a>.</p>' +
+    '<p>Confirme as datas e a orientação com sua equipe de saúde. Você pode procurar a UBS, ligar para a Ouvidoria do SUS no <a href="tel:136">136</a> ou buscar a Defensoria Pública.</p></div>'
   )
 }
 function linkedRecords(j) {
@@ -611,7 +627,7 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
     sel(
       'Tipo de etapa',
       'kind',
-      ['Necessidade', 'Consulta', 'Encaminhamento', 'Exame', 'Retorno'],
+      ['Necessidade', 'Consulta', 'Encaminhamento', 'Exame', 'Retorno', 'Tratamento'],
       v?.kind || kind,
     ) +
       field('Descrição', 'name', title, 'text', 'required maxlength="100"') +
@@ -640,6 +656,19 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
       field('Data de encerramento', 'closed', v?.closed || '', 'date', 'max="' + today + '"') +
       field('Próximo lembrete pessoal', 'reminder', v?.reminder || '', 'date') +
       '<small>Preencha a realização somente depois do atendimento. Ela encerra a espera e retira o lembrete. Lembretes aparecem na jornada.</small>' +
+      '<fieldset class="stack" id="susLegal"><legend>Prazos legais no SUS</legend>' +
+      '<small>Preencha apenas com informações do seu pedido ou laudo. A HERA usa as datas que você informa. A orientação oficial vem da equipe de saúde.</small>' +
+      '<label><input type="checkbox" name="oncologyRequest"' +
+      (v?.detail.legal?.oncologyRequest ? ' checked' : '') +
+      '> O pedido médico fundamentado indica suspeita principal de câncer e solicita exames para esclarecer o diagnóstico.</label>' +
+      field(
+        'Data do diagnóstico no laudo patológico, para o primeiro tratamento',
+        'pathologyDate',
+        v?.detail.legal?.pathologyDate || '',
+        'date',
+        'max="' + today + '"',
+      ) +
+      '</fieldset>' +
       susArea('Observações privadas', 'note', v?.detail.note) +
       '<fieldset class="stack" id="afterCare"><legend>Após a consulta</legend><small>Registre somente o que recebeu da equipe. A HERA não gera prescrições.</small>' +
       susArea('Orientações recebidas', 'guidance', after.guidance) +
@@ -680,6 +709,10 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
         outcome,
         reminder: attended || outcome ? null : x.reminder || null,
         note: x.note,
+        legal: {
+          oncologyRequest: ['Exame', 'Encaminhamento'].includes(x.kind) && f.elements.oncologyRequest.checked,
+          pathologyDate: x.kind === 'Tratamento' ? x.pathologyDate || null : null,
+        },
         after: hasAfter ? detail : undefined,
       })
     },
@@ -695,6 +728,11 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
     el.closed.closest('.exDateField').querySelector('[data-date-display]').required = closed
     el.attended.closest('.exDateField').hidden = closed
     el.reminder.closest('.exDateField').hidden = !!el.attended.value || closed
+    const exam = ['Exame', 'Encaminhamento'].includes(el.kind.value)
+    const treatment = el.kind.value === 'Tratamento'
+    $('#susLegal').hidden = !exam && !treatment
+    el.oncologyRequest.closest('label').hidden = !exam
+    el.pathologyDate.closest('.exDateField').hidden = !treatment
     $('#afterCare').hidden = closed || !el.attended.value || !['Consulta', 'Retorno'].includes(el.kind.value)
   }
   f.oninput = toggle

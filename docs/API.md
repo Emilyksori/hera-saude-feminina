@@ -250,3 +250,7 @@ Exemplo sintético de action após revisão explícita
 ```json
 {"op":"record","reviewed":true,"rows":[{"indicator":"pressure","value":"118","second":"76","pulse":"72","unit":"mmHg","origin":"Manual","measured":"2026-12-01T09:00:00-03:00"}]}
 ```
+
+### Prazos declarados na Jornada SUS
+
+Em `POST /api/sus/steps`, `legal` é opcional. `legal.oncologyRequest` só se aplica a `Exame` ou `Encaminhamento`. `legal.pathologyDate` aceita data civil ISO ou nulo para `Tratamento`. O dado fica no JSON privado da etapa. Nas leituras da titular, `overdueRight` é nulo ou contém a regra pública e o cálculo da espera pendente. Consulte os [critérios do aviso](HERA_SUS.md#prazos-informativos).

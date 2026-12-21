@@ -663,7 +663,14 @@ it('SUS 12 · datas, realização, espera encerrada, origem e isolamento de etap
     await step({ ...request, ...first, attended: '2024-03-01', after: { exams: 'Teste sintético' } })
   ).data
   expect(done.version).toBe(3)
-  const child = { ...request, version: 3, kind: 'Exame', from: first.stepId, requested: '2024-03-01' }
+  const child = {
+    ...request,
+    version: 3,
+    kind: 'Exame',
+    from: first.stepId,
+    requested: '2024-03-01',
+    legal: { oncologyRequest: true },
+  }
   expect((await step({ ...child, ...k })).status).toBe(400)
   expect((await step(child)).data.version).toBe(4)
   expect((await step({ ...request, ...first, version: 4 })).status).toBe(400)
@@ -671,6 +678,9 @@ it('SUS 12 · datas, realização, espera encerrada, origem e isolamento de etap
   expect(waits).toMatchObject({ waiting: 1, total: 2, completed: 1 })
   expect(waits.items[1].days).toBe(2)
   expect(waits.items[0]).not.toHaveProperty('detail')
+  expect(waits.items[0].overdueRight).toMatchObject({ days: 30, start: '2024-03-01' })
+  expect((await send('sus/waits', undefined, B)).data.items).toEqual([])
+  expect((await send('sus/journeys/' + j.id, undefined, B)).status).toBe(404)
   expect((await send('sus/journeys/' + j.id, undefined, A)).data.steps[1].detail.from).toBe(first.stepId)
   const archived = await send('sus/status', { id: j.id, version: 4, status: 'Arquivada' }, A)
   expect(archived.data.version).toBe(5)

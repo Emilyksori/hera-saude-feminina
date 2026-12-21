@@ -7,6 +7,7 @@ import { db, error, today } from './db.js'
 import { catalog, cityInput, favoriteInput } from './localiza.js'
 import {
   journeyInput,
+  overdueRight,
   statusInput,
   states,
   stepInput,
@@ -22,7 +23,7 @@ const size = 10
 const slice = (page: number) => ({ skip: (page - 1) * size, take: size })
 const iso = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null
 const day = (v: string | null) => (v ? new Date(v) : null)
-function present(s: SusStep, now: string) {
+function present(s: SusStep, now: string, active = true) {
   const requested = iso(s.requested)!,
     attended = iso(s.attended)
   return {
@@ -33,6 +34,7 @@ function present(s: SusStep, now: string) {
     attended,
     reminder: iso(s.reminder),
     status: stepState(s),
+    overdueRight: overdueRight(s.kind, requested, s.detail, now, !active || Boolean(s.attended || s.closed)),
     days: s.kind === 'Necessidade' ? null : waitDays(requested, attended ?? iso(s.closed) ?? now),
   }
 }
@@ -150,7 +152,7 @@ export function susRoutes(
       },
     })
     const { userId: _, steps, ...journey } = j
-    return { ...journey, steps: steps.map((x) => present(x, now)), page, size }
+    return { ...journey, steps: steps.map((x) => present(x, now, journey.status === 'Ativa')), page, size }
   })
   app.post('/api/sus/journeys', async (req) => {
     const userId = await owner(req)
@@ -206,7 +208,7 @@ export function susRoutes(
     const userId = await owner(req),
       x = stepInput.parse(req.body)
     if (!validDates(x, today()))
-      throw error(400, 'Confira as datas da solicitação, agendamento, realização, lembrete e retorno.')
+      throw error(400, 'Confira as datas da solicitação, agendamento, realização, lembrete, retorno e laudo.')
     const {
       id,
       version,
@@ -219,6 +221,7 @@ export function susRoutes(
       reminder,
       note,
       after,
+      legal,
       ...fields
     } = x
     return db.$transaction(async (tx) => {
@@ -241,7 +244,16 @@ export function susRoutes(
         if (!parent?.attended || parent.attended > dates.requested || from === stepId)
           throw error(400, 'Confira a origem e a data da nova etapa.')
       }
-      const data = { ...fields, ...dates, detail: { note, ...(from && { from }), ...(after && { after }) } }
+      const data = {
+        ...fields,
+        ...dates,
+        detail: {
+          note,
+          ...(from && { from }),
+          ...(after && { after }),
+          ...((legal?.oncologyRequest || legal?.pathologyDate) && { legal }),
+        },
+      }
       if (stepId) {
         const old = await tx.susStep.findFirstOrThrow({ where: { id: stepId, journeyId: id } })
         if ((old.detail as { from?: string }).from !== from) throw mismatch()

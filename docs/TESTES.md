@@ -403,3 +403,7 @@ HERA_OCR_ORIGIN=http://127.0.0.1:3629 node scripts/ocr-images-e2e.mjs
 Para executar as verificações de interface do redesign em uma origem de teste, configure `HERA_QA_ORIGIN` e rode `node scripts/premium-e2e.mjs` e `node scripts/design-polish-e2e.mjs`. Para guardar capturas localmente, configure `HERA_QA_EVIDENCE` sob `qa/evidencias/`.
 
 Consulte o [plano de testes](../qa/docs/plano_de_testes.md), a [matriz de rastreabilidade](../qa/docs/matriz_rastreabilidade.md) e o [histórico de QA](../qa/docs/controle_de_execucao.md).
+
+### Prazo informativo na Jornada SUS
+
+No banco isolado, crie uma jornada, registre um exame sintético antigo e marque a opção de solicitação fundamentada. Confira o aviso na etapa e em **Minha espera**. Ao desmarcar a opção ou concluir a etapa, o aviso deve desaparecer. Na etapa de primeiro tratamento, confira que o cálculo parte do laudo informado. Exercite o editor em 360 e 390 px, com modo Essencial e fonte ampliada. A suíte `cypress/e2e/sus.cy.js` cobre o fluxo do exame, enquanto os testes do backend cobrem limites de data e isolamento entre contas.

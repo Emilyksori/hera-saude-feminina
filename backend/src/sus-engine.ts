@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { susRights } from './sus-rights.js'
 const input = (max = 100) => z.string().trim().max(max).default('')
 const uuid = z.uuid()
 const name = z.string().trim().min(1).max(100)
@@ -44,7 +45,7 @@ export const stepInput = z.strictObject({
   ...version,
   stepId: uuid.optional(),
   from: uuid.optional(),
-  kind: z.enum(['Necessidade', 'Consulta', 'Exame', 'Encaminhamento', 'Retorno']),
+  kind: z.enum(['Necessidade', 'Consulta', 'Exame', 'Encaminhamento', 'Retorno', 'Tratamento']),
   name,
   specialty: input(),
   unit: input(160),
@@ -56,11 +57,23 @@ export const stepInput = z.strictObject({
   reminder: date.nullable().default(null),
   note: input(1200),
   after: after.optional(),
+  legal: z
+    .strictObject({
+      oncologyRequest: z.boolean().default(false),
+      pathologyDate: date.nullable().default(null),
+    })
+    .optional(),
 })
 export type StepInput = z.infer<typeof stepInput>
 export function validDates(x: StepInput, today: string) {
   return (
     x.requested <= today &&
+    (!x.legal?.oncologyRequest || ['Exame', 'Encaminhamento'].includes(x.kind)) &&
+    (!x.legal?.pathologyDate ||
+      (x.kind === 'Tratamento' &&
+        x.legal.pathologyDate <= today &&
+        (!x.attended || x.legal.pathologyDate <= x.attended) &&
+        (!x.closed || x.legal.pathologyDate <= x.closed))) &&
     Boolean(x.closed) === Boolean(x.outcome) &&
     (!x.closed ||
       (x.closed >= x.requested &&
@@ -80,6 +93,21 @@ export function validDates(x: StepInput, today: string) {
 }
 export const waitDays = (since: string, until: string) =>
   Math.floor((Date.parse(until) - Date.parse(since)) / 86400000)
+export function overdueRight(kind: string, start: string, detail: unknown, today: string, finished: boolean) {
+  if (finished || !detail || typeof detail !== 'object' || !('legal' in detail)) return null
+  const legal = stepInput.shape.legal.safeParse(detail.legal)
+  if (!legal.success || !legal.data) return null
+  const { oncologyRequest, pathologyDate } = legal.data
+  const rule =
+    oncologyRequest && ['Exame', 'Encaminhamento'].includes(kind)
+      ? { ...susRights.exam, start }
+      : kind === 'Tratamento' && pathologyDate
+        ? { ...susRights.treatment, start: pathologyDate }
+        : null
+  if (!rule) return null
+  const elapsed = waitDays(rule.start, today)
+  return elapsed > rule.days ? { ...rule, elapsed } : null
+}
 export function stepState(x: {
   attended: Date | null
   scheduled: Date | null
