@@ -47,13 +47,13 @@ As fases são escolhas da usuária. Os registros podem atravessar mudanças de f
 | **Climatério e menopausa** | Registro de ondas de calor, sono, sensações e outros sintomas, com histórico e comparação descritiva entre períodos. |
 
 <p align="center">
-  <img src="docs/assets/showcase/ciclo.webp" width="240" alt="Calendário e resumo da próxima menstruação estimada na jornada de ciclo">
-  <img src="docs/assets/showcase/gestacao.webp" width="240" alt="Tela da Minha gestação com resumo da fase e acesso à caderneta">
-  <img src="docs/assets/showcase/pos-parto.webp" width="240" alt="Tela do pós-parto com navegação para recuperação, bem-estar e apoio">
+  <img src="docs/assets/showcase/ciclo.webp" width="225" alt="Calendário e resumo da próxima menstruação estimada na jornada de ciclo">
+  <img src="docs/assets/showcase/gestacao.webp" width="225" alt="Tela da Minha gestação com resumo da fase e acesso à caderneta">
+  <img src="docs/assets/showcase/pos-parto.webp" width="225" alt="Tela do pós-parto com navegação para recuperação, bem-estar e apoio">
 </p>
 <p align="center"><sub>Ciclo · Gestação · Pós-parto. Capturas locais com dados fictícios.</sub></p>
 
-<p align="center"><img src="docs/assets/showcase/climaterio.webp" width="240" alt="Jornada Climatério e menopausa com navegação para sintomas, evolução e saúde"></p>
+<p align="center"><img src="docs/assets/showcase/climaterio.webp" width="225" alt="Jornada Climatério e menopausa com navegação para sintomas, evolução e saúde"></p>
 
 ## Ecossistema HERA
 
@@ -81,11 +81,11 @@ As fases são escolhas da usuária. Os registros podem atravessar mudanças de f
 | **Jornada SUS e Localiza** | Organiza solicitações, etapas, esperas informadas, retornos e barreiras. A busca usa um recorte de estabelecimentos do CNES e permite consultar referências por município. | [Minha espera](docs/assets/showcase/sus.webp) |
 | **HERA Insights e Barreiras** | A titular pode informar dificuldades e autorizar finalidades específicas. O perfil de gestão acessa agregados com regras de supressão. O painel público é uma demonstração independente com dados sintéticos. | [Observatório público](docs/assets/showcase/insights.webp) |
 | **HERA Experience** | Aplica seis temas, ajustes de leitura e movimento, modo Essencial e atalhos personalizados. O manifesto permite adicionar a aplicação à tela inicial em navegadores compatíveis. | [Temas](docs/assets/showcase/temas.webp) · [Modo Essencial](docs/assets/showcase/essencial.webp) |
-| **HERA AI** | Em instalação local configurada, gera rascunhos a partir de uma seleção explícita para resumo e preparação de consulta. O Care apresenta resumos determinísticos na instância publicada. | [Tela em teste com resposta simulada](docs/assets/showcase/ai.webp) |
+| **HERA AI** | Em instalação local configurada, gera rascunhos a partir de uma seleção explícita para resumo e preparação de consulta. O Care apresenta resumos determinísticos na instância publicada. | [Painel para análise e resumo no Care](docs/assets/showcase/ai.webp) |
 
 ## Galeria da aplicação
 
-**Primeiro acesso e rotina.** A boas-vindas foi capturada no domínio publicado. Cadastro e painel autenticado são capturas de QA da mesma implementação, com perfis fictícios.
+**Primeiro acesso e rotina.** As telas desta galeria foram capturadas na aplicação em ambiente local, com dados fictícios. As capturas móveis usam o mesmo enquadramento de 390 × 844 px e alternam entre os temas Amora e Pérola.
 
 <p align="center">
   <img src="docs/assets/showcase/boas-vindas.webp" width="225" alt="Tela pública de boas-vindas com aviso de dados fictícios e botões Criar minha conta e Já tenho uma conta">
@@ -94,18 +94,23 @@ As fases são escolhas da usuária. Os registros podem atravessar mudanças de f
 </p>
 <p align="center"><sub>Boas-vindas · Login · Cadastro</sub></p>
 
-![Início da titular no desktop, com atalho para Jornada SUS e resumo do ciclo](docs/assets/showcase/inicio.webp)
+<p align="center">
+  <img src="docs/assets/showcase/inicio.webp" width="225" alt="Início da titular no celular, com próximo compromisso e atalho para Jornada SUS">
+  <img src="docs/assets/showcase/perfil.webp" width="225" alt="Perfil e configurações de uma titular fictícia">
+  <img src="docs/assets/showcase/essencial.webp" width="225" alt="Início da titular em modo Essencial com texto ampliado">
+</p>
+<p align="center"><sub>Início · Perfil · Modo Essencial</sub></p>
 
 **Informações para decidir o que compartilhar.** Medições mantêm unidade e origem. O resultado extraído de um exame passa por revisão. A pessoa acompanhante usa uma tela própria.
 
 <p align="center">
-  <img src="docs/assets/showcase/devices.webp" width="225" alt="Indicadores sintéticos com pressão, glicose e frequência cardíaca, em suas respectivas unidades">
-  <img src="docs/assets/showcase/vision.webp" width="225" alt="Revisão de um exame fictício com campos editáveis para marcador, valor e unidade">
+  <img src="docs/assets/showcase/devices.webp" width="225" alt="Central de dispositivos com cadastro, leitura de visor e importação de medições">
+  <img src="docs/assets/showcase/vision.webp" width="225" alt="Formulário de revisão de um exame com campos editáveis">
   <img src="docs/assets/showcase/acompanhante.webp" width="225" alt="Início do portal do acompanhante em uma conta sintética">
 </p>
 <p align="center"><sub>Devices · Vision · Portal do acompanhante</sub></p>
 
-**Cuidado e participação.** O jardim e a jornada abaixo usam registros fictícios. O Observatório é a demonstração pública, com a origem sintética indicada na própria interface.
+**Cuidado e participação.** A galeria reúne a espera informada no SUS, o jardim virtual e o Observatório. O painel Insights usa o modo de demonstração com a origem sintética indicada na interface.
 
 <p align="center">
   <img src="docs/assets/showcase/sus.webp" width="225" alt="Minha espera, com cartões de etapas e dias informados em uma jornada SUS fictícia">
@@ -121,11 +126,8 @@ As fases são escolhas da usuária. Os registros podem atravessar mudanças de f
 
 <p align="center">
   <img src="docs/assets/showcase/mapa-corporal.webp" width="225" alt="Mapa corporal para selecionar regiões em um formulário de sintomas">
-  <img src="docs/assets/showcase/essencial.webp" width="225" alt="Painel da titular em modo Essencial com texto ampliado">
-  <img src="docs/assets/showcase/perfil.webp" width="225" alt="Perfil e configurações de uma titular fictícia">
+  <img src="docs/assets/showcase/temas.webp" width="225" alt="Seletor de temas da HERA com Pérola selecionado">
 </p>
-
-![Seletor de temas da HERA exibindo as seis opções disponíveis](docs/assets/showcase/temas.webp)
 
 </details>
 
