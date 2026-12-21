@@ -83,7 +83,7 @@ it('INS · exportações identificadas e sem registros individuais', () => {
 })
 it('INS · período sem dados e exportação protegida', () => {
   open()
-  cy.get('[data-key=month]').invoke('val', '2001-01').trigger('change')
+  cy.get('[data-date-display=month]').clear().type('01/2001{enter}')
   cy.contains('Dados insuficientes')
   cy.get('[data-tab="7"]').click()
   cy.get('[data-export=csv]').click()

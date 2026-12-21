@@ -350,6 +350,13 @@ function editDoc(i) {
 }
 function openDoc(i) {
   const d = s.docs[i]
+  const results = s.exams.flatMap((e, j) =>
+    e.documentId && e.documentId === d.id
+      ? [link(esc(e.name + ' · ' + e.value + ' ' + e.unit), 'exam(' + j + ')')]
+      : [],
+  )
+  const text = d.text ? '<p class="vOriginal">' + esc(d.text) + '</p>' : ''
+  const longText = d.text && (d.text.length > 360 || d.text.split('\n').length > 5)
   pop(
     esc(d.name),
     (d.attachmentId
@@ -363,16 +370,13 @@ function openDoc(i) {
       (d.lab ? '<span>' + esc(d.lab) + '</span>' : '') +
       (d.collected ? 'Coleta · ' + fmt(d.collected) : '') +
       (d.released ? '<span>Liberação · ' + fmt(d.released) + '</span>' : '') +
-      s.exams
-        .map((e, j) =>
-          e.documentId && e.documentId === d.id
-            ? link(esc(e.name + ' · ' + e.value + ' ' + e.unit), 'exam(' + j + ')')
-            : '',
-        )
-        .join('') +
-      '<p class="vOriginal">' +
-      esc(d.text) +
-      '</p>' +
+      (results.length > 3
+        ? '<details class="exRecordDisclosure"><summary>Resultados vinculados <small>(' + results.length +
+          ')</small></summary><div class="stack">' + results.join('') + '</div></details>'
+        : results.join('')) +
+      (longText
+        ? '<details class="exRecordDisclosure"><summary>Texto do documento</summary>' + text + '</details>'
+        : text) +
       (d.original
         ? '<details><summary>Leitura original</summary><p class="vOriginal">' +
           esc(d.original) +

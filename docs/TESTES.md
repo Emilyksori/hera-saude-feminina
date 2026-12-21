@@ -363,7 +363,7 @@ Use `HERA_AXE_PATH` para aplicar a auditoria automatizada com axe-core local. O 
 
 ## Etapa 14
 
-As contas fictícias usam a tela normal de login. Aponte `DATABASE_URL` para o PostgreSQL local isolado `hera_experience_test`, defina `HERA_TEST=1` e execute `npm run migrate` e `npm run seed:demo`. Com o servidor de QA em `http://127.0.0.1:3520`, execute `node scripts/final-experience-e2e.mjs`.
+As contas fictícias usam a tela normal de login. Aponte `DATABASE_URL` para o PostgreSQL local isolado `hera_experience_test`, defina `HERA_TEST=1` e execute `npm run migrate` e `npm run seed:demo`. Com o servidor de QA em `http://127.0.0.1:3520`, execute `node scripts/final-experience-e2e.mjs`. A carga acrescenta os registros de demonstração às duas contas existentes na primeira execução, preservando os dados já salvos.
 
 Execute os casos com dados fictícios:
 
@@ -373,7 +373,7 @@ Execute os casos com dados fictícios:
 | CT-FASE-001 | Abrir gestação, salvar caderneta e plano, baixar PDF, conferir pós-parto e climatério | O novo registro aparece e o plano é exportado em PDF A4 |
 | CT-FASE-014 | Gravar preferências de fase, medicamentos legados e retirada, sair e entrar | A titular recupera os próprios dados; a outra conta continua vazia |
 | CT-BLOOM-014 | Abrir o Canvas e alternar a consulta de Curitiba para Sorocaba | O jardim continua funcional e o município antigo sai dos resultados |
-| CT-LAYOUT-014 | Percorrer 320, 390, 430, 768 e 1280 px e verificar 12 paletas em claro e escuro | Sem overflow na Home e contraste mínimo de 4,5 nos pares de tokens testados |
+| CT-LAYOUT-014 | Percorrer 320, 390, 430, 768 e 1280 px e verificar as seis paletas | Sem overflow na Home e contraste mínimo de 4,5 nos pares de tokens testados |
 | CT-MED-014 | Cadastrar, registrar retirada e recarregar | O histórico reaparece no PostgreSQL |
 | CT-REDE-014 | Escolher vínculo, aplicar modelo, revisar e gerar convite | QR e link disponíveis, com exames e medicamentos desmarcados |
 

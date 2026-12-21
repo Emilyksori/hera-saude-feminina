@@ -124,7 +124,7 @@ const management = (() => {
   }
   function controls(d) {
     const min = periods?.first || '2000-01', max = periods?.last || today.slice(0, 7)
-    return `<div class="insFilters"><div class="insPeriod"><label>Período<input type="month" min="${min}" max="${max}" value="${d.month}" data-key="month"></label><details class="insMonthPicker"><summary>${ic(1)} Escolher mês</summary><div class="insMonthPanel">${monthGrid(+d.month.slice(0, 4), d.month, min, max)}</div></details></div>
+    return `<div class="insFilters"><div class="insPeriod">${dateField('Período', 'month', d.month, 'month', `required min="${min}" max="${max}" data-key="month"`)}<details class="insMonthPicker"><summary title="Escolher mês" aria-label="Escolher mês">${ic(1)}</summary><div class="insMonthPanel">${monthGrid(+d.month.slice(0, 4), d.month, min, max)}</div></details></div>
  ${choice('uf', 'Território', opt('', 'Brasil', d.uf) + d.states.map((x) => opt(x.code, x.code, d.uf)).join(''))}
  ${d.uf ? choice('city', 'Município', opt('', 'Todos', d.city) + d.cities.map((x) => opt(x.code, x.name, d.city)).join('')) : ''}
  <button data-act="reset">Limpar filtros</button></div>`
@@ -145,7 +145,7 @@ const management = (() => {
                 : delta == null
                   ? 'Sem comparação'
                   : (delta > 0 ? '+' : '') + num(delta) + ' vs. mês anterior'
-          return `<article tabindex="0" class="${k === 'cnes' ? 'insCatalog' : ''}" title="${definitions[k]}"><span>${labels[k]}</span><strong>${format(v)} <small>${units(k)}</small></strong><small>${foot}</small><div role="tooltip">${definitions[k]}</div></article>`
+          return `<article tabindex="0" class="${k === 'cnes' ? 'insCatalog' : ''}" aria-describedby="insDefinition-${k}"><span>${labels[k]}</span><strong class="insValue">${format(v)}<small>${v == null ? '' : '&nbsp;' + units(k)}</small></strong><small>${foot}</small><div role="tooltip" id="insDefinition-${k}">${definitions[k]}</div></article>`
         })
         .join('') +
       '</div>'
@@ -167,7 +167,9 @@ const management = (() => {
         data.series
           .map((x) => {
             const v = x.stats[trend]
-            return `<button data-month="${x.month}" title="Abrir ${x.month} · ${format(v)} ${units(trend)}"><b>${format(v)}</b><i style="height:${(100 * v) / max}px"></i>${x.month.slice(5)}/${x.month.slice(2, 4)}</button>`
+            const period = x.month.slice(5) + '/' + x.month.slice(2, 4)
+            const label = format(v) + ' ' + period + (v == null ? '' : ' · ' + units(trend))
+            return `<button data-month="${x.month}" aria-label="${label}" aria-current="${x.month === data.month ? 'date' : 'false'}"><b>${format(v)}</b><i aria-hidden="true" style="height:${(100 * v) / max}px"></i> <time datetime="${x.month}">${period}</time></button>`
           })
           .join('') +
         '</div><small>Selecione um mês para explorá-lo. O mês atual pode estar incompleto.</small>',
@@ -209,9 +211,9 @@ const management = (() => {
         '. Abra a barra para conferir a proporção.',
     )
   }
-  const grid = (items) => '<div class="insGrid">' + items.join('') + '</div>'
+  const grid = (items, layout = '') => '<div class="insGrid ' + layout + '">' + items.join('') + '</div>'
   const mapKeys = ['authorized', 'median', 'barriers', 'pending', 'cnes']
-  const shades = ['#e6ddef', '#bfa6d5', '#9268b0', '#664285', '#392640']
+  const shades = [0, 1, 2, 3, 4]
   function mapPanel() {
     return panel(
       'Brasil por estado',
@@ -235,13 +237,13 @@ const management = (() => {
           const v = r[metric],
             name =
               shapes[r.code].name + ' · ' + (v == null ? 'Dados insuficientes' : num(v) + ' ' + units(metric))
-          const color = v == null ? '#e6e5e3' : shades[Math.min(4, Math.floor((5 * v) / max))]
-          return `<path tabindex="0" role="button" aria-label="${esc(name)}" data-uf="${r.code}" aria-pressed="${data.uf === r.code}" fill="${color}" d="${shapes[r.code].path}"><title>${esc(name)}</title></path>`
+          const level = v == null ? 'insuficiente' : shades[Math.min(4, Math.floor((5 * v) / max))]
+          return `<path tabindex="0" role="button" aria-label="${esc(name)}" data-uf="${r.code}" data-map-level="${level}" aria-pressed="${data.uf === r.code}" d="${shapes[r.code].path}"><title>${esc(name)}</title></path>`
         })
         .join('')
       box.innerHTML = `<svg viewBox="0 0 610 610" aria-label="Mapa interativo do Brasil" role="group">${paths}</svg>
  <output>${esc(area(data))} · ${format(metric === 'cnes' ? data.cnes : data.stats[metric])} ${units(metric)}</output>
- <div class="insLegend">${maximum ? '0 ' + shades.map((c) => '<i style="background:' + c + '"></i>').join('') + ' ' + num(maximum) + ' · ' + units(metric) : 'Sem valores estaduais publicáveis'}</div>
+ <div class="insLegend">${maximum ? '0 ' + shades.map((level) => '<i data-map-level="' + level + '"></i>').join('') + ' ' + num(maximum) + ' · ' + units(metric) : 'Sem valores estaduais publicáveis'}</div>
  <small>Cinza · insuficiente. Escala relativa ao maior valor estadual disponível. IBGE · Malha 2025 simplificada, sem escala cartográfica.</small>`
       const describe = (e) => {
         const v = e.target.getAttribute('aria-label')
@@ -280,7 +282,7 @@ const management = (() => {
   function content() {
     switch (tab) {
       case 0:
-        return cards(Object.keys(labels).slice(0, 10)) + grid([evolution(), mapPanel()])
+        return cards(Object.keys(labels).slice(0, 10)) + grid([evolution(), mapPanel()], 'insOverviewGrid')
       case 1:
         return grid([mapPanel(), table()])
       case 2:
@@ -344,7 +346,7 @@ const management = (() => {
     (d.demo ? banner : 'HERA · Agregados autorizados') + ' / CNES local de ' + fmt(d.catalogDate)
   const metadata = (d) => [
     source(d),
-    'Período ' + d.month + ' · ' + area(d) + ' · referência ' + fmt(d.reference),
+    'Período ' + fmt(d.month) + ' · ' + area(d) + ' · referência ' + fmt(d.reference),
     'Gerado em ' + new Date().toLocaleString('pt-BR', { timeZone: zone }) + ' (São Paulo)',
     notice,
     method,
@@ -355,7 +357,7 @@ const management = (() => {
     return (
       panel(
         'Relatório executivo',
-        `<p>${esc(source(data))} · ${esc(area(data))} · ${data.month}</p><p>${demo && !localDemo ? 'Agregados sintéticos pré-calculados.' : 'Os indicadores serão recalculados ao baixar.'} Células protegidas ficam em branco no CSV.</p>
+        `<p>${esc(source(data))} · ${esc(area(data))} · ${fmt(data.month)}</p><p>${demo && !localDemo ? 'Agregados sintéticos pré-calculados.' : 'Os indicadores serão recalculados ao baixar.'} Células protegidas ficam em branco no CSV.</p>
  <div class="insActions"><button data-export="pdf">Baixar PDF</button><button data-export="csv">Indicadores CSV</button><button data-export="png">Gráfico PNG</button></div>`,
       ) +
       evolution() +
@@ -448,7 +450,7 @@ const management = (() => {
       ctx.fillRect(left, 570 - h, 145, h)
       ctx.font = 'bold 27px sans-serif'
       ctx.fillText(format(v), left, 548 - h)
-      ctx.fillText(x.month, left, 613)
+      ctx.fillText(fmt(x.month), left, 613)
     })
     ctx.font = '22px sans-serif'
     metadata(d).forEach((line, i) => ctx.fillText(line, 60, 685 + 40 * i, 1480))
@@ -505,19 +507,26 @@ const management = (() => {
     delete scope.city
     loadData()
   }
-  async function loadData() {
+  async function loadData(returnFocus = '') {
     const id = ++revisionId
     offset = 0
-    target().innerHTML = '<div class="insLoading" role="status">Calculando indicadores…</div>'
+    target().setAttribute('aria-busy', 'true')
+    if (!target().querySelector('.insHeading'))
+      target().innerHTML = '<div class="insLoading" role="status">Calculando indicadores…</div>'
     try {
       const result = await queryDashboard()
       if (id !== revisionId) return
       if (result.demo !== demo) throw Error('Fonte incompatível.')
       data = result
+      const focused = document.activeElement
       draw()
+      if (returnFocus && focused !== document.body && !focused.isConnected)
+        ($(returnFocus) || target()).focus({ preventScroll: true })
     } catch (e) {
       if (id === revisionId)
         target().innerHTML = `<div class="insEmpty" role="alert">${esc(e.message)} <button data-act="reset">Tentar novamente</button></div>`
+    } finally {
+      if (id === revisionId) target().removeAttribute('aria-busy')
     }
   }
   function navigate(i) {
@@ -526,7 +535,7 @@ const management = (() => {
     main
       .querySelectorAll('[data-tab]')
       .forEach((b) => b.setAttribute('aria-current', String(+b.dataset.tab === tab)))
-    if (data && !$('.insLoading')) draw()
+    if (data && !target().hasAttribute('aria-busy')) draw()
     target().focus()
     scrollTo(0, 0)
   }
@@ -536,9 +545,10 @@ const management = (() => {
     menuEvents = new AbortController()
     const events = { signal: menuEvents.signal }
     document.body.classList.add('manager')
+    Experience.apply()
     document.title = 'HERA Insights · Observatório'
     $('header').innerHTML =
-      `<div class="insTop"><button type="button" data-menu aria-controls="insMenu" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Seções</span></button><b>HERA Insights</b><span>${demo ? banner : 'Gestão · Agregados autorizados'}</span>${demo ? '<a href="/">Sair</a>' : btn('Sair', 'leave()', 'pill')}</div><div class="insNotice">${notice}</div>`
+      `<div class="insTop"><button type="button" data-menu aria-controls="insMenu" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Seções</span></button><b>HERA Insights</b><span>${demo ? banner : 'Gestão · Agregados autorizados'}</span>${btn('Aparência', 'Experience.personalize(&quot;colors&quot;)', 'pill')}${demo ? '<a href="/">Sair</a>' : btn('Sair', 'leave()', 'pill')}</div><div class="insNotice">${notice}</div>`
     main.innerHTML = `<div id="insMenu" role="navigation" aria-label="Observatório"><div>${logo} HERA</div>${sections.map((t, i) => `<button data-tab="${i}" aria-current="${i === 0}">${ic([0, 15, 5, 3, 9, 13, 10, 4, 1, 6][i])}${t}</button>`).join('')}</div><div tabindex="-1" id="insBody"></div>`
     const menu = $('#insMenu')
     const toggle = $('[data-menu]')
@@ -564,10 +574,27 @@ const management = (() => {
       if (compact.matches && !menu.hidden) place()
     }, events)
     document.addEventListener('pointerdown', e => {
+      const picker = $('.insMonthPicker[open]')
+      if (picker && !picker.contains(e.target)) picker.open = false
       if (compact.matches && !menu.hidden && !menu.contains(e.target) && !toggle.contains(e.target)) fold(true)
     }, events)
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !menu.hidden && (compact.matches || menu.contains(document.activeElement))) {
+      if (e.key !== 'Escape' || dlg.open) return
+      const picker = $('.insMonthPicker[open]')
+      if (picker) {
+        picker.open = false
+        if (picker.contains(document.activeElement)) picker.querySelector('summary').focus()
+        return
+      }
+      const tip = target().querySelector('.insCards article:is(:focus, :hover) [role=tooltip]')
+      if (tip && !tip.hidden) {
+        tip.hidden = true
+        const restore = () => { tip.hidden = false }
+        tip.parentElement.addEventListener('blur', restore, { once: true })
+        tip.parentElement.addEventListener('pointerleave', restore, { once: true })
+        return
+      }
+      if (!menu.hidden && (compact.matches || menu.contains(document.activeElement))) {
         fold(true)
         toggle.focus()
       }
@@ -591,12 +618,13 @@ const management = (() => {
       }
       if (key === 'month' && (!v || !e.target.validity.valid)) {
         e.target.value = scope.month
+        Experience.syncDate(e.target)
         return
       }
       if (key === 'uf') delete scope.city
       if (v) scope[key] = v
       else if (key !== 'month') delete scope[key]
-      loadData()
+      loadData(key === 'month' ? '.insPeriod [data-date-display]' : '[data-key=' + key + ']')
     }
     main.onclick = (e) => {
       const b = e.target.closest('button,[data-uf]')
@@ -618,13 +646,18 @@ const management = (() => {
         panel.querySelector('.insMonthYear button:not(:disabled)')?.focus()
       } else if (d.month) {
         scope.month = d.month
-        loadData()
-      } else if (d.act === 'refresh') loadData()
+        const picker = b.closest('.insMonthPicker')
+        if (picker) {
+          picker.open = false
+          picker.querySelector('summary').focus()
+        }
+        loadData(picker ? '.insMonthPicker > summary' : '.insPeriod [data-date-display]')
+      } else if (d.act === 'refresh') loadData('[data-act=refresh]')
       else if (d.act === 'national' || d.act === 'reset') {
         if (d.act === 'reset') scope.month = localDay().slice(0, 7)
         delete scope.uf
         delete scope.city
-        loadData()
+        loadData('[data-act=' + d.act + ']')
       } else if (['prev', 'next'].includes(d.act)) {
         offset += d.act === 'next' ? 10 : -10
         draw()

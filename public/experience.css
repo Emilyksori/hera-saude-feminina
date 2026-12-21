@@ -81,7 +81,7 @@ body[data-look] main {
   width: 100%;
 }
 body[data-look] :where(main, dialog, header) :is(h1, h2, h3, p, label, summary, button, b, small) {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 body[data-look] :is(h1, h2, h3) {
   line-height: 1.19;
@@ -143,7 +143,7 @@ body[data-look]
   min-width: 0;
   width: 100%;
   min-height: var(--touch);
-  border: 1px solid color-mix(in srgb, var(--ink) 50%, var(--color-surface));
+  border: 1px solid var(--control-border, var(--line));
   background: var(--color-surface);
   color: var(--ink);
   border-radius: var(--radius-sm);
@@ -405,14 +405,11 @@ body[data-look] label:is(.exPalette, .exModes label, .exPick):has(input:checked)
   padding: 8px;
 }
 .exSticky {
-  position: sticky;
-  bottom: -12px;
   background: var(--color-surface);
   padding-block: 8px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  z-index: 1;
 }
 .exSticky .btn {
   flex: auto;
@@ -683,7 +680,7 @@ body[data-look] .exNavItem.exNavPrimary[aria-current] {
 @media (max-width: 830px) {
   body[data-look] header .exBar {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
   body[data-look].companion header .exBar {
     grid-template-columns: 1fr auto;
@@ -691,8 +688,12 @@ body[data-look] .exNavItem.exNavPrimary[aria-current] {
   body[data-look]:not(.companion) header .exTools {
     display: contents;
   }
-  .exSupport {
+  body[data-look] header .exSupport {
     justify-self: center;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    padding-inline: clamp(.35rem, 2vw, .8rem);
   }
   .exProfile {
     justify-self: end;
@@ -705,6 +706,15 @@ body[data-look] .exNavItem.exNavPrimary[aria-current] {
     width: 28px;
     height: 28px;
   }
+}
+@media (max-width: 375px) {
+  body[data-look][data-ease='essential']:not(.companion) header .exBar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding-inline: .5rem;
+  }
+  body[data-look][data-ease='essential'] header .brand { font-size: 1.25rem; }
+  body[data-look][data-ease='essential'] header .exSupport { padding-inline: .5rem; }
+  body[data-look][data-ease='essential'] header .exSupport svg { display: none; }
 }
 body[data-look].companion header .exNav {
   border-radius: 24px 24px 0 0;
@@ -766,7 +776,7 @@ body[data-look].companion header .exNav {
     z-index: 2;
   }
   .exNavMarker svg { width: 1.3rem; height: 1.3rem; }
-  body[data-look] header .exNav[data-position]:not([data-position='-1']) {
+  body[data-look].companion header .exNav[data-position]:not([data-position='-1']) {
     background: transparent;
     border-color: transparent;
   }
@@ -833,10 +843,36 @@ body[data-look] .exAccount[open] > summary { margin: 0; background: var(--soft);
 body[data-look] .exAccountPanel .exMenuItem { background: transparent; }
 body[data-look] .exAccountPanel .exMenuItem:is(:hover, :focus-visible) { background: var(--soft); }
 .exSettingsActions { display: grid; gap: 6px; }
-@media (min-width: 660px) {
-  .exSettingsActions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.exSettingsActions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.exSettings > .exSettingsColumns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
 }
-.exSettings > .grid { align-items: start; }
+.exSettings > .btn { justify-self: start; }
+body[data-look] .exProfilePhoto {
+  flex: none;
+  width: clamp(3.5rem, 7vw, 5rem);
+  height: auto;
+  aspect-ratio: 1;
+  border-color: var(--color-surface);
+}
+body[data-look] .exSettings .tabs {
+  background: var(--accent-wash);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  gap: 4px;
+}
+body[data-look] .exSettings .tabs button { flex: 0 1 auto; }
+@media (max-width: 620px) {
+  .exSettings > .btn { justify-self: stretch; }
+}
+@media (min-width: 831px) {
+  body[data-look] .exSettingsPreferences {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    padding-block: .9rem;
+  }
+}
 body[data-look] .exSettingsPreferences { background: var(--soft); }
 body[data-look] .exSettingsPreferences .exMenuItem { background: var(--color-surface); }
 .exUpload {
@@ -863,6 +899,9 @@ body[data-look] .exSettingsPreferences .exMenuItem { background: var(--color-sur
   align-items: end;
   min-width: 0;
 }
+.exDateField[hidden], .exDateField [data-date-value] { display: none; }
+.exDateField[data-date-type='month'] { grid-template-columns: minmax(0, 1fr); }
+.exDateField [data-date-display] { font-variant-numeric: tabular-nums; }
 .exDateTrigger { display: grid; place-items: center; width: var(--touch, 48px); min-height: var(--touch, 48px); color: var(--a); background: var(--soft); border-radius: 13px; }
 .exDateTrigger svg { width: 22px; height: 22px; }
 .exDateCalendar {
@@ -873,7 +912,7 @@ body[data-look] .exSettingsPreferences .exMenuItem { background: var(--color-sur
   background: var(--color-surface);
   color: var(--ink);
 }
-.exDateTop { display: grid; grid-template-columns: auto 1fr auto; align-items: center; text-align: center; gap: 4px; margin-bottom: 4px; }
+.exDateTop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; text-align: center; gap: 4px; margin-bottom: 4px; }
 .exDateTop button { width: 42px; height: 44px; border-radius: 50%; color: var(--a); background: var(--soft); font-size: 1.4rem; }
 .exDateGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
 .exDateGrid span { margin-block: 4px; color: var(--mut); }
@@ -886,6 +925,14 @@ body[data-look] .exTimelineFilters button.on { background: var(--a); color: var(
 .exTimelineItems { display: grid; gap: 8px; }
 body[data-look] .exTimelineEntry { border: 0; border-radius: 16px; padding: 10px 12px; background: var(--soft); color: var(--ink); width: 100%; text-align: start; }
 .exTimelineEntry span:last-child { min-width: 0; }
+.exTimelineEntry[hidden] { display: none; }
+body[data-look] .exRecordDisclosure {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+body[data-look] .exRecordDisclosure[open] { padding-bottom: 12px; }
+body[data-look] .exRecordDisclosure > summary { min-height: var(--touch); }
 @media (max-width: 520px) {
   body[data-look] .exSettings > .grid { gap: 12px; }
   body[data-look] .exSettings .card { border-radius: 18px; }
@@ -924,18 +971,6 @@ body[data-look] .home #dv-home {
   min-width: 0;
   padding-inline: 0;
 }
-.exHomeControls,
-.exEssentialActions {
-  display: grid;
-  gap: 0.6rem;
-  min-width: 0;
-}
-.exHomeControls {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  padding-block: 0.65rem;
-  border-block: 1px solid var(--line);
-}
 .exFeelingQuick {
   display: grid;
   gap: 4px;
@@ -955,16 +990,6 @@ body[data-look] .exFeelingChoices .exEmotion {
 body[data-look] .exFeelingChoices .feelIcon {
   width: 32px;
   flex: none;
-}
-@media (max-width: 659px) {
-  .exHomeControls {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 420px) {
-  .exEssentialActions .exMenu {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .exShortcutOrder {
   margin: 0;
@@ -1185,7 +1210,7 @@ body[data-look] .faceNav button {
   cursor: pointer;
 }
 
-body[data-look] :is(.dvHero, .netHero, .passport, #bloom) {
+body[data-look] :is(.netHero, .passport, #bloom) {
   background: linear-gradient(115deg, var(--color-surface), var(--soft));
   color: var(--ink);
   border: 1px solid var(--line);
@@ -1679,12 +1704,10 @@ body.exPaused .exBootRing::before {
 }
 .life14-art svg { width: 48%; height: auto; }
 .life14-record { border-block-end: 1px solid var(--color-border, var(--line)); padding-block: 0.65rem; }
-.life14-record summary,
-.home14-more > summary { cursor: pointer; min-block-size: 2.75rem; }
+.life14-record summary { cursor: pointer; min-block-size: 2.75rem; }
 .life14-record summary small { margin-inline-start: 0.4em; }
 .life14-bar { display: grid; gap: 0.35rem; }
 .life14-bar progress { width: 100%; }
-.home14-more > div { margin-block-start: 0.5rem; }
 .exInstallSteps { display: grid; gap: 1rem; padding-inline-start: 1.4rem; }
 .exInstallSteps li > :first-child { display: inline-grid; vertical-align: middle; place-items: center; width: 2.5rem; height: 2.5rem; object-fit: contain; }
 .exInstallSteps li > div { display: inline; margin-inline-start: 0.45rem; }

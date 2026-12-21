@@ -16,8 +16,9 @@ const [
   { applyAction, empty, products },
   { panelDefault, deviceInput },
   { identity },
-  { publish },
-  { sendInput },
+  { publish, respond },
+  { sendInput, replyInput },
+  { allowed, available },
 ] = await Promise.all([
   import('../backend/src/db.ts'),
   import('../backend/src/bloom-engine.ts'),
@@ -25,6 +26,7 @@ const [
   import('../backend/src/devices.ts'),
   import('../backend/src/network-items.ts'),
   import('../backend/src/network-contract.ts'),
+  import('../backend/src/network-policy.ts'),
 ])
 
 const accounts = [
@@ -49,7 +51,14 @@ const settings = {
 
 async function seed(tx, hashes) {
   const existing = await tx.user.count({ where: { email: { in: accounts.map(({ email }) => email) } } })
-  if (existing === accounts.length) return
+  if (existing === accounts.length) {
+    const users = await Promise.all(
+      accounts.map(({ email }) => tx.user.findUniqueOrThrow({ where: { email } })),
+    )
+    if (users.some((user, index) => user.role !== accounts[index].role))
+      throw Error('As contas fictícias têm papéis diferentes dos esperados.')
+    return extendDemo(tx, ...users)
+  }
   if (existing) throw Error('Já existe uma das contas fictícias. Os registros foram preservados.')
   const [owner, partner] = await Promise.all(
     accounts.map(({ name, email, role }, index) =>
@@ -205,23 +214,7 @@ async function seed(tx, hashes) {
       source: 'Simulação fictícia',
     }
   })
-  const { action } = deviceInput.parse({
-    version: 0,
-    key: randomUUID(),
-    action: { op: 'record', reviewed: true, rows: readings },
-  })
-  await tx.deviceReading.createMany({
-    data: action.rows.map((data) => ({
-      id: randomUUID(),
-      userId,
-      data,
-      fingerprint: identity(data),
-      indicator: data.indicator,
-      device: data.device,
-      measured: new Date(data.measured),
-      origin: data.origin,
-    })),
-  })
+  await storeReadings(tx, userId, readings)
 
   const garden = empty()
   garden.name = 'Jardim de Emily'
@@ -299,6 +292,240 @@ async function seed(tx, hashes) {
   for (const body of shared) {
     await publish(tx, userId, sendInput.parse({ id: randomUUID(), links: [link.id], minutes: null, body }))
   }
+  await extendDemo(tx, owner, partner)
+}
+
+async function storeReadings(tx, userId, rows) {
+  const { action } = deviceInput.parse({
+    version: 0,
+    key: randomUUID(),
+    action: { op: 'record', reviewed: true, rows },
+  })
+  await tx.deviceReading.createMany({
+    data: action.rows.map((data) => ({
+      userId,
+      data,
+      fingerprint: identity(data),
+      indicator: data.indicator,
+      device: data.device,
+      measured: new Date(data.measured),
+      origin: data.origin,
+    })),
+    skipDuplicates: true,
+  })
+}
+
+async function extendDemo(tx, owner, partner) {
+  const userId = owner.id
+  const marker = 'demo.expanded'
+  await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId}::uuid FOR UPDATE`
+  if (await tx.access.findFirst({ where: { userId, action: marker }, select: { id: true } })) return
+
+  const feelingStart =
+    (
+      await tx.journal.aggregate({
+        where: { userId, kind: 'phaseLog' },
+        _max: { position: true },
+      })
+    )._max.position ?? -1
+  const emotions = [
+    ['6,7', 'Animada para organizar a semana', '5', '18:25'],
+    ['2', '', '1', '21:05'],
+    ['0,5', '', '2', '16:10'],
+    ['4,8', '', '3', '19:40'],
+    ['6', 'Mais tranquila depois do passeio', '5', '17:15'],
+    ['3,9', '', '1', '20:15'],
+    ['1,2', '', '2', '16:45'],
+    ['0,6', '', '5', '19:20'],
+  ]
+  await tx.journal.createMany({
+    data: emotions.map(([f0, f1, f2, f3], i) => ({
+      userId,
+      kind: 'phaseLog',
+      position: feelingStart + i + 1,
+      date: date(-1 - i * 2),
+      payload: { key: `e${date(-1 - i * 2).getTime()}:${day(-1 - i * 2)}`, value: { f0, f1, f2, f3 } },
+    })),
+  })
+  const examStart =
+    (
+      await tx.result.aggregate({
+        where: { userId },
+        _max: { position: true },
+      })
+    )._max.position ?? -1
+  const exams = [
+    ['Hemoglobina', '13,2', 'g/dL', -3],
+    ['Glicemia em jejum', '93', 'mg/dL', -3],
+    ['Colesterol HDL', '52', 'mg/dL', -3],
+    ['Colesterol LDL', '105', 'mg/dL', -3],
+    ['Triglicerídeos', '111', 'mg/dL', -3],
+    ['Ferritina', '43', 'ng/mL', -11],
+    ['Hemoglobina', '12,8', 'g/dL', -39],
+    ['Glicemia em jejum', '90', 'mg/dL', -39],
+    ['Ferritina', '40', 'ng/mL', -76],
+  ]
+  await tx.result.createMany({
+    data: exams.map(([name, value, unit, offset], i) => ({
+      userId,
+      position: examStart + i + 1,
+      name,
+      value,
+      unit,
+      date: date(offset),
+      ref: '',
+      origin: 'manual',
+    })),
+  })
+
+  const { devicePanel } = await tx.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { devicePanel: true },
+  })
+  const panel = devicePanel ?? { devices: [], order: panelDefault, keys: [] }
+  const extraDevices = [
+    ['oxygen', 'Oxímetro de demonstração', ['oxygen']],
+    ['thermometer', 'Termômetro de demonstração', ['temperature']],
+    ['ring', 'Anel de demonstração', ['rest', 'energy']],
+  ].map(([kind, name, metrics]) => ({
+    id: randomUUID(),
+    kind,
+    name,
+    metrics,
+    method: 'Manual',
+    maker: '',
+    model: '',
+    note: 'Aparelho simulado',
+    favorite: false,
+    archived: false,
+    created: day(-19),
+  }))
+  const devices = [
+    ...panel.devices.map((d) =>
+      d.kind === 'watch' && d.name === 'Relógio fictício'
+        ? { ...d, metrics: [...new Set([...d.metrics, 'steps', 'distance'])] }
+        : d,
+    ),
+    ...extraDevices,
+  ]
+  await tx.user.update({
+    where: { id: userId },
+    data: {
+      devicePanel: { ...panel, devices },
+      deviceRevision: { increment: 1 },
+      revision: { increment: 1 },
+    },
+  })
+  const deviceFor = (kind, indicator) =>
+    devices.find((d) => d.kind === kind && !d.archived && d.metrics.includes(indicator))?.id
+  const steps = [8120, 7350, 9490, 8830, 6920, 10640, 8840, 7330, 9410, 8410, 6640, 8370, 9030, 7520]
+  const readings = []
+  const record = (indicator, unit, value, kind, offset, hour = '08:25', detail = {}) => {
+    const device = deviceFor(kind, indicator)
+    readings.push({
+      indicator,
+      unit,
+      value: String(value),
+      ...(device && { device }),
+      measured: day(offset) + 'T' + hour + ':00-03:00',
+      origin: 'Manual',
+      source: 'Demonstração fictícia',
+      ...detail,
+    })
+  }
+  for (const [i, value] of steps.entries()) {
+    record('steps', 'passos', value, 'watch', -1 - i, '20:40')
+    record('distance', 'km', ((value * 0.7) / 1000).toFixed(2), 'watch', -1 - i, '20:40')
+  }
+  for (const [i, sleep] of [7.5, 6.75, 7, 8, 7.75, 6.5, 7.25].entries()) {
+    const offset = -1 - i
+    record('sleep', 'h', sleep, 'watch', offset)
+    record('energy', '%', [80, 67, 74, 85, 77, 59, 70][i], 'ring', offset, '19:30')
+    record('rest', 'bpm', 62 + (i % 4), 'ring', offset)
+    record('oxygen', '%', [98, 97, 99, 98, 98, 97, 98][i], 'oxygen', offset)
+    record('pressure', 'mmHg', [118, 116, 121, 117, 119, 115, 120][i], 'pressure', offset, '08:20', {
+      second: String([76, 74, 78, 75, 77, 73, 76][i]),
+    })
+    record('glucose', 'mg/dL', [94, 91, 96, 92, 95, 90, 93][i], 'meter', offset, '07:30', {
+      context: 'Jejum',
+    })
+    record('weight', 'kg', [64.2, 64.1, 64.3, 64.4, 64.3, 64.6, 64.5][i], 'scale', offset)
+  }
+  for (const [i, heart] of [69, 71, 77, 75, 72, 70].entries())
+    record('heart', 'bpm', heart, 'watch', -1, '08:' + (10 + i * 5))
+  record('temperature', '°C', '36,5', 'thermometer', -2)
+  record('temperature', '°C', '36,6', 'thermometer', -6)
+
+  await storeReadings(tx, userId, readings)
+
+  const link = await tx.support.findUnique({
+    where: { ownerId_partnerId: { ownerId: userId, partnerId: partner.id } },
+  })
+  if (link && available(link)) {
+    const plan = { description: '', category: 'Organização', priority: 'Normal' }
+    const send = async (author, body) => {
+      const x = sendInput.parse({ id: randomUUID(), links: [link.id], minutes: null, body })
+      if (!allowed(x.body, link.scopes)) return
+      return publish(tx, author, x)
+    }
+    await send(userId, {
+      kind: 'check',
+      mood: ['Tranquila'],
+      needs: ['Companhia'],
+      feeling: '',
+      want: 'Conversar antes do retorno',
+    })
+    await send(userId, {
+      ...plan,
+      kind: 'request',
+      date: day(3),
+      time: '18:00',
+      title: 'Revisar as perguntas para a UBS',
+      description: 'Podemos organizar as perguntas em uma lista curta?',
+    })
+    const task = await send(userId, {
+      ...plan,
+      kind: 'task',
+      date: day(2),
+      title: 'Separar os documentos',
+      description: 'Organizar a pasta para o retorno.',
+    })
+    if (task) {
+      const { version } = await tx.networkDelivery.findUniqueOrThrow({
+        where: { itemId_linkId: { itemId: task.id, linkId: link.id } },
+        select: { version: true },
+      })
+      await respond(
+        tx,
+        partner.id,
+        replyInput.parse({
+          op: 'answer',
+          id: task.id,
+          link: link.id,
+          version,
+          state: 'accepted',
+          message: 'Vou separar a pasta.',
+        }),
+      )
+    }
+    await send(userId, {
+      ...plan,
+      kind: 'appointment',
+      category: 'Organização',
+      date: day(5),
+      time: '17:00',
+      title: 'Conferir o trajeto até a UBS',
+    })
+    await send(partner.id, {
+      kind: 'moment',
+      title: 'Um lembrete do Matheus',
+      category: 'Abra antes de uma consulta',
+      description: 'Já organizei a rota e podemos conferir os horários juntos.',
+      envelope: 2,
+      opens: new Date().toISOString(),
+    })
+  }
+  await tx.access.create({ data: { userId, action: marker } })
 }
 
 try {

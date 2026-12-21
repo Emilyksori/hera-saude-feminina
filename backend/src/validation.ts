@@ -40,7 +40,7 @@ export const preferences = z.strictObject({
     order: order(3),
     experience: z
       .strictObject({
-        palette: z.int().min(0).max(11),
+        palette: z.int().min(0).max(17),
         appearance: z.enum(['light', 'dark', 'auto']),
         text: z.int().min(0).max(3),
         touch: z.boolean(),

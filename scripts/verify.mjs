@@ -6,6 +6,13 @@ for (const f of [
   'index.html',
   'style.css',
   'experience.css',
+  'premium.css',
+  'manrope-latin.woff2',
+  'sora-latin.woff2',
+  'cormorant-garamond-latin.woff2',
+  'manrope-OFL.txt',
+  'sora-OFL.txt',
+  'cormorant-garamond-OFL.txt',
   'experience.js',
   'feelings.js',
   'body-map.js',
@@ -62,5 +69,7 @@ for (const f of [
     throw Error('Versão divergente ou indisponível em ' + f)
   if (f.endsWith('.wasm') && !r.headers.get('content-type')?.includes('application/wasm'))
     throw Error('MIME incorreto do WASM')
+  if (f.endsWith('.woff2') && !r.headers.get('content-type')?.includes('font/woff2'))
+    throw Error('MIME incorreto da fonte')
   console.log('OK', f)
 }

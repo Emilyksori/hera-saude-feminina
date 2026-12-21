@@ -118,8 +118,8 @@ body.manager {
 }
 #insBody {
   display: grid;
-  gap: 18px;
-  padding: 32px clamp(16px, 3vw, 48px) 56px;
+  gap: 14px;
+  padding: 24px clamp(16px, 2.5vw, 42px) 48px;
   flex: 1;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
@@ -162,46 +162,67 @@ body.manager {
   background: #eee8ef;
   border-radius: 16px;
 }
-.insPeriod { position: relative; display: grid; gap: 5px; flex: 1; min-width: 135px; }
-.insMonthPicker { border: 0; padding: 0; }
-.insMonthPicker > summary { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 8px 10px; border-radius: 10px; background: white; color: #584063; }
-.insMonthPicker > summary svg { width: 18px; height: 18px; }
-.insMonthPanel { position: absolute; inset: 100% auto auto 0; width: min(250px, 78vw); z-index: 6; padding: 10px; border: 1px solid #d8cedb; border-radius: 14px; background: white; box-shadow: 0 12px 28px #39264024; }
+.insPeriod {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px;
+  min-width: min(100%, 13rem);
+  flex: 1.25 1 14rem;
+}
+body.manager .insMonthPicker { border: 0; padding: 0; }
+body.manager .insMonthPicker > summary {
+  display: grid;
+  place-items: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0;
+  margin: 0;
+  border-radius: 10px;
+  list-style: none;
+}
+.insMonthPicker > summary::-webkit-details-marker { display: none; }
+.insMonthPicker > summary svg { width: 20px; height: 20px; }
+.insMonthPanel {
+  position: absolute;
+  inset: calc(100% + 6px) auto auto 0;
+  width: min(16rem, calc(100vw - 52px));
+  z-index: 6;
+  padding: .65rem;
+  border: 1px solid var(--control-border);
+  border-radius: 14px;
+  transform-origin: top left;
+}
 .insMonthYear, .insMonthGrid { display: grid; gap: 5px; align-items: center; text-align: center; }
 .insMonthYear { grid-template-columns: auto 1fr auto; margin-bottom: 7px; }
 .insMonthGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-#insBody .insMonthGrid button { border-radius: 9px; min-height: 38px; color: #584063; }
-#insBody .insMonthGrid button[aria-pressed='true'] { background: #584063; color: white; }
+#insBody .insMonthGrid button { border-radius: 9px; min-height: 44px; color: var(--ink); }
 #insBody .insMonthPanel button:disabled { opacity: 0.45; }
 #insBody label {
   display: grid;
   gap: 5px;
-  flex: 1;
-  font-size: 13px;
-  min-width: 135px;
+  flex: 1 1 9rem;
+  font-size: .88rem;
+  min-width: min(100%, 9rem);
 }
-#insBody select,
-#insBody input {
-  width: 100%;
-  min-width: 0;
-  background: white;
-  min-height: 42px;
-  padding: 9px 12px;
-  font-size: 14px;
-  border: 1px solid #d7cddc;
+#insBody :is(select, input) {
+  min-height: var(--touch);
+  padding: .55rem .65rem;
   border-radius: 10px;
+  font-size: .94rem;
 }
+#insBody select { appearance: auto; }
+#insBody :is(input[type='date'], input[type='month'], .insValue, .insTrend time, td:last-child) {
+  font-variant-numeric: tabular-nums;
+}
+#insBody .insFilters { gap: .65rem .85rem; }
+#insBody .insFilters > button { min-height: var(--touch); }
 #insBody button:not([data-month]) {
   padding: 10px 16px;
-  border: 1px solid #d8cedb;
-  background: white;
   border-radius: 12px;
   font-size: 14px;
-  color: #584063;
-}
-#insBody button:hover {
-  color: #392640;
-  background: #f3edf5;
+  white-space: normal;
 }
 .insCards,
 .insGrid {
@@ -210,18 +231,17 @@ body.manager {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 182px), 1fr));
 }
 .insGrid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
   align-items: start;
-  gap: 18px;
+  gap: 16px;
 }
 .insPanel,
 .insCards article,
 .insEmpty,
 .insLoading {
   position: relative;
-  padding: 22px;
-  background: white;
-  border: 1px solid #ece6ec;
+  padding: clamp(.85rem, 1.6vw, 1.35rem);
+  border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: 0 5px 16px #39264006;
   min-width: 0;
@@ -235,22 +255,7 @@ body.manager {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding: 17px 16px;
-  transition: transform 0.2s;
-}
-.insCards article:first-child {
-  background: #493353;
-  color: white;
-}
-#insBody article:first-child small {
-  color: #f1e3f8;
-}
-.insCards article:nth-child(2) {
-  background: #ede5f4;
-}
-.insCards article.insCatalog {
-  background: #dfefe9;
-  color: #204e48;
+  padding: .9rem clamp(.7rem, 1.15vw, 1rem);
 }
 .insCards span {
   font-weight: 600;
@@ -258,54 +263,58 @@ body.manager {
   line-height: 1.35;
 }
 .insCards strong {
-  font-size: 30px;
+  font-size: clamp(1.45rem, 2.1vw, 1.85rem);
+  line-height: 1.22;
   margin-top: auto;
+  overflow-wrap: break-word;
   letter-spacing: -0.04em;
 }
 .insCards strong small {
+  margin-inline-start: .12em;
   font-weight: 500;
   letter-spacing: 0;
 }
 .insCards [role='tooltip'] {
   position: absolute;
-  top: 90%;
+  top: 100%;
   left: 0;
   right: 0;
-  background: #392640;
-  color: white;
   padding: 12px;
   border-radius: 13px;
   font-size: 13px;
   visibility: hidden;
 }
-.insCards article:is(:hover, :focus) {
-  z-index: 2;
-  transform: translateY(-2px);
-}
+.insCards article:is(:hover, :focus) { z-index: 2; }
 .insCards article:is(:hover, :focus) [role='tooltip'] {
   visibility: visible;
 }
 .insTrend {
-  height: 190px;
+  min-height: 10rem;
   display: flex;
   align-items: flex-end;
   gap: 4px;
+  padding: 5px;
+  overflow-x: auto;
 }
-.insTrend button {
+#insBody .insTrend button {
   display: grid;
   gap: 8px;
   justify-items: center;
   flex: 1;
   font-size: 12px;
   padding: 5px 0;
-  min-width: 0;
+  min-width: max-content;
+  border-color: transparent;
   border-radius: 9px;
+}
+#insBody .insTrend button[aria-current='date'] {
+  border-color: var(--color-focus);
+  background: var(--accent-wash);
 }
 .insTrend i {
   background: #9478b8;
   border-radius: 6px 6px 0 0;
   width: 64%;
-  transition: height 0.3s;
 }
 .insTrend button:last-child i {
   background: #487e75;
@@ -403,8 +412,8 @@ body.manager {
   border: 1px dashed #bcabbf;
 }
 .insLoading {
-  height: 55vh;
-  background: linear-gradient(120deg, #fff 25%, #eee8ef 50%, #fff 75%) 0 0/200% 100%;
+  min-height: 12rem;
+  background: linear-gradient(120deg, var(--color-surface) 25%, var(--accent-wash) 50%, var(--color-surface) 75%) 0 0/200% 100%;
   animation: insPulse 1.4s infinite;
 }
 @keyframes insPulse {
@@ -421,11 +430,12 @@ body.manager {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 1040px) {
-  .insGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+#insBody { container-type: inline-size; }
+@container (min-width: 52rem) {
+  .insOverviewGrid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 }
+.insPanel th:first-child { width: 56%; }
+.insPanel :is(h2, th) { text-wrap: balance; }
 @media (max-width: 899px) {
   .manager main {
     display: block;
@@ -481,15 +491,14 @@ body.manager {
     font-size: 25px;
   }
   .insCards strong small {
-    display: block;
+  margin-inline-start: .12em;
+    font-size: .75rem;
   }
   .insFilters {
     padding: 12px;
     gap: 10px;
   }
-  .insTrend button {
-    font-size: 11px;
-  }
+  #insBody .insTrend button { font-size: .75rem; }
   .insActions {
     gap: 8px;
   }

@@ -51,6 +51,8 @@ export function importer({ box, signal, g, save }) {
     const n = Number(input('period').value)
     input('from').value = n ? add(g.today, 1 - n) : ''
     input('to').value = n ? g.today : ''
+    Experience.syncDate(input('from'))
+    Experience.syncDate(input('to'))
   }
   file.onchange = () => {
     cleanup()
@@ -60,7 +62,7 @@ export function importer({ box, signal, g, save }) {
     cleanup()
     showPeriod()
   }
-  for (const e of box.querySelectorAll('input[type=date],details input'))
+  for (const e of box.querySelectorAll('input[type=date],details input:not([data-date-display])'))
     e.onchange = () => {
       cleanup()
       if (e.type === 'date') input('period').value = 'custom'

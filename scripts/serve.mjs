@@ -15,6 +15,7 @@ const types = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
   '.wasm': 'application/wasm',
   '.traineddata': 'application/octet-stream',
   '.txt': 'text/plain; charset=utf-8',

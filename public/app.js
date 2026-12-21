@@ -72,7 +72,7 @@ const btn = (t, f, c = 'btn', i) =>
     a.map((n, i) => btn(n, f + '(' + i + ')', v === i ? 'on' : '')).join('') +
     '</div>',
   field = (t, k, v = '', type = 'text', attrs = '') =>
-    (type === 'date' ? '<div class="exDateField">' : '') + '<label>' +
+    ['date', 'month', 'datetime-local'].includes(type) ? dateField(t, k, v, type, attrs) : '<label>' +
     t +
     '<input name="' +
     k +
@@ -82,7 +82,7 @@ const btn = (t, f, c = 'btn', i) =>
     esc(v) +
     '" ' +
     attrs +
-    '></label>' + (type === 'date' ? btn(ic(1), 'Experience.calendar(this)', 'exDateTrigger" aria-label="Abrir calendário de ' + esc(t) + '" aria-expanded="false') + '</div>' : ''),
+    '></label>',
   sel = (t, k, a, v) =>
     '<label>' +
     t +
@@ -108,6 +108,24 @@ const btn = (t, f, c = 'btn', i) =>
     t +
     '</button></form>',
   hint = '<small>Em avaliação. Use dados de teste. Sem diagnóstico ou triagem.</small>'
+function dateField(label, name, value, type, attrs) {
+  const format = type === 'month' ? 'MM/AAAA' : type === 'datetime-local' ? 'DD/MM/AAAA HH:MM' : 'DD/MM/AAAA'
+  return '<div class="exDateField" data-date-type="' + type + '"><label>' + label +
+    '<input type="text" lang="pt-BR" inputmode="numeric" autocomplete="off" data-date-display="' + esc(name) + '" ' +
+    'placeholder="' + format + '" value="' + esc(dateInBrazil(value, type)) + '" ' +
+    (/(?:^|\s)required(?:\s|$)/.test(attrs) ? 'required ' : '') +
+    (type === 'month' ? 'onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();Experience.readDate(this,true);this.reportValidity()}" ' : '') +
+    'oninput="Experience.readDate(this)" onchange="Experience.readDate(this,true)"></label>' +
+    '<input hidden data-date-value name="' + esc(name) + '" type="' + type + '" value="' + esc(value) + '" ' +
+    attrs.replace(/(?:^|\s)required(?=\s|$)/g, ' ') + '>' +
+    (type === 'month' ? '' : btn(ic(1), 'Experience.calendar(this)', 'exDateTrigger" aria-label="Abrir calendário de ' + esc(label) + '" aria-expanded="false')) +
+    '</div>'
+}
+function dateInBrazil(value, type) {
+  if (!value) return ''
+  const [date, time] = value.split('T')
+  return fmt(date) + (type === 'datetime-local' && time ? ' ' + time.slice(0, 5) : '')
+}
 let timer
 function toast(t) {
   clearTimeout(timer)
@@ -238,9 +256,12 @@ function render(careSelection) {
     link('Minha conta', 'securityPanel()') +
     link('Sair', 'leave()') +
     '</div>'
-  if(page===12)main.querySelector('.foot').insertAdjacentHTML('beforebegin','<details class="card"><summary>Resumo do diário por mês</summary>'+careChart()+'</details>')
-  if(page===10)main.querySelector('.foot').insertAdjacentHTML('beforebegin',reminderPanel())
-  if(page===5&&relationships.length)main.querySelector('.foot').insertAdjacentHTML('beforebegin',supportHome())
+  const footer = main.querySelector('.foot')
+  if (page === 12)
+    footer.insertAdjacentHTML('beforebegin', '<details class="card"><summary>Resumo do diário por mês</summary>' + careChart() + '</details>')
+  if (page === 10) footer.insertAdjacentHTML('beforebegin', reminderPanel())
+  if (page === 5 && relationships.length) footer.insertAdjacentHTML('beforebegin', supportHome())
+  if (page === 0) Experience.track(loadHomeJourney())
   if (page === 9) updateReport()
   if (page === 12) Experience.track(careSelection ? susCare(careSelection) : loadCare())
   if (page === 10) Experience.track(loadJourneys())
@@ -626,6 +647,13 @@ function changeTimeline(i) {
   Experience.changeScreen(render, false)
   $('.exTimelineFilters [aria-pressed=true]')?.focus({ preventScroll: true })
 }
+function timelineEntries(entries) {
+  return entries.map((e) =>
+    '<button type="button" class="line row exTimelineEntry" onclick="' + e.f + '">' +
+      '<span class="icon" aria-hidden="true">' + ic([0, 4, 5, 1, 4][e.t]) + '</span>' +
+      '<span>' + esc(e.label) + '<br> <small>' + fmt(e.date) + '</small></span></button>',
+  ).join('')
+}
 function clinical() {
   let a = [
     ...s.docs.map((x, i) => ({
@@ -640,19 +668,41 @@ function clinical() {
   ]
     .filter((e) => !historyTab || historyTab === e.t)
     .sort(sortDate)
+  const recentLimit = 5
+  const older = a.slice(recentLimit)
   return (
     title(
       'Meus exames',
       'Laudos, sintomas e consultas em uma linha do tempo.',
       btn('Escanear documento', 'captureDoc()', 'btn', 14),
     ) +
-    '<div class="grid"><div class="stack">' +
+    '<div class="grid examsLayout">' +
     card(
-      '<h2>HERA Vision</h2>' +
-        btn('Câmera, imagem ou PDF', 'captureDoc()', 'pill', 14) +
+      '<div class="stack"><h2>Digitalizar exame</h2>' +
         '<p>Leia o laudo no dispositivo e escolha quais resultados guardar.</p>' +
-        link('Digitar resultado', 'scan()'),
+        btn('Câmera, imagem ou PDF', 'captureDoc()', 'btn', 14) +
+        link('Digitar resultado', 'scan()') +
+        '</div><div class="scannerArt" aria-hidden="true"><span></span>' + ic(4) + '</div>',
+      'scannerCard',
     ) +
+    card(
+      '<h2>Linha do tempo</h2>' +
+        '<label>Buscar<input type="search" oninput="searchTimeline(this.value)"></label>' +
+        '<div class="tabs exTimelineFilters" role="group" aria-label="Filtrar tipos de registro">' +
+        ['Tudo', 'Exames', 'Sintomas', 'Consultas', 'Documentos'].map((label, i) =>
+          btn(label, 'changeTimeline(' + i + ')', (historyTab === i ? 'on' : '') + '" aria-pressed="' + (historyTab === i)),
+        ).join('') + '</div>' +
+        (a.length
+          ? '<div class="exTimelineItems">' + timelineEntries(a.slice(0, recentLimit)) + '</div>' +
+            (older.length
+              ? '<details class="exTimelineOlder exRecordDisclosure"><summary>Registros anteriores <small>(' + older.length +
+                ')</small></summary><div class="exTimelineItems">' + timelineEntries(older) + '</div></details>'
+              : '') +
+            '<p class="exTimelineEmpty" role="status" hidden>Nenhum registro encontrado.</p>'
+          : '<p>Sem registros nesta categoria.</p>'),
+      'stack exTimeline',
+    ) +
+    '<div class="stack">' +
     visionChart() +
     feelingForm() +
     card(
@@ -660,31 +710,7 @@ function clinical() {
         btn('Preparar consulta', 'prepare()', 'btn', 4) +
         link('Registrar consulta', 'visit(-1)'),
     ) +
-    '</div>' +
-    card(
-      '<h2>Linha do tempo</h2>' +
-        '<label>Buscar<input type="search" oninput="searchTimeline(this.value)"></label>' +
-        '<div class="tabs exTimelineFilters" role="group" aria-label="Filtrar tipos de registro">' +
-        ['Tudo', 'Exames', 'Sintomas', 'Consultas', 'Documentos'].map((label, i) =>
-          btn(label, 'changeTimeline(' + i + ')', (historyTab === i ? 'on' : '') + '" aria-pressed="' + (historyTab === i)),
-        ).join('') + '</div><div class="exTimelineItems">' +
-        (a
-          .map(
-            (e) =>
-              '<button type="button" class="line row exTimelineEntry" onclick="' +
-              e.f +
-              '"><span class="icon">' +
-              ic([0, 4, 5, 1, 4][e.t]) +
-              '</span><span>' +
-              esc(e.label) +
-              '<br><small>' +
-              fmt(e.date) +
-              '</small></span></button>',
-          )
-          .join('') || '<p>Sem registros nesta categoria.</p>') + '</div>',
-      'stack exTimeline',
-    ) +
-    '</div>'
+    '</div></div>'
   )
 }
 function visit(i) {
@@ -713,7 +739,7 @@ function exam(i) {
       ' · ' +
       visionSource(e) +
       '</small><h2>' +
-      esc(e.value + ' ' + e.unit) +
+      esc(e.value + '\u00a0' + e.unit) +
       '</h2>' +
       (e.readValue && (e.readValue !== e.value || e.readUnit !== e.unit)
         ? '<small>Leitura original · ' + esc(e.readValue + ' ' + e.readUnit) + '</small>'
@@ -771,11 +797,30 @@ function removeVisit(i) {
   }
 }
 function searchTimeline(value) {
-  document
-    .querySelectorAll('.exTimelineEntry')
-    .forEach(
-      (b) => (b.style.display = clean(b.innerText || b.textContent).includes(clean(value)) ? '' : 'none'),
-    )
+  const query = clean(value.trim())
+  const results = $('.exTimelineEmpty')
+  if (!results) return
+  const older = $('.exTimelineOlder')
+  let matches = 0
+  for (const entry of document.querySelectorAll('.exTimelineEntry')) {
+    entry.hidden = !clean(entry.textContent).includes(query)
+    if (!entry.hidden) matches++
+  }
+  results.hidden = matches > 0
+  if (!older) return
+  const previous = older.dataset.openBeforeSearch
+  if (query) {
+    if (previous === undefined) older.dataset.openBeforeSearch = String(older.open)
+    const olderMatches = older.querySelectorAll('.exTimelineEntry:not([hidden])').length
+    older.hidden = olderMatches === 0
+    older.open = olderMatches > 0
+    older.querySelector('summary small').textContent = '(' + olderMatches + ')'
+  } else {
+    if (previous !== undefined) older.open = previous === 'true'
+    delete older.dataset.openBeforeSearch
+    older.hidden = false
+    older.querySelector('summary small').textContent = '(' + older.querySelectorAll('.exTimelineEntry').length + ')'
+  }
 }
 function prepare() {
   if (page !== 1 && page !== 9) {
@@ -1278,47 +1323,129 @@ function datePick(d) {
 }
 function selectPoint(i) {
   datePick(add(ringStart, i))
+  $('.wheel .picked')?.focus({ preventScroll: true })
 }
 let ringStart
-function wheel() {
-  let base = s.periods.filter((x) => x <= ringDate).at(-1) || ringDate,
+function moonShape(index, size) {
+  const angle = index / size
+  if (angle < .22) return 'moonWaxing'
+  if (angle < .47) return 'moonCrescent'
+  if (angle < .73) return 'moonFull'
+  return 'moonQuiet'
+}
+function wheel(fertileStart, fertileEnd) {
+  const recordedStart = s.periods.filter((x) => x <= ringDate).at(-1)
+  let base = recordedStart || ringDate,
     n = Math.max(s.cycle, 1 + Math.round((Date.parse(ringDate) - Date.parse(base)) / day)),
     d = 1 + Math.round((Date.parse(ringDate) - Date.parse(base)) / day)
   let offset = Math.floor((d - 1) / 32) * 32
   ringStart = add(base, offset)
   let size = Math.min(32, n - offset)
+  const inWindow = (date) => fertileStart && date >= fertileStart && date <= fertileEnd
+  let dayLabel = ''
+  if (s.periods.includes(ringDate)) dayLabel = 'Início do fluxo registrado'
+  else if (fertileStart && recordedStart === s.periods.at(-1) && ringDate < next()) {
+    dayLabel = inWindow(ringDate) ? 'Janela fértil estimada' :
+      ringDate < fertileStart ? 'Antes da janela estimada' : 'Após a janela estimada'
+  }
   return (
-    '<div class="wheel"><div class="hub"><small>' +
-    dateShort(ringDate) +
-    '</small><strong>Dia ' +
-    d +
-    '</strong><span>do ciclo</span></div>' +
+    '<div class="wheel lunarWheel" role="group" aria-label="Dias do ciclo"><div class="hub">' +
+    '<small class="lunarStatus">' + (dayLabel || (ringDate === today ? 'Hoje' : dateShort(ringDate))) + '</small>' +
+    (recordedStart ? '<strong>' + d + '</strong><span>dia do ciclo</span>' : '<span>Sem início registrado até esta data</span>') +
+    btn('Editar registro', 'period()', 'link" aria-label="Editar registro da menstruação') + '</div>' +
     Array.from({ length: size }, (_, j) => {
       let date = add(ringStart, j),
         angle = (j * 2 * Math.PI) / size
       return (
         '<button style="left:' +
-        (50 + 44 * Math.sin(angle)) +
+        (50 + 43 * Math.sin(angle)) +
         '%;top:' +
-        (50 - 44 * Math.cos(angle)) +
-        '%" class="pointDay ' +
+        (50 - 43 * Math.cos(angle)) +
+        '%" class="pointDay ' + moonShape(j, size) + ' ' +
         (date === ringDate ? 'picked ' : '') +
         (s.events.some((e) => e.date === date) ? 'logged' : '') +
-        '" aria-label="Dia ' +
+        (s.periods.includes(date) ? ' lunarFlow' : inWindow(date) ? ' lunarEstimate' : date > today ? ' lunarFuture' : '') +
+        '" ' + (date === today ? 'aria-current="date" ' : '') +
+        'aria-pressed="' + (date === ringDate) + '" aria-label="Dia ' +
         (j + offset + 1) +
         ' em ' +
         fmt(date) +
+        (s.periods.includes(date) ? ', início do fluxo registrado' : inWindow(date) ? ', janela fértil estimada' : '') +
+        (s.events.some((e) => e.date === date) ? ', com sintomas registrados' : '') +
+        (s.intimate[date] ? ', com registro de intimidade' : '') +
         '" onclick="selectPoint(' +
         j +
         ')">' +
-        (j + offset + 1) +
-        (s.intimate[date] ? '<em>♥</em>' : '') +
+        '<span class="cycleMoon" aria-hidden="true"></span>' +
+        (s.intimate[date] ? '<em aria-hidden="true">♥</em>' : '') +
         '</button>'
       )
     }).join('') +
-    '</div><small>Toque nos números para consultar o dia. • Registro &nbsp; ♥ Relação</small>'
+    '</div>'
   )
 }
+
+function selectCycleDate(date) {
+  datePick(date)
+  $('.cycleWeekDay[aria-pressed=true]')?.focus({ preventScroll: true })
+}
+function stepCycleWeek(direction) {
+  const target = add(ringDate, direction * 7)
+  selectCycleDate(target > today ? today : target < '2020-01-01' ? '2020-01-01' : target)
+}
+function cycleWeek() {
+  const weekday = (new Date(ringDate).getUTCDay() + 6) % 7
+  const monday = add(ringDate, -weekday)
+  const sunday = add(monday, 6)
+  const weekdays = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
+  return (
+    '<section class="cycleWeek" aria-label="Calendário semanal"><div class="cycleWeekHeader">' +
+    `<button type="button" class="cycleWeekArrow" aria-label="Semana anterior" onclick="stepCycleWeek(-1)" ${monday < '2020-01-01' ? 'disabled' : ''}>‹</button>` +
+    '<div><b>' + dateShort(monday) + ' a ' + dateShort(sunday) + '</b>' +
+    '<div class="cycleWeekLinks">' + link('Hoje', 'selectCycleDate(today)') + link('Mês', 'changeView(2)') + '</div></div>' +
+    `<button type="button" class="cycleWeekArrow" aria-label="Próxima semana" onclick="stepCycleWeek(1)" ${sunday >= today ? 'disabled' : ''}>›</button>` +
+    '</div><div class="cycleWeekDays">' + weekdays.map((name, i) => {
+      const date = add(monday, i)
+      const label = Number(date.slice(-2)) + ' de ' + months[Number(date.slice(5, 7)) - 1] + ' de ' + date.slice(0, 4)
+      return '<div><small aria-hidden="true">' + name + '</small><button type="button" class="cycleWeekDay" aria-label="' + label +
+        '" aria-pressed="' + (date === ringDate) + '" ' +
+        (date === today ? 'aria-current="date" ' : '') +
+        (date > today || date < '2020-01-01' ? 'disabled ' : '') +
+        `onclick="selectCycleDate('${date}')"><span>` + Number(date.slice(-2)) + '</span></button></div>'
+    }).join('') + '</div></section>'
+  )
+}
+
+function cycleRhythm() {
+  const curves = [
+    ['Estrogênio', 'M0 123C42 122 69 113 95 88S131 28 155 33S185 105 220 107S281 99 360 82'],
+    ['Progesterona', 'M0 126C89 126 130 124 164 108S219 52 250 40S297 62 320 98S343 102 360 117'],
+    ['LH', 'M0 127C101 127 134 123 151 103S170 54 180 25S204 102 223 116S281 126 360 126'],
+  ]
+  return (
+    '<figure class="cycleRhythm"><figcaption><h2>Ritmo hormonal</h2><small>Modelo ilustrativo</small></figcaption>' +
+    '<svg class="cyclePlot" viewBox="0 0 360 132" aria-hidden="true">' +
+    '<defs>' + curves.map((_, i) => '<linearGradient id="cycleFill' + i +
+      '" x2="0" y2="1"><stop class="cycleInk' + i + '" stop-color="currentColor" stop-opacity=".49"/><stop offset="1" class="cycleInk' + i +
+      '" stop-color="currentColor" stop-opacity=".025"/></linearGradient>').join('') + '</defs>' +
+    '<path class="cycleGrid" d="M0 29H360M0 61H360M0 93H360M0 128H360"/>' +
+    curves.map(([, path], i) => '<path fill="url(#cycleFill' + i + ')" d="' + path + 'V132H0Z"/><path class="cycleInk' +
+      i + '" d="' + path + '" fill="none" stroke="currentColor" stroke-width="1.7" vector-effect="non-scaling-stroke"/>').join('') +
+    '</svg><ul class="cyclePlotLegend">' + curves.map(([label], i) =>
+      '<li class="cycleInk' + i + '"><i aria-hidden="true"></i><span>' + label + '</span></li>').join('') +
+    '</ul><p>Curvas educativas. Não representam medidas hormonais individuais.</p></figure>'
+  )
+}
+
+function cycleForecast() {
+  const predicted = canPredict() ? next() : ''
+  const remaining = predicted ? Math.round((Date.parse(predicted) - Date.parse(today)) / day) : null
+  const forecast = remaining == null || remaining < 0 ? pred() :
+    remaining === 0 ? 'Hoje' : remaining === 1 ? 'Em 1 dia' : 'Em ' + remaining + ' dias'
+  return '<div class="cycleForecast"><h2>Próxima menstruação estimada</h2><p>' + forecast + '</p>' +
+    (predicted && remaining >= 0 ? '<small>' + fmt(predicted) + '</small>' : '') + '</div>'
+}
+
 const methods = [
   'Não informado',
   'Nenhum',
@@ -1406,18 +1533,6 @@ function stageInfo(d) {
       ? Math.floor(n / 7) + ' semanas e ' + (n % 7) + ' dias'
       : n + ' dias após o parto'
 }
-function phaseHome() {
-  return card(
-    '<div class="row"><span class="icon">' +
-      ic([1, 5, 13, 9, 4][s.mode]) +
-      '</span><h2>' +
-      phaseTitles[s.mode] +
-      '</h2></div><p>' +
-      (stageInfo(today) === phaseTitles[s.mode] ? 'Registre como está se sentindo hoje.' : stageInfo(today)) +
-      '</p>' +
-      link('Abrir meu dia', 'go(1)'),
-  )
-}
 const diaryFields = [
   [],
   ['Enjoos', 'Movimentos percebidos', 'Dúvidas do pré-natal'],
@@ -1481,77 +1596,68 @@ function logPhase(x) {
   s.phaseLog[s.mode + ringDate] = x
   finish('Anotações salvas')
 }
-function daily() {
-  let k = canPredict() ? add(next(), -14) : today,
-    a = s.events.filter((e) => e.date === ringDate),
-    fertile = canPredict() && ['Não informado', 'Nenhum', 'Preservativo'].includes(s.method) && next() > today
+function symptomsForDay() {
+  const events = s.events.filter((e) => e.date === ringDate)
   return (
-    dayTitle() +
-    dayTabs() +
-    '<br><div class="grid"><div class="stack">' +
-    (predictions()
-      ? card(
-          (s.periods.length ? wheel() : '<p>Registre o primeiro dia de fluxo para abrir o círculo.</p>') +
-            btn('Registrar menstruação', 'period()', 'btn', 7),
-          'stack center',
-        ) +
-        card(
-          '<div class="row"><span class="icon">' +
-            ic(10) +
-            '</span><div><h3>Próxima menstruação</h3><p>' +
-            pred() +
-            '</p></div></div><div class="fire row"><span>🔥</span><div><b>Janela fértil estimada</b><p>' +
-            (fertile ? dateShort(add(k, -5)) + ' a ' + dateShort(add(k, 1)) : 'Previsão pausada') +
-            '</p></div></div><small>Estimativa de calendário. Não confirma ovulação nem indica dias seguros.</small>',
-        )
-      : lifePanel()) +
+    (events.map((e) =>
+      '<div class="stack mini">' + eventList([e]) + '<small>' +
+      esc([
+        e.flow !== 'Não informado' ? 'Fluxo ' + e.flow : '',
+        e.mood !== 'Não informado' ? e.mood : '',
+        e.text,
+        e.note,
+      ].filter(Boolean).join(' · ')) + '</small></div>',
+    ).join('') || '<p>Sem sintomas registrados nesta data.</p>') +
+    btn('Registrar sintomas', 'edit()', 'btn', 7)
+  )
+}
+function contraceptionCard() {
+  return card(
+    '<div class="between"><h3>Contracepção</h3>' + link('Editar método', 'method()') +
+    '</div><p>' + esc(s.method) + (s.since ? ' · desde ' + fmt(s.since) : '') +
+    '</p><small>Informação privada</small>',
+  )
+}
+function cycleToday() {
+  const estimate = canPredict() && ['Não informado', 'Nenhum', 'Preservativo'].includes(s.method) && next() > today
+    ? add(next(), -14) : ''
+  const start = estimate ? add(estimate, -5) : ''
+  const end = estimate ? add(estimate, 1) : ''
+  return '<div class="cycleToday"><h1>Meu ciclo</h1><div class="cycleSummary">' +
+    (s.periods.length ? wheel(start, end) :
+      '<div class="lunarEmpty cycleEmpty"><span class="lunarEmblem" aria-hidden="true">' + ic(9) +
+      '</span><h2>Seu círculo começa aqui</h2><p>Registre o primeiro dia de fluxo para abrir o círculo.</p>' +
+      btn('Registrar menstruação', 'period()', 'btn', 7) + '</div>') +
+    cycleForecast() + '</div><div class="cycleDetails">' + cycleWeek() + cycleRhythm() +
+    '<small class="cycleMoonNote">As luas são símbolos visuais. O anel acompanha os dias do seu ciclo.</small>' +
+    '<details class="cycleEstimate"><summary>Janela fértil estimada</summary><p>' +
+    (estimate ? dateShort(start) + ' a ' + dateShort(end) : 'Previsão pausada') +
+    '</p><small>Estimativa de calendário. Não confirma ovulação nem indica dias seguros.</small></details></div>' +
+    '<section class="cycleRecords" aria-labelledby="cycleRecordsTitle"><div class="between"><h2 id="cycleRecordsTitle">Registros de ' +
+    dateShort(ringDate) + '</h2>' + link('Histórico', 'openHistory()') + '</div>' +
+    contraceptionCard() +
+    (ringDate > today ? '<p>Data futura. Você poderá registrar sintomas e intimidade neste dia.</p>' :
+      intimacy(ringDate) + card('<h3>Sintomas do dia</h3>' + symptomsForDay())) +
+    '</section></div>'
+}
+function daily() {
+  if (predictions()) return cycleToday()
+  return (
+    dayTitle() + dayTabs() + '<br><div class="grid cycleLayout"><div class="stack">' + lifePanel() +
     '</div><div class="stack">' +
     card(
-      '<div class="between"><h2>' +
-        fmt(ringDate) +
-        '</h2>' +
-        '<div class="row wrap">' + link('Hoje', 'datePick(today)') + link('Sentimentos', 'Feelings.panel()') + '</div>' +
-        '</div>' + field('Escolher dia', 'journalDate', ringDate, 'date', 'min="2020-01-01" max="' + today + '" onchange="if(this.value&&this.validity.valid)datePick(this.value)"') +
-        (ringDate > today
-          ? '<p>Data futura. Você poderá registrar sintomas neste dia.</p>'
-          : '<h3>Sintomas do dia</h3>' +
-            (a
-              .map(
-                (e) =>
-                  '<div class="stack mini">' +
-                  eventList([e]) +
-                  '<small>' +
-                  esc(
-                    [
-                      e.flow !== 'Não informado' ? 'Fluxo ' + e.flow : '',
-                      e.mood !== 'Não informado' ? e.mood : '',
-                      e.text,
-                      e.note,
-                    ]
-                      .filter(Boolean)
-                      .join(' · '),
-                  ) +
-                  '</small></div>',
-              )
-              .join('') || '<p>Sem sintomas registrados nesta data.</p>') +
-            btn('Registrar sintomas', 'edit()', 'btn', 7) +
-            intimacy(ringDate)),
-    ) +
-    card(
-      '<div class="between"><h3>Contracepção</h3>' +
-        link('Editar método', 'method()') +
-        '</div><p>' +
-        s.method +
-        (s.since ? ' · desde ' + fmt(s.since) : '') +
-        '</p><small>Informação privada</small>',
-    ) +
-    '</div></div>'
+      '<div class="between"><h2>' + fmt(ringDate) + '</h2>' +
+      '<div class="row wrap">' + link('Hoje', 'datePick(today)') + link('Sentimentos', 'Feelings.panel()') + '</div>' +
+      '</div>' + field('Escolher dia', 'journalDate', ringDate, 'date', 'min="2020-01-01" max="' + today + '" onchange="if(this.value&&this.validity.valid)datePick(this.value)"') +
+      (ringDate > today ? '<p>Data futura. Você poderá registrar sintomas neste dia.</p>' :
+        '<h3>Sintomas do dia</h3>' + symptomsForDay() + intimacy(ringDate)),
+    ) + contraceptionCard() + '</div></div>'
   )
 }
 function personalFields(user) {
   return card(
     '<div class="row">' +
-      '<img class="photo" width="80" height="80" style="width:80px;height:80px" src="' +
+      '<img class="photo exProfilePhoto" width="80" height="80" src="' +
       esc(user.photo || (page === 8 ? 'alex.webp' : 'avatar.webp')) +
       '" alt="Foto de perfil">' +
       '<div><h2>' +
@@ -1570,20 +1676,20 @@ function personalFields(user) {
 function settings() {
   pendingPhoto = s.photo
   return (
-    title('Perfil e configurações', 'Do seu jeito', btn('Voltar ao início', 'go(0)', 'pill')) +
+    title('Perfil e configurações', '', btn('Voltar ao início', 'go(0)', 'pill')) +
     '<form class="stack exSettings" id="prefs" onsubmit="event.preventDefault();if(storeProfile())go(0)">' +
-    Experience.profile() + '<div class="grid"><div class="stack">' +
+    Experience.profile() + '<div class="grid exSettingsColumns"><div class="stack">' +
     personalFields(s) +
     card(
       '<h2>Privacidade e permissões</h2>' +
-        check('Autorizar contagem agregada por cidade e mês no HERA Insights', 'insights', s.insights) +
+        check('Autorizar contagem agregada por cidade e mês', 'insights', s.insights) +
         btn('Contribuir para a saúde pública', 'publicHealthConsent()', 'pill', 5) +
         link('Segurança e acesso', 'securityPanel()') +
         link('Sair', 'leave()'),
     ) +
     '</div><div class="stack">' +
     card(
-      '<h2>Minha fase</h2><p>Escolha o nome e o conteúdo da segunda aba.</p>' +
+      '<h2>Minha fase</h2>' +
         tabs(phases, s.mode, 'switchMode') +
         '<small>Os registros permanecem ao mudar de fase. As previsões menstruais aparecem apenas em Ciclo.</small>',
     ) +
@@ -1771,38 +1877,33 @@ function alexGifts() {
 
 function home() {
   const experience = Experience.current()
-  const cycle = predictions()
+  const hasCycle = predictions() && s.periods.length > 0
+  const stage = stageInfo(today)
+  const hasStage = stage !== phaseTitles[s.mode]
+  const phaseCard = hasCycle || hasStage
     ? card(
-        (s.periods.length ? dial() : '<div class="dial" aria-hidden="true"><div>' + ic(1) + '</div></div>') +
-          '<div class="stack"><h2>Meu ciclo</h2><small>Próxima menstruação</small><h3>' +
-          pred() +
-          '</h3>' +
-          link('Ver meu ciclo', 'go(1)') +
-          '</div>',
-        'row cycle',
+        '<div class="stack"><h3>' + esc(hasCycle ? 'Meu ciclo' : phaseTitles[s.mode]) + '</h3>' +
+          (hasCycle && canPredict() ? '<p>' + pred() + '</p>' : hasStage ? '<p>' + esc(stage) + '</p>' : '') +
+          link(hasCycle ? 'Ver meu ciclo' : 'Abrir meu dia', 'go(1)') + '</div>' +
+          (hasCycle ? dial() : ''),
+        'homeCycle',
       )
-    : phaseHome()
+    : ''
   return (
-    title(greeting() + ', ' + esc(s.nick) + '!', fmt(today) + ' · Diário pessoal') +
     '<div class="stack home home14">' +
-    Net.homeBox() +
+    '<div class="homeTop"><div class="homeGreeting"><time datetime="' + today + '">' +
+    new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full', timeZone: zone }).format(new Date(today + 'T12:00:00Z')) +
+    '</time><h1>' + greeting() + ', <em>' + esc(s.nick) + '!</em></h1></div>' +
+    Net.homeBox() + '</div>' +
+    '<div class="homeLead">' + homeJourney() +
     (experience.showFeelings ? Feelings.quick() : '') +
-    (experience.showHealth ? devicesView('home') : '') +
-    cycle +
-    '<div class="row wrap">' +
-    btn('Registrar', 'Experience.registerPanel()', 'btn', 7) +
-    btn('Personalizar meu início', 'Experience.customizeHome()', 'pill', 6) +
     '</div>' +
-    '<details class="card home14-more"><summary>Mais recursos</summary><div class="stack">' +
-    quickLinks() +
-    careTop('') +
-    visionChart() +
-    careChart() +
-    reminderPanel() +
-    card('<h2>Últimos registros</h2>' + eventList([...s.events].sort(sortDate).slice(0, 3))) +
-    supportHome() +
-    '<details class="devicesPane"><summary>Medições anteriores e exames</summary>' + readings() +
-    btn('Ver dispositivos', 'go(3)', 'pill') + '</details></div></details></div>'
+    (experience.showHealth
+      ? '<section class="homeHealth" aria-labelledby="homeHealthTitle"><h2 id="homeHealthTitle">Minha saúde</h2><div class="homeHealthCards">' +
+        phaseCard + devicesView('home', phaseCard ? 2 : 3) + '</div></section>'
+      : '') +
+    quickLinks(experience) +
+    '</div>'
   )
 }
 function readings() {
@@ -1847,7 +1948,7 @@ function readings() {
             '<div class="stack line"><b>' +
             esc(e.name) +
             ' · ' +
-            esc(e.value + ' ' + e.unit) +
+            esc(e.value + '\u00a0' + e.unit) +
             '</b><small>' +
             esc(e.source) +
             ' · ' +

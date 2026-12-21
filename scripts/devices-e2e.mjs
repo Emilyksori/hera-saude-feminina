@@ -91,7 +91,7 @@ const click = (op, id) =>
     .click()
 const open = async () => {
   await p.evaluate(() => go(3))
-  await p.locator('.dvHero').waitFor()
+  await p.locator('.dvOverview').waitFor()
 }
 const snap = (name, full = true) => capture(p, name, full)
 const read = async () => (await p.context().request.get(origin + '/api/devices')).json()
@@ -210,6 +210,8 @@ try {
   await p.locator('#dv-home').waitFor()
   await open()
   assert.equal((await read()).rows.length, 0)
+  await p.getByText('Você ainda não cadastrou aparelhos.').waitFor()
+  assert.equal(await p.locator('.dvOverview .dvDataChart').count(), 0)
   await snap('inicio-vazio')
   await click('tab', 1)
   await p.locator('.dvMini').first().waitFor()
@@ -257,6 +259,18 @@ try {
   await open()
   await p.waitForTimeout(3100)
   await fit()
+  await p.locator('.dvOwnedItem').getByText('Cadastrado', { exact: true }).waitFor()
+  await click('metric', 'pressure')
+  await p.locator('.dvAnalysis .dvPressureStem').waitFor({ state: 'attached' })
+  await p.locator('.dvAnalysis').getByText('Sistólica', { exact: true }).waitFor()
+  await p.locator('[name=dvPeriod]').selectOption('1')
+  await p
+    .locator('.dvAnalysis svg text')
+    .filter({ hasText: /^00:00$/ })
+    .waitFor()
+  await p.locator('[name=dvPeriod]').selectOption('7')
+  assert.equal(await p.locator('[name=dvPeriod]').inputValue(), '7')
+  await p.locator('.dvAnalysis .dvSecondaryMark').waitFor()
   await snap('equipamento')
   await click('pdf')
   await p.locator('#dv-passport summary').click()
@@ -306,6 +320,9 @@ try {
   await p.keyboard.press('Escape')
   await p.evaluate(() => go(0))
   await p.locator('#dv-home .dvMini').first().waitFor()
+  assert.equal(await p.locator('#dv-home .dvMini img').count(), 0)
+  assert.equal(await p.locator('#dv-home .dvDataChart').count(), 0)
+  assert.ok((await p.locator('#dv-home .dvMetric').count()) <= 3)
   await snap('inicio')
   await p.locator('#dv-home').screenshot({ path: dir + '/indicadores.png' })
   await click('panel')
@@ -314,6 +331,8 @@ try {
   assert.ok(!(await read()).order.includes('weight'))
   await snap('painel')
   await open()
+  await click('metric', 'pressure')
+  await p.locator('#dv-center .dvDataChart[data-metric=pressure] .dvSecondaryMark').first().waitFor()
   await click('lab')
   await button(p, 'Iniciar')
   await p.waitForTimeout(4200)
@@ -322,6 +341,48 @@ try {
   await button(p, 'Limpar sessão')
   assert.equal((await read()).rows.length, 16)
   report('05 · gráfico, painel persistido e simulação sem escrita clínica')
+  await p.clock.install()
+  await open()
+  await click('metric', 'pressure')
+  const { version, today } = await read()
+  await Promise.all([
+    p.waitForResponse((response) => {
+      const url = new URL(response.url())
+      return (
+        url.pathname === '/api/devices' &&
+        url.searchParams.get('indicator') === 'pressure' &&
+        url.searchParams.get('from') === today &&
+        url.searchParams.get('to') === today
+      )
+    }),
+    p.locator('[name=dvPeriod]').selectOption('1'),
+  ])
+  const recorded = await p.request.post(origin + '/api/devices', {
+    headers,
+    data: {
+      version,
+      key: randomUUID(),
+      action: {
+        op: 'record',
+        reviewed: true,
+        rows: [
+          {
+            indicator: 'pressure',
+            value: '124',
+            second: '81',
+            unit: 'mmHg',
+            origin: 'Manual',
+            measured: new Date().toISOString(),
+          },
+        ],
+      },
+    },
+  })
+  assert.equal(recorded.status(), 200)
+  await p.clock.fastForward(31000)
+  await p.locator('.dvAnalysis .dvMetricValue').getByText('124/81', { exact: true }).waitFor()
+  report('05B · gráfico de hoje atualiza com leitura salva fora da tela')
+
   const second = await login('Lua', 'USER')
   assert.equal((await (await second.context().request.get(origin + '/api/devices')).json()).rows.length, 0)
   report('06 · segunda conta sem leituras da primeira')

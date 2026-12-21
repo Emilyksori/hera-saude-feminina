@@ -228,7 +228,7 @@ function validate(d: z.infer<typeof entry>, old?: Entry) {
     invalid('Confira a data da entrega.')
   if (!d.company && !d.city) invalid('Informe o município.')
   if (d.category === 'Medicamentos') {
-    if (!d.expiry || d.expiry < d.date || d.expiry < today() || !d.reviewed)
+    if (!d.expiry || d.expiry < d.date || (d.status !== 'Declarada' && d.expiry < today()) || !d.reviewed)
       invalid('Confira a validade e as regras da instituição. Para vencidos, consulte o descarte.')
     if (d.destination && (!/^sorocaba( ?[-/] ?sp)?$/i.test(d.city) || d.destination !== 'Vital Brazil'))
       invalid()

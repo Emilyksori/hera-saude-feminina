@@ -242,19 +242,16 @@ try {
   const tab = (name) => button(nav, name)
   await expect(nav.getByRole('button')).toHaveText(['Início', 'Ciclo', 'SUS', 'Exames', 'Bloom'])
   await expect(tab('Início')).toHaveAttribute('aria-current', 'page')
-  await expect(owner.locator('.home .top').getByRole('heading', { level: 2 })).toHaveText([
-    'Passaporte de saúde',
-    'Meu ciclo',
+  await expect(owner.locator('.homeLead').getByRole('heading', { level: 2 })).toHaveText([
+    'Jornada SUS',
+    'Como você está hoje?',
   ])
-  await expect(owner.locator('.home .shortcuts button')).toHaveText([
-    'Encontrar unidade',
+  await expect(owner.locator('.homeActions .shortcuts button')).toHaveText([
+    'Registrar',
     'Dispositivos',
     'Diário',
-    'Meus registros',
-    'Rede de apoio',
-    'Perfil',
   ])
-  await expect(owner.locator('#dv-home')).toContainText('Meus indicadores')
+  await expect(owner.locator('.homeHealth')).toContainText('Minha saúde')
   await expect(button(owner, 'Preciso de ajuda')).toBeVisible()
   await capture(owner, 'titular-desktop-cereja')
   await button(owner, 'Apoio').click()
@@ -263,8 +260,8 @@ try {
   await owner.locator('.exAccountPanel').getByRole('button', { name: 'Configurações', exact: true }).click()
   await expect(owner.getByRole('heading', { name: 'Perfil e configurações' })).toBeVisible()
   await saving(owner, () => button(owner, 'Gestação').click())
-  await expect(nav.getByRole('button')).toHaveText(['Início', 'Gestação', 'SUS', 'Exames', 'Bloom'])
-  await saving(owner, () => button(owner, 'Ciclo').click())
+  await expect(nav.getByRole('button')).toHaveText(['Início', 'Ciclo', 'SUS', 'Exames', 'Bloom'])
+  await saving(owner, () => button(owner.locator('#prefs'), 'Ciclo').click())
   await tab('Ciclo').click()
   await expect(tab('Ciclo')).toHaveAttribute('aria-current', 'page')
   await expect(owner.getByRole('heading', { name: 'Meu ciclo', exact: true })).toBeVisible()
@@ -293,8 +290,9 @@ try {
   await expect(owner.locator('main')).toHaveAttribute('aria-busy', 'false')
   await owner.getByRole('navigation').getByRole('button', { name: 'Início', exact: true }).click()
 
-  await tab('Ciclo').click()
-  await button(owner, 'Sentimentos').click()
+  await tab('Início').click()
+  await button(owner, 'Registrar').click()
+  await button(owner.getByRole('dialog'), 'Sentimento').click()
   await expect(owner.locator('#faces svg')).toHaveCount(3)
   await expect(owner.locator('#faces .center')).toContainText('Feliz')
   for (let i = 1; i <= 10; i++) {
@@ -343,14 +341,16 @@ try {
   await owner.locator('#feelForm input[name=other]').fill('Teste sintético')
   await saving(owner, () => button(owner, 'Confirmar registro').click())
   await owner.reload()
-  await tab('Ciclo').click()
-  await button(owner, 'Sentimentos').click()
+  await tab('Início').click()
+  await button(owner, 'Registrar').click()
+  await button(owner.getByRole('dialog'), 'Sentimento').click()
   await button(owner, 'Histórico emocional').click()
   await expect(owner.getByRole('dialog')).toContainText('Feliz, Triste, Teste sintético')
   await owner.keyboard.press('Escape')
 
   await tab('Início').click()
-  await button(owner, 'Registrar sintomas').click()
+  await button(owner, 'Registrar').click()
+  await button(owner.getByRole('dialog'), 'Sintoma').click()
   await owner.locator('dialog [name=pain]').fill('0')
   await owner.locator('.bodyMap summary').click()
   await owner.locator('.bodyDot[data-region=abdomen]').click()
@@ -414,7 +414,7 @@ try {
     go(10)
     go(0)
   })
-  await expect(owner.locator('.home .passport')).toBeVisible()
+  await expect(owner.locator('.homeSus')).toBeVisible()
   await expect(owner.locator('main')).toHaveAttribute('aria-busy', 'false')
   await owner.setViewportSize({ width: 390, height: 850 })
   await button(owner, 'Registrar').click()
@@ -467,12 +467,12 @@ try {
   await owner.keyboard.press('Escape')
   await tab('Início').click()
   await button(owner, 'Personalizar meu início').click()
-  await button(owner, 'Subir Meus registros').click()
+  await button(owner, 'Subir Diário').click()
   await owner.locator('dialog [name=showHealth]').uncheck()
   await owner.locator('dialog [name=showFeelings]').uncheck()
   await saving(owner, () => button(owner, 'Salvar organização').click())
   await owner.reload()
-  await expect(owner.locator('.shortcut').nth(2)).toHaveText('Meus registros')
+  await expect(owner.locator('.homeActions .shortcut').nth(1)).toHaveText('Diário')
   await expect(owner.locator('#dv-home')).toHaveCount(0)
   await expect(owner.locator('.exFeelingQuick')).toHaveCount(0)
   await button(owner, 'Personalizar meu início').click()
@@ -495,7 +495,7 @@ try {
   await button(owner, 'Configurações').click()
   await capture(owner, 'perfil-390')
   await button(owner, 'Aparência e temas').click()
-  await expect(owner.locator('dialog [name=palette]')).toHaveCount(12)
+  await expect(owner.locator('dialog [name=palette]')).toHaveCount(6)
   const accessDetails = owner.locator('dialog details').filter({ hasText: 'Acessibilidade e modo' }).first()
   await accessDetails.locator('summary').click()
   await expect(accessDetails).toHaveAttribute('open', '')
@@ -507,53 +507,50 @@ try {
   await tab('Início').click()
   await owner.evaluate(() => Experience.personalize('colors'))
   await owner.setViewportSize({ width: 390, height: 850 })
-  for (const light of ['light', 'dark']) {
-    for (let i = 0; i < 12; i++) {
-      await owner.locator('dialog [name=palette][value="' + i + '"]').check()
-      await owner.locator('dialog [name=appearance]').selectOption(light)
-      await noOverflow(owner, 'Preferências ' + i + ' ' + light)
-      const contrast = await owner.evaluate(() => {
-        const color = (el, property) => {
-          const canvas = document.createElement('canvas')
-          canvas.width = canvas.height = 1
-          const ctx = canvas.getContext('2d')
-          const surfaces = [el]
-          while (property === 'backgroundColor' && surfaces[0].parentElement)
-            surfaces.unshift(surfaces[0].parentElement)
-          for (const surface of surfaces) {
-            ctx.fillStyle = getComputedStyle(surface)[property]
-            ctx.fillRect(0, 0, 1, 1)
-          }
-          return [...ctx.getImageData(0, 0, 1, 1).data]
-            .slice(0, 3)
-            .map((v) => v / 255)
-            .map(
-              (v, n) =>
-                (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][n],
-            )
-            .reduce((a, b) => a + b)
+  for (let i = 12; i <= 17; i++) {
+    await owner.locator('dialog [name=palette][value="' + i + '"]').check()
+    await noOverflow(owner, 'Preferências ' + i)
+    const contrast = await owner.evaluate(() => {
+      const color = (el, property) => {
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = 1
+        const ctx = canvas.getContext('2d')
+        const surfaces = [el]
+        while (property === 'backgroundColor' && surfaces[0].parentElement)
+          surfaces.unshift(surfaces[0].parentElement)
+        for (const surface of surfaces) {
+          ctx.fillStyle = getComputedStyle(surface)[property]
+          ctx.fillRect(0, 0, 1, 1)
         }
-        return [
-          '.home .passport',
-          '.home .cycle',
-          '.home .shortcut',
-          '.home .passport .btn',
-          'body > header',
-          '.exNavItem[aria-current]',
-        ].map((selector) => {
-          const el = document.querySelector(selector)
-          const values = [color(el, 'color'), color(el, 'backgroundColor')].sort((a, b) => b - a)
-          return [selector, (values[0] + 0.05) / (values[1] + 0.05)]
-        })
+        return [...ctx.getImageData(0, 0, 1, 1).data]
+          .slice(0, 3)
+          .map((v) => v / 255)
+          .map(
+            (v, n) =>
+              (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][n],
+          )
+          .reduce((a, b) => a + b)
+      }
+      return [
+        '.homeSus',
+        '.home .exEmotion',
+        '.home .shortcut',
+        '.homeSus .btn',
+        'body > header',
+        '.exNavItem[aria-current]',
+      ].map((selector) => {
+        const el = document.querySelector(selector)
+        const values = [color(el, 'color'), color(el, 'backgroundColor')].sort((a, b) => b - a)
+        return [selector, (values[0] + 0.05) / (values[1] + 0.05)]
       })
-      for (const [selector, ratio] of contrast)
-        assert.ok(ratio >= 4.5, selector + ' ' + i + ' ' + light + ' ' + ratio.toFixed(2))
-    }
+    })
+    for (const [selector, ratio] of contrast)
+      assert.ok(ratio >= 4.5, selector + ' ' + i + ' ' + ratio.toFixed(2))
   }
   await owner.getByText('Acessibilidade e modo', { exact: true }).click()
   await owner.locator('dialog [name=experienceMode][value="1"]').check()
   await saving(owner, () => button(owner, 'Salvar preferências').click())
-  await expect(owner.locator('.home .top')).toBeVisible()
+  await expect(owner.locator('.homeLead')).toBeVisible()
   await expect(owner.locator('body')).toHaveAttribute('data-ease', 'essential')
   await expect(owner.locator('body')).toHaveAttribute('data-motion', 'off')
   await noOverflow(owner, 'Essencial 390')
@@ -566,12 +563,12 @@ try {
     go(0)
   })
   await noOverflow(owner, 'Essencial com tamanho extra grande a 320 px')
-  await expect(owner.locator('.exEssentialActions button')).toHaveCount(4)
-  await button(owner, 'Registrar sentimento').click()
+  await expect(owner.locator('.homeActions button').first()).toBeVisible()
+  await button(owner, 'Ver todos').click()
   await expect(owner.getByRole('dialog')).toBeVisible()
   await expect.poll(() => entrance(owner.locator('dialog > .stack'))).toBe(false)
   await owner.keyboard.press('Escape')
-  console.log('80 combinações de tela e largura e 24 variantes de contraste aprovadas.')
+  console.log('80 combinações de tela e largura e seis paletas com contraste aprovadas.')
 
   const companion = await openAccount('COMPANION', 1440)
   const companionNav = companion.getByRole('navigation', { name: 'Acompanhante' })

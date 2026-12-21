@@ -64,6 +64,46 @@ afterEach(() => {
   cy.request('/api/health/db').its('body.test').should('eq', true)
   request('account', { password: credentials.password }, 'DELETE')
 })
+it('Recolhe registros antigos e detalhes longos sem limitar a busca', () => {
+  const id = crypto.randomUUID()
+  const text = 'Texto fictício para conferir a expansão do laudo.\n'.repeat(12).trim()
+  const docs = Array.from({ length: 6 }, (_, i) => ({
+    id: crypto.randomUUID(),
+    date: '2025-12-0' + (i + 1),
+    category: 'Exame',
+    name: 'Documento sintético ' + (i + 1),
+    text: 'Documento fictício',
+  }))
+  const date = '2025-12-07'
+  docs.push({ id, date, category: 'Exame', name: 'Laudo extenso', text, structured: true })
+  const exams = [1, 2, 3, 4].map((i) => ({
+    documentId: id, date, name: 'Resultado sintético ' + i, origin: 'manual', value: '1', unit: 'mg/dL', ref: '',
+  }))
+  cy.request('/api/state').then(({ body: { userId, revision } }) =>
+    request('state', { userId, revision, docs, exams, visionReviewed: true }, 'PATCH'),
+  )
+  cy.reload()
+  cy.get('header nav').contains('button', /^Exames$/).click()
+  cy.get('.exTimelineFilters').contains('button', /^Documentos$/).click()
+  cy.get('.exTimelineOlder').should('not.have.attr', 'open')
+  cy.get('.exTimelineOlder summary').click()
+  cy.get('.exTimelineOlder').should('have.attr', 'open')
+  cy.get('.exTimelineOlder').contains('button', 'Documento sintético 1').should('be.visible')
+  cy.get('.exTimelineOlder summary').click()
+  cy.get('.exTimeline input[type=search]').type('Documento sintético 1')
+  cy.get('.exTimelineOlder').should('have.attr', 'open')
+  cy.get('.exTimelineOlder').contains('button', 'Documento sintético 1').should('be.visible')
+  cy.get('.exTimeline input[type=search]').clear()
+  cy.get('.exTimelineOlder').should('not.have.attr', 'open')
+  cy.get('.exTimeline').contains('button', 'Laudo extenso').click()
+  cy.get('dialog').contains('summary', 'Resultados vinculados').parent().should('not.have.attr', 'open')
+  cy.get('dialog').contains('summary', 'Resultados vinculados').click()
+  cy.get('dialog').contains('button', 'Resultado sintético 4').should('be.visible')
+  cy.get('dialog').contains('summary', 'Texto do documento').parent().should('not.have.attr', 'open')
+  cy.get('dialog').contains('summary', 'Texto do documento').click()
+  cy.get('dialog').contains('summary', 'Texto do documento').parent().should('have.attr', 'open')
+  cy.get('dialog .vOriginal').scrollIntoView().should('be.visible').and('contain', 'Texto fictício')
+})
 it('Vision PDF textual, revisão, persistência, gráficos e passaporte seletivo', () => {
   cy.readFile('qa/fixtures/laudo.txt').then((t) => {
     const contents = reportPDF([t, 'Resultados atuais\nGlicose 82 mg/dL\nLDL 77 mg/dL'])
@@ -87,7 +127,7 @@ it('Vision PDF textual, revisão, persistência, gráficos e passaporte seletivo
   row(8).find('[name=value]').type('4,23')
   row(8).find('[name=unit]').type('mmol/L')
   row(8).should('contain', 'Possível duplicidade')
-  row(8).find('[name=examDate]').type('2025-12-09')
+  row(8).find('[data-date-display=examDate]').clear().type('09/12/2025')
   row(8).should('not.contain', 'Possível duplicidade')
   row(8).find('[name=value]').clear().type('3,93')
   fits()

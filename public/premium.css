@@ -1,0 +1,774 @@
+@font-face {
+  font-family: Manrope;
+  src: url('manrope-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Sora;
+  src: url('sora-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('cormorant-garamond-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Raw palette tokens are shared by the page and the theme previews. */
+:root,
+[data-hera-theme='12'] {
+  --hera-bg: #101012;
+  --hera-surface: #202024;
+  --hera-primary: #c4b1fa;
+  --hera-secondary: #d5e9bc;
+  --hera-ink: #eeeaf5;
+  --hera-on-primary: #101012;
+}
+[data-hera-theme='13'] {
+  --hera-bg: #180e19;
+  --hera-surface: #322033;
+  --hera-primary: #f09abf;
+  --hera-secondary: #c8a0e9;
+  --hera-ink: #f9e8f0;
+  --hera-on-primary: #180e19;
+}
+[data-hera-theme='14'] {
+  --hera-bg: #0d1b1c;
+  --hera-surface: #203334;
+  --hera-primary: #bce7cb;
+  --hera-secondary: #f3cb88;
+  --hera-ink: #e5f2ee;
+  --hera-on-primary: #0d1b1c;
+}
+[data-hera-theme='15'] {
+  --hera-bg: #f6f2e9;
+  --hera-surface: #fff;
+  --hera-primary: #ae4869;
+  --hera-secondary: #e6bdce;
+  --hera-ink: #35242c;
+  --hera-on-primary: #fff;
+}
+[data-hera-theme='16'] {
+  --hera-bg: #f0edf8;
+  --hera-surface: #fff;
+  --hera-primary: #7250c5;
+  --hera-secondary: #d8c8f2;
+  --hera-ink: #302343;
+  --hera-on-primary: #fff;
+}
+[data-hera-theme='17'] {
+  --hera-bg: #f8eee4;
+  --hera-surface: #fffaf4;
+  --hera-primary: #ab5438;
+  --hera-secondary: #e7b69b;
+  --hera-ink: #463026;
+  --hera-on-primary: #fff;
+}
+
+:root {
+  --color-background: var(--hera-bg);
+  --color-text: var(--hera-ink);
+  --font-ui: Manrope, system-ui, sans-serif;
+  --font-display: Sora, var(--font-ui);
+  --font-editorial: 'Cormorant Garamond', Georgia, serif;
+  --radius-sm: 12px;
+  --radius: 20px;
+}
+
+body[data-hera-theme] {
+  --color-background: var(--hera-bg);
+  --color-surface: var(--hera-surface);
+  --color-primary: var(--hera-primary);
+  --color-on-primary: var(--hera-on-primary);
+  --color-secondary: var(--hera-secondary);
+  --color-text: var(--hera-ink);
+  --color-focus: var(--hera-primary);
+  --color-border: color-mix(in srgb, var(--ink) 20%, var(--color-surface));
+  --color-surface-tint: color-mix(in srgb, var(--a) 8%, var(--color-surface));
+  --paint0: var(--hera-bg);
+  --paint1: var(--hera-surface);
+  --paint2: var(--hera-primary);
+  --paint3: var(--hera-secondary);
+  --paint4: var(--hera-ink);
+  --chart-alt: var(--chart-secondary);
+  --control-border: color-mix(in srgb, var(--ink) 57%, var(--color-surface));
+}
+body[data-look='light'] { color-scheme: light; }
+body[data-look] {
+  --mut: color-mix(in srgb, var(--ink) 76%, var(--color-surface));
+  --strong-primary: color-mix(in srgb, var(--a) 70%, var(--ink));
+  --accent-wash: color-mix(in srgb, var(--a) 10%, var(--color-surface));
+  --care-wash: color-mix(in srgb, var(--color-secondary) 16%, var(--color-surface));
+  --chart-secondary: color-mix(in srgb, var(--color-secondary) 52%, var(--ink));
+  --title-size: clamp(2.05rem, 4.1vw, 3.65rem);
+  --shadow: none;
+  background: var(--color-background);
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+  accent-color: var(--a);
+  scrollbar-color: var(--mut) var(--color-background);
+}
+body[data-look] :is(h1, h2, h3, .hub strong, .dial strong, .susStats b, .bstats b, .insCards strong) {
+  font-family: var(--font-display);
+  letter-spacing: -.035em;
+}
+body[data-look] :is(h1, h2, h3) { font-weight: 650; }
+body[data-look] :is(button, input, textarea, select) { font-family: var(--font-ui); }
+body[data-look] select { appearance: auto; }
+body[data-look] input::placeholder,
+body[data-look] textarea::placeholder { color: var(--mut); opacity: 1; }
+body[data-look] ::selection { color: var(--color-on-primary); background: var(--a); }
+body[data-look] .card,
+body[data-look] dialog { border: 1px solid var(--line); }
+body[data-look] .btn:hover { background: var(--strong-primary); }
+body[data-look] :is(a, .link):hover { text-decoration: underline; }
+body[data-look] :is(.exSupport, .tag, .link) { color: var(--strong-primary); }
+body[data-look] .prototype {
+  background: var(--accent-wash);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+body:has(.exBoot) > .prototype { background: var(--hera-surface); color: var(--hera-ink); }
+body[data-look] > header {
+  background: var(--color-background);
+  border-color: var(--line);
+}
+body[data-look] header .brand {
+  color: var(--ink);
+  font: 750 clamp(1.5rem, 3vw, 2rem)/1 var(--font-display);
+  letter-spacing: -.04em;
+  gap: .5rem;
+}
+body[data-look] header .brand span span { color: var(--a); }
+body[data-look] header .brand svg { width: 1.55rem; height: 1.55rem; }
+body[data-look] main .heading { margin-block-end: clamp(.9rem, 3vw, 1.5rem); }
+body[data-look] main .heading > div { min-inline-size: 0; max-inline-size: 100%; }
+body[data-look] main .heading p:empty { display: none; }
+body[data-look] :is(.exWelcome, .exLogin) .exSheet { background: var(--color-surface); }
+body[data-look] .exAuth .exSheet h1 { font-family: var(--font-display); }
+body[data-look] .passport::before { display: none; }
+
+.premiumSwatches .exSample { background: var(--hera-bg); color: var(--hera-ink); }
+.premiumSwatches .exSample i { background: var(--hera-primary); }
+.premiumSwatches .exSample b:nth-of-type(1) { background: var(--hera-bg); }
+.premiumSwatches .exSample b:nth-of-type(2) { background: var(--hera-surface); }
+.premiumSwatches .exSample b:nth-of-type(3) { background: var(--hera-primary); }
+.premiumSwatches .exSample b:nth-of-type(4) { background: var(--hera-secondary); }
+.premiumSwatches .exSample b:nth-of-type(5) { background: var(--hera-ink); }
+.exInsightsLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+}
+.exInsightsLink svg { width: 1.15rem; height: 1.15rem; }
+
+/* The owner dock retains the same routes on both sides of the breakpoint. */
+body[data-look] header .exNav[aria-label='Principal'] {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: clamp(382px, 46vw, 460px);
+  gap: .25rem;
+  padding: .25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+.exNav[aria-label='Principal'] .exNavItem[aria-current] {
+  background: var(--accent-wash);
+  color: var(--strong-primary);
+}
+.exNav[aria-label='Principal'] .exNavItem { border-radius: 999px; }
+body[data-look] header .exNav[aria-label='Principal'] .exNavPrimary {
+  color: var(--color-on-primary);
+  background: var(--a);
+}
+@media (max-width: 830px) {
+  body[data-look] header .exNav[aria-label='Principal'] {
+    width: auto;
+    inset: auto max(.75rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
+    background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+    box-shadow: 0 10px 28px #0003;
+    gap: .1rem;
+    padding: .22rem .3rem;
+    backdrop-filter: blur(12px);
+  }
+  .exNav[aria-label='Principal']::before,
+  .exNav[aria-label='Principal'] .exNavItem::after { display: none; }
+  .exNav[aria-label='Principal'] .exNavItem {
+    gap: 3px;
+    justify-content: center;
+    padding: .23rem 1px;
+    font-size: clamp(.66rem, 2.75vw, .82rem);
+    min-height: max(48px, var(--touch));
+  }
+  .exNav[aria-label='Principal'] .exNavItem[aria-current] .exNavIcon { visibility: visible; }
+  body[data-look] header .exNav[aria-label='Principal'] .exNavItem[aria-current]:not(.exNavPrimary) {
+    color: var(--strong-primary);
+  }
+  body[data-look] header .exNav[aria-label='Principal'] .exNavPrimary {
+    justify-self: center;
+    align-self: center;
+    translate: 0 -.43rem;
+    min-width: 52px;
+    min-height: max(54px, var(--touch));
+    padding-inline: .5rem;
+    border: 2px solid var(--color-surface);
+    box-shadow: none;
+  }
+  body[data-look] .exNav[aria-label='Principal'] .exNavPrimary[aria-current] .exNavIcon {
+    box-shadow: 0 2px 0 var(--color-on-primary);
+  }
+  body[data-look] aside:not(:empty) { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+
+/* Início */
+.homeGreeting {
+  padding-block: clamp(.4rem, 2.6vw, 1.4rem) clamp(.25rem, 1.8vw, .9rem);
+}
+.homeGreeting time {
+  color: var(--mut);
+  font-size: .77rem;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+}
+body[data-look] .homeGreeting h1 { margin: .35rem 0 0; text-wrap: initial; }
+.homeGreeting em {
+  color: var(--a);
+  font: italic 500 1.2em/.9 var(--font-editorial);
+  letter-spacing: -.023em;
+}
+.homeLead, .homeHealth {
+  display: grid;
+  gap: .85rem;
+  min-width: 0;
+}
+body[data-look] .homeSus {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  background: var(--care-wash);
+}
+.homeSusText { position: relative; }
+body[data-look] .homeSusText { gap: .65rem; }
+body[data-look] .homeSus h2 { font-size: clamp(1.65rem, 4vw, 3rem); }
+.homeSus :is(h2, p), .homeCycle :is(h2, h3) { margin: 0; }
+#homeJourneyStatus { max-width: 46ch; }
+#homeJourneyStatus small { display: block; margin-top: .35rem; }
+.homeSusMotif {
+  position: absolute;
+  z-index: -1;
+  inset: .45rem .45rem auto auto;
+  width: clamp(6.5rem, 19vw, 14rem);
+  aspect-ratio: 1;
+  color: var(--chart-secondary);
+  opacity: .27;
+}
+.homeSusMotif span {
+  position: absolute;
+  inset: 12%;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  transform: rotate(-30deg) scaleX(.57);
+}
+.homeSusMotif span:nth-child(2) { transform: rotate(30deg) scaleX(.57); }
+.homeSusMotif span:nth-child(3) { transform: rotate(90deg) scaleX(.57); }
+.homeSusMotif svg { position: absolute; width: 22%; inset: 39%; }
+.homeSusActions { gap: .4rem .8rem; }
+.homeSusActions .link { color: var(--ink); }
+body[data-look] .homeCycle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  gap: .65rem;
+  background: var(--color-surface);
+}
+.homeCycle .stack { align-items: start; }
+body[data-look] .homeCycle .stack { gap: .45rem; }
+.homeCycle .link { justify-self: start; }
+.homeCycle .dial {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  width: clamp(64px, 18vw, 90px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--a);
+  background: radial-gradient(circle, var(--accent-wash) 0, transparent 65%);
+  box-shadow: none;
+}
+.homeCycle .dial::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border: 1px solid color-mix(in srgb, var(--a) 50%, transparent);
+  border-radius: 45% 55% 52% 48%;
+  transform: rotate(35deg);
+  background: none;
+  z-index: -1;
+}
+.homeCycle .dial i { background: var(--a); opacity: .58; }
+.homeCycle .dial .point { background: var(--color-secondary); border: 2px solid var(--a); opacity: 1; }
+.homeCycle .dial strong { color: var(--ink); font-size: clamp(.88rem, 3vw, 1.35rem); }
+.homeCycle .dial div { font-size: .72rem; }
+.homeHealthCards { display: grid; gap: .75rem; }
+.homeHealthCards .homeCycle { align-self: stretch; }
+.homeHealthCards #dv-home:not(:has(.dvMetricGrid)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 .9rem;
+}
+body[data-look] .homeMetricsSettings { justify-self: start; }
+.homeMeasurementsEmpty { color: var(--mut); }
+@media (min-width: 52rem) {
+  .homeHealthCards:has(.homeCycle):has(.dvMetric) {
+    grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+.homeHealth .dvMetric { width: 100%; }
+.homeHealth .dvMetricValue strong { font-size: clamp(1.25rem, 2.6vw, 1.85rem); }
+.homeActions { display: grid; gap: .65rem; }
+.homeActions .shortcuts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .5rem;
+}
+body[data-look] .homeActions .shortcut {
+  flex-direction: row;
+  justify-content: start;
+  text-align: start;
+  min-height: var(--touch);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: .55rem .75rem;
+}
+body[data-look] .homeActions .shortcut svg { color: var(--strong-primary); }
+.homeActions .homeLinks { gap: .25rem .9rem; }
+.homeTop { display: grid; gap: var(--space-2); }
+.home14 #networkHome { gap: .65rem; }
+.home14 .exFeelingQuick { align-content: center; }
+@media (min-width: 831px) {
+  body[data-look]:not(.manager) {
+    --content-width: 91rem;
+    --content-gutter: clamp(26px, 3.5vw, 42px);
+  }
+  body[data-look]:not(.manager) :is(main:not(:has(> :is(.exAuth, .exBoot))), main:has(> .home), header .exBar) {
+    width: min(100%, var(--content-width));
+    max-width: none;
+    padding-inline: var(--content-gutter);
+  }
+  body[data-look]:not(.manager) main { padding-bottom: var(--space-5); }
+  .homeTop:not(:has([data-attention])) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  body[data-look] .homeGreeting { padding-block: .5rem .2rem; }
+  body[data-look] .homeGreeting h1 { font-size: clamp(2.1rem, 4vw, 3.35rem); }
+  .homeLead:has(.exFeelingQuick) { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: var(--space-4); }
+  body[data-look] .homeSus { padding: clamp(1.25rem, 2.3vw, 2.15rem); }
+  .home14 .exFeelingQuick { padding: var(--space-3); border-block: 1px solid var(--line); }
+  .home14 .exFeelingQuick .between { justify-content: start; }
+}
+@media (max-width: 480px) {
+  body[data-look] .homeSusActions :is(.btn, .link) { font-size: .85rem; }
+  body[data-look] .homeSusActions .btn { padding-inline: .72rem; }
+}
+
+/* Ciclo */
+body[data-look][data-page='1'] main > .tabs {
+  padding: 3px;
+  border-radius: var(--radius-sm);
+}
+body[data-look][data-page='1'] main > .tabs button { border-radius: calc(var(--radius-sm) - 3px); }
+body[data-look][data-page='1'] main > .heading { gap: .5rem; }
+body[data-look][data-page='1'] main > .tabs + br { display: none; }
+.cycleLayout { margin-block-start: 1rem; }
+body[data-look] .cycleToday {
+  --moon-color: var(--a);
+  width: min(100%, 43rem);
+  margin-inline: auto;
+  display: grid;
+  gap: 1rem;
+}
+body[data-look] .cycleToday h1 {
+  margin: 0;
+  text-align: center;
+  font: 650 .79rem/1.4 var(--font-ui);
+  color: var(--mut);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+body[data-look] .cycleToday .lunarWheel {
+  width: min(100%, 18.3rem);
+  margin: -.25rem auto -.35rem;
+  isolation: isolate;
+  background: radial-gradient(circle at center, var(--accent-wash), transparent 70%);
+}
+body[data-look] .cycleToday .lunarWheel .hub {
+  inset: 17%;
+  gap: .15rem;
+  padding: 7%;
+  background: transparent;
+  text-align: center;
+}
+body[data-look] .cycleToday .hub strong {
+  font-size: clamp(3rem, 12vw, 4.75rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cycleSummary, .cycleDetails {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 1rem;
+}
+.cycleToday .hub > span { color: var(--mut); }
+body[data-look] .cycleToday .hub .link {
+  justify-self: center;
+  min-height: 44px;
+  margin-block-start: .3rem;
+  font-size: .85rem;
+}
+body[data-look] .cycleToday .pointDay {
+  display: grid;
+  place-items: center;
+  width: clamp(24px, 8.1%, 34px);
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.cycleMoon {
+  position: relative;
+  width: 66%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--moon-color);
+}
+.cycleToday .moonQuiet { --moon-color: color-mix(in srgb, var(--ink) 42%, var(--color-background)); }
+.cycleToday .moonCrescent { --moon-color: var(--ink); }
+.cycleToday .moonWaxing { --moon-color: color-mix(in srgb, var(--a) 54%, var(--chart-secondary)); }
+.cycleToday :is(.moonWaxing, .moonCrescent) .cycleMoon {
+  mask-image: radial-gradient(circle at 74% 29%, transparent 48%, #000 51%);
+}
+.cycleToday .lunarFlow .cycleMoon { box-shadow: 0 0 0 1px var(--a); }
+.cycleToday .lunarEstimate .cycleMoon { --moon-color: var(--chart-secondary); }
+.cycleToday .logged .cycleMoon::after {
+  content: '';
+  position: absolute;
+  width: .25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+  bottom: -.34rem;
+  left: calc(50% - .125rem);
+}
+body[data-look] .cycleToday .pointDay.logged::before { content: none; }
+body[data-look] .cycleToday .pointDay.picked {
+  scale: 1;
+  outline: 1.5px solid var(--a);
+  outline-offset: 1px;
+}
+.cycleToday :is(.pointDay[aria-current='date'], .pointDay.picked) .cycleMoon {
+  background: var(--color-secondary);
+  box-shadow: 0 0 0 1px var(--strong-primary);
+  mask-image: none;
+  width: 74%;
+}
+.cycleToday .pointDay em { color: var(--color-danger); text-shadow: none; font-size: .68rem; }
+.cycleForecast { text-align: center; }
+body[data-look] .cycleForecast h2 {
+  margin: 0 0 .2rem;
+  color: var(--mut);
+  font: 600 .87rem/1.4 var(--font-ui);
+  letter-spacing: 0;
+}
+body[data-look] .cycleForecast p {
+  margin: 0;
+  font: 650 clamp(1.2rem, 6vw, 2rem)/1.15 var(--font-display);
+  letter-spacing: -.035em;
+}
+.cycleWeek { display: grid; gap: .2rem; }
+.cycleWeekHeader {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  text-align: center;
+}
+.cycleWeekHeader b { font-size: .84rem; color: var(--mut); }
+.cycleWeekHeader > div { display: flex; justify-content: center; flex-wrap: wrap; align-items: baseline; gap: .1rem .65rem; }
+.cycleWeekLinks { display: flex; justify-content: center; gap: .6rem; }
+body[data-look] .cycleWeekLinks .link { min-height: 34px; font-size: .78rem; }
+.cycleWeekArrow { width: 44px; height: 44px; border-radius: 50%; color: var(--a); font-size: 1.45rem; }
+.cycleWeekArrow:hover:not(:disabled) { background: var(--accent-wash); }
+.cycleWeekDays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cycleWeekDays > div { text-align: center; }
+.cycleWeekDay {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 100%;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: .95rem;
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+body[data-look] .cycleWeekDays small { font-size: .67rem; }
+.cycleWeekDay > span { display: grid; place-items: center; min-width: 31px; min-height: 31px; border-radius: 50%; }
+.cycleWeekDay[aria-current='date'] > span { box-shadow: inset 0 0 0 1px var(--a); }
+.cycleWeekDay[aria-pressed='true'] > span { background: var(--a); color: var(--color-on-primary); font-weight: 750; }
+.cycleWeekDay:hover:not(:disabled) { background: var(--accent-wash); }
+.cycleRhythm { margin: .15rem 0 0; }
+.cycleRhythm figcaption { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; }
+.cycleRhythm figcaption h2 { margin: 0; }
+.cyclePlot { display: block; width: 100%; height: auto; }
+.cycleGrid { stroke: var(--line); fill: none; stroke-width: 1; }
+.cycleInk0 { color: var(--a); }
+.cycleInk1 { color: color-mix(in srgb, var(--color-warning) 60%, var(--chart-secondary)); }
+.cycleInk2 { color: var(--chart-secondary); }
+.cyclePlotLegend {
+  list-style: none;
+  padding: 0;
+  margin: .4rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .35rem .8rem;
+  font-size: .75rem;
+}
+.cyclePlotLegend li { display: flex; align-items: center; gap: .3rem; }
+.cyclePlotLegend i { display: block; width: .47rem; aspect-ratio: 1; border-radius: 50%; background: currentColor; }
+.cyclePlotLegend span { color: var(--ink); }
+body[data-look] .cycleRhythm p,
+body[data-look] .cycleMoonNote { margin: 0; font-size: .77rem; color: var(--mut); }
+.cycleEstimate { margin-top: -.5rem; }
+.cycleRecords { display: grid; gap: .65rem; }
+.cycleRecords h2, .cycleRecords h3 { margin: 0; }
+.cycleRecords > .soft { padding: .75rem 1rem; border-radius: var(--radius); }
+.lunarEmpty { display: grid; justify-items: center; gap: .55rem; }
+.lunarEmpty :is(h2, p) { margin: 0; text-align: center; }
+.cycleEmpty { padding-block: .8rem; }
+@media (min-width: 850px) {
+  body[data-look] .cycleToday {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(1rem, 2.4vw, 1.75rem);
+  }
+  body[data-look] .cycleToday h1 {
+    grid-column: 1 / -1;
+    text-align: left;
+    font: 650 clamp(1.8rem, 4vw, 2.85rem)/1.15 var(--font-display);
+    letter-spacing: -.04em;
+    text-transform: none;
+    color: var(--ink);
+  }
+  .cycleSummary, .cycleDetails {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    padding: clamp(1rem, 2vw, 1.6rem);
+  }
+  .cycleSummary { align-content: center; }
+  body[data-look] .cycleToday .lunarWheel { width: min(100%, 26rem); }
+  .cycleDetails .cycleRhythm { margin-block-start: .5rem; }
+  .cycleDetails .cycleEstimate { margin: 0; }
+  .cycleToday .cycleRecords {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
+  }
+  .cycleRecords > .between { grid-column: 1 / -1; }
+}
+
+/* Jornada e Vision */
+body[data-look] .susIntro { background: var(--care-wash); }
+body[data-look] .susMenu { gap: .4rem; }
+body[data-look] .susMenu .pill {
+  background: var(--color-surface);
+  border: 1px solid var(--line);
+}
+body[data-look] .susMenu .pill:hover { background: var(--accent-wash); }
+@media (max-width: 540px) {
+  body[data-look] .susMenu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body[data-look] .susMenu .pill { padding: .44rem .2rem; font-size: .76rem; overflow-wrap: normal; }
+  body[data-look] .susMenu .pill svg { display: none; }
+}
+body[data-look] #susContent .susLine::before { background: var(--line); }
+body[data-look] .susLine .icon { border-color: var(--line); color: var(--a); }
+body[data-look] progress { accent-color: var(--a); }
+body[data-look] .susPage progress::-webkit-progress-value { background: var(--a); }
+body[data-look] .loc [aria-pressed='true'] { color: var(--color-on-primary); }
+body[data-look] :is(.scannerCard, .exTimeline) { align-content: start; }
+body[data-look] .scannerCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(64px, 30%);
+  align-items: center;
+  gap: .5rem;
+  background: var(--accent-wash);
+}
+.scannerCard .stack { justify-items: start; }
+.scannerCard .stack :is(h2, p) { margin: 0; }
+.scannerArt {
+  display: grid;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  color: var(--a);
+}
+.scannerArt > span {
+  position: absolute;
+  inset: 10%;
+  border: 2px solid currentColor;
+  mask: conic-gradient(from 45deg at 20% 20%, transparent 90deg, #000 0) top left / 50% 50%,
+    conic-gradient(from 135deg at 80% 20%, transparent 90deg, #000 0) top right / 50% 50%,
+    conic-gradient(from 225deg at 80% 80%, transparent 90deg, #000 0) bottom right / 50% 50%,
+    conic-gradient(from 315deg at 20% 80%, transparent 90deg, #000 0) bottom left / 50% 50%;
+  mask-repeat: no-repeat;
+}
+.scannerArt svg {
+  width: 59%;
+  height: 67%;
+  fill: var(--color-surface);
+  transform: rotate(10deg);
+}
+.scannerArt::after {
+  content: '';
+  position: absolute;
+  inset: 52% 5% auto;
+  height: 1px;
+  background: currentColor;
+}
+body[data-look] .exTimelineItems .exTimelineEntry { border-color: var(--line); }
+body[data-look] .exTimelineEntry .icon { color: var(--strong-primary); }
+.examsLayout { align-items: start; }
+@media (min-width: 831px) {
+  .examsLayout > .exTimeline { grid-column: 2; grid-row: 1 / span 2; }
+}
+body[data-look] :is(.vResult, .vPages details, .vPlot, .devicesPane, .careLoading, .aiWorking) {
+  background: var(--accent-wash);
+  color: var(--ink);
+  border-color: var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not([data-motion='off']) .scannerCard:hover .scannerArt::after {
+    animation: scannerLight .65s var(--motion-ease-out) both;
+  }
+  @keyframes scannerLight {
+    from { transform: translateY(-18px); opacity: .45; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}
+
+/* Superfícies compartilhadas, com avisos e destaques de estado preservados. */
+body[data-look] :is(.phaseBanner, .love, .blush, .healthTile, .giftTile span, .giftTile, .shortcut, .glass, .plot, .dvMini, .unitMap) {
+  background: var(--color-surface);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+body[data-look] :is(.phaseBanner, .love, .healthTile) { background: var(--accent-wash); }
+body[data-look] :is(.phaseBanner:after, .love img) { mix-blend-mode: normal; }
+body[data-look] :is(.blush, .netRow, .dv) .btn { background: var(--a); color: var(--color-on-primary); }
+body[data-look] :is(.dvNav, .netTabs) .on { color: var(--color-on-primary); background: var(--a); }
+body[data-look] :is(.shortcut, .giftTile):hover { background: var(--accent-wash); }
+body[data-look] :is(.dv, .net, .bloom) :is(.pill, .active, .tag) { border-color: var(--line); }
+body[data-look] .vPlot svg,
+body[data-look] .dvChart { color: var(--a); }
+body[data-look] :is(.barbox i, .careTrack i) { background: var(--a); }
+body[data-look] .mapPin { border-color: var(--color-surface); color: var(--color-on-primary); }
+body[data-look] .exSettingsPreferences .exMenuItem:hover { background: var(--accent-wash); }
+body[data-look] :is(.scannerCard, .cycleToday, .exTimeline, .bloom) .link { color: var(--strong-primary); }
+
+/* Bloom usa o mesmo cenário vivo, com uma moldura editorial e tokens da conta. */
+body[data-look] #bloom {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  gap: clamp(.8rem, 2vw, 1.25rem);
+}
+body[data-look] .bloom :is(.btop em, .binfo h2) {
+  font: italic 500 clamp(1.75rem, 4.5vw, 3.25rem)/1 var(--font-editorial);
+  color: var(--a);
+}
+body[data-look] .bloom .btop h1 { font-size: clamp(1.8rem, 4vw, 3.15rem); }
+body[data-look] .bloom :is(.binfo, .bstats, .btoolbar, .beditor) { background: var(--care-wash); color: var(--ink); }
+body[data-look] .bloom :is(.btoolbar, .binfo) {
+  padding-inline: clamp(.55rem, 2.5vw, 1.5rem);
+}
+body[data-look] .bloom .bview { border-block: 1px solid var(--line); }
+body[data-look] .bloom :is(button, a):not(.active, .bprimary, .exDateGrid button) { color: var(--strong-primary); }
+body[data-look] .bloom :is(.btools button, .blight) {
+  background: var(--color-surface);
+  color: var(--ink);
+}
+body[data-look] .bloom :is(.bentry, .brow, .btoolbar) > button:not(.bprimary, .active):hover {
+  background: var(--accent-wash);
+}
+
+/* Observatório mantém a sua navegação e a escala própria de leitura dos dados. */
+body.manager[data-look] main { padding: 0; max-width: 1650px; }
+body.manager[data-look] header { background: var(--color-surface); }
+body.manager .insTop :is(span, a, button) { color: var(--ink); border-color: var(--line); }
+body.manager .insNotice { color: var(--ink); background: var(--care-wash); }
+body.manager #insMenu { background: var(--color-background); }
+body.manager #insMenu button { color: var(--ink); }
+body.manager #insMenu button:hover { background: var(--accent-wash); }
+body.manager #insMenu button[aria-current='true'] { background: var(--a); color: var(--color-on-primary); box-shadow: none; }
+body.manager :is(.insFilters, .insBar[open]) { background: var(--accent-wash); }
+body.manager :is(.insPanel, .insCards article, .insEmpty, .insMonthPanel) {
+  background: var(--color-surface);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+body.manager .insCards article:first-child { background: var(--a); color: var(--color-on-primary); }
+body.manager .insCards article:first-child:not(.insCatalog) small { color: var(--color-on-primary); }
+body.manager .insCards article.insCatalog { background: var(--care-wash); color: var(--ink); }
+body.manager #insBody :is(select, input, button, .insMonthPicker > summary) {
+  color: var(--ink);
+  background: var(--color-surface);
+  border: 1px solid var(--control-border);
+}
+body.manager #insBody :is(button, .insMonthPicker > summary):hover { background: var(--accent-wash); }
+body.manager #insBody .insMonthGrid button[aria-pressed='true'] {
+  color: var(--color-on-primary);
+  background: var(--a);
+  border-color: var(--a);
+}
+body.manager .insCards [role='tooltip'] {
+  background: var(--color-surface-elevated);
+  color: var(--ink);
+  border: 1px solid var(--control-border);
+}
+body.manager [data-menu][aria-expanded='true'] { background: var(--accent-wash); }
+body.manager #insBody .insHeading small,
+body.manager #insMap output { color: var(--ink); }
+body.manager .insMonthPicker[open] > summary { margin: 0; }
+body.manager .insMonthPanel { border-color: var(--control-border); box-shadow: var(--lift); }
+body.manager .insTrend i { background: var(--a); }
+body.manager .insTrend button:last-child i { background: var(--chart-secondary); }
+body.manager .insBar i { background: linear-gradient(to right, var(--a) var(--bar), var(--accent-wash) var(--bar)); }
+body.manager .insBar:nth-of-type(even) i { background: linear-gradient(to right, var(--chart-secondary) var(--bar), var(--care-wash) var(--bar)); }
+body.manager #insMap path { stroke: var(--color-surface); }
+body.manager [data-map-level='insuficiente'] { --map-fill: #949197; }
+body.manager [data-map-level='0'] { --map-fill: color-mix(in srgb, var(--a) 16%, var(--color-surface)); }
+body.manager [data-map-level='1'] { --map-fill: color-mix(in srgb, var(--a) 35%, var(--color-surface)); }
+body.manager [data-map-level='2'] { --map-fill: color-mix(in srgb, var(--a) 58%, var(--color-surface)); }
+body.manager [data-map-level='3'] { --map-fill: color-mix(in srgb, var(--a) 79%, var(--color-surface)); }
+body.manager [data-map-level='4'] { --map-fill: var(--a); }
+body.manager #insMap [data-map-level] { fill: var(--map-fill); }
+body.manager .insLegend i { background: var(--map-fill); }
+body.manager #insMap path:is(:hover, :focus, [aria-pressed='true']) { fill: var(--a); stroke: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lunarWheel *, .scannerArt *, .homeSus *, .insLoading { animation: none !important; transition: none !important; }
+}

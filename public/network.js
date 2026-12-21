@@ -506,7 +506,7 @@ const Net = (() => {
   const helpBtn = () => primary('Preciso de ajuda', 'compose', 'help', 5)
   function homeBox() {
     const open = feed.items.filter((r) => r.body.kind === 'help' && r.status === 'open' && !isExpired(r))
-    return `<div id="networkHome" class="stack net">${status()}${row(helpBtn(), action('Como estou hoje', 'compose', 'check', 'pill', 16), noticeBtn())}${open.map((r) => tile(r, true)).join('')}</div>`
+    return `<div id="networkHome" class="stack net" ${offline || open.length ? 'data-attention' : ''}>${status()}${open.map((r) => tile(r, true)).join('')}${row(action('Preciso de ajuda', 'compose', 'help', 'pill', 5), noticeBtn())}</div>`
   }
   const wait = () => action('Atualizar', 'refresh')
   const perms = (l = {}) =>

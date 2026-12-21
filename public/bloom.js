@@ -243,6 +243,11 @@ ${wrap(action('Salvar organização', 'commit') + button('Cancelar', 'cancel') +
   function scene() {
     const c = q('.bscene'),
       visible = shown()
+    const colors = getComputedStyle(root)
+    const atmosphere = {
+      sky: colors.getPropertyValue('--color-background').trim(),
+      petals: colors.getPropertyValue('--color-secondary').trim(),
+    }
     let placed = [],
       drag,
       last = 0
@@ -251,6 +256,7 @@ ${wrap(action('Salvar organização', 'commit') + button('Cancelar', 'cancel') +
       if (effect && t - effect.start > 1450) effect = null
       placed = paint(c, visible, {
         ...params(),
+        atmosphere,
         clock: moving() ? t : 0,
         effect: moving() && effect && { ...effect, t: (t - effect.start) / 1450 },
       })
@@ -352,7 +358,11 @@ ${wrap(action('Salvar organização', 'commit') + button('Cancelar', 'cancel') +
     render()
   }
   function inventory(items) {
-    return `<div class="binventory">${items.map((i) => button(art(i.kind, i.stage) + `<span>${description(i)}<small>${i.at ? (i.fixed ? 'Fixado' : 'Posicionado') : 'Guardado'}</small></span>`, 'detail', i.id)).join('') || 'Nenhum item nesta seleção.'}</div>`
+    return `<div class="binventory">${items.map((i) => button(
+      art(i.kind, i.stage) + `<span><strong>${description(i)}</strong><small>${i.at ? (i.fixed ? 'Fixado' : 'Posicionado') : 'Guardado'}</small></span>`,
+      'detail',
+      i.id,
+    )).join('') || 'Nenhum item nesta seleção.'}</div>`
   }
   function detail(i) {
     const isPlant = plants.includes(i.kind)
@@ -403,7 +413,8 @@ ${d.status !== 'Cancelada' ? button('Editar', 'entry', d.id) : ''}</div>`,
         sel('Unidade', 'unit', [], d.unit) +
         field('Município', 'city', d.city, 'text', company ? 'maxlength="90"' : 'required maxlength="90"') +
         '<div id="bwhere"></div>' +
-        field('Data da entrega', 'date', d.date, 'date', 'required') +
+        field('Data da entrega', 'date', d.date, 'date', 'required min="1900-01-01"' +
+          (d.status === 'Declarada' ? ' max="' + g.today + '"' : '')) +
         (company
           ? field('Fim da campanha', 'end', d.end, 'date') +
             field('Meta voluntária', 'target', d.target, 'number', 'min="1" max="100000"')
@@ -438,7 +449,15 @@ ${wrap(action('Registrar contribuição', 'confirm') + button('Voltar', 'back'))
         dlg.querySelector('[data-bo="back"]').onclick = () => entry(id, false, category, x)
       },
     )
-    const { city, unit, status } = f.elements
+    const { city, unit, status, date } = f.elements
+    function dateLimits() {
+      const declared = status.value === 'Declarada'
+      date.max = declared ? g.today : ''
+      const expiry = f.elements.expiry
+      if (expiry) expiry.min = declared ? date.value : (date.value > g.today ? date.value : g.today)
+      Experience.validateDate(date)
+      if (expiry) Experience.validateDate(expiry)
+    }
     function where() {
       const med = f.elements.category.value === 'Medicamentos'
       const local = municipalityMedicationSources(city.value)
@@ -459,12 +478,14 @@ ${wrap(action('Registrar contribuição', 'confirm') + button('Voltar', 'back'))
           ? ''
           : `<p>Antes de realizar a entrega, consulte as regras da instituição responsável. A avaliação das condições do medicamento será realizada pelo serviço habilitado.</p><small>Não compre para obter recompensas. Não interrompa tratamentos. ${municipalityMedicationSources(city.value)?.disposal ? 'Consulte os pontos habilitados para ' + source(municipalityMedicationSources(city.value).disposal, 'descarte na sua cidade') + '.' : 'Consulte a logística reversa de medicamentos do município.'}</small>
 ${Experience.upload('Vision · Ler embalagem localmente', 'Imagem opcional', 'accept="image/jpeg,image/png,image/webp" id="bocr"', 14)}<div id="bread" role="status"></div>
-${field('Validade conferida na embalagem', 'expiry', d.expiry, 'date', 'required min="' + g.today + '"')}${check('Revisei a embalagem, a validade e as regras do serviço. O OCR não avalia aptidão.', 'reviewed')}`
+${field('Validade conferida na embalagem', 'expiry', d.expiry, 'date', 'required')}${check('Revisei a embalagem, a validade e as regras do serviço. O OCR não avalia aptidão.', 'reviewed', d.reviewed)}`
       if (f.elements.reviewed) f.elements.reviewed.required = true
       const upload = f.querySelector('#bocr')
       if (upload) upload.onchange = () => guard(() => ocr(upload))
+      dateLimits()
     }
     city.oninput = where
+    date.oninput = dateLimits
     f.elements.category.onchange = change
     status.onchange = () => {
       if (
@@ -472,6 +493,7 @@ ${field('Validade conferida na embalagem', 'expiry', d.expiry, 'date', 'required
         (status.value === 'Cancelada' || !f.elements.expiry)
       )
         change()
+      dateLimits()
     }
     change()
   }
@@ -674,7 +696,10 @@ ${owned.length ? button(owned.length + ' disponíveis · ' + count + ' no jardim
 ${
   b.length
     ? wrap(['Tempo', 'Categoria'].map((t) => button(t, 'chart', t, t === chart ? 'active' : '')).join('')) +
-      `<div class="bchart">${b.map(([k, a], j) => button(`<b>${a.length}</b><i style="height:${(80 * a.length) / max}px"></i>${esc(k)}`, 'bar', j)).join('')}</div>
+      `<div class="bchart">${b.map(([k, a], j) => {
+        const label = chart === 'Tempo' && period === 4 ? fmt(k) : k
+        return button(`<b>${a.length}</b><i aria-hidden="true" style="height:${(80 * a.length) / max}px"></i><span>${esc(label)}</span>`, 'bar', j)
+      }).join('')}</div>
 ${[...totals].map(([k, v]) => `<small>${k} · ${v}</small>`).join('')}`
     : 'Registre uma entrega para acompanhar sua evolução.'
 }

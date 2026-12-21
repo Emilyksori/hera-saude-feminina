@@ -35,28 +35,30 @@ const deviceLabels = {
 function connect() {
   return devicesView('center')
 }
-function deviceHistory(indicator = '') {
+function deviceHistory(indicator = '', from) {
   go(3)
-  $('#dv-center').dataset.history = indicator
+  const center = $('#dv-center')
+  center.dataset.history = indicator
+  if (from) center.dataset.from = from
 }
 function deviceQuickRecord() {
   go(3)
   $('#dv-center').dataset.quickRecord = ''
 }
-function devicesView(area) {
+function devicesView(area, limit) {
   Experience.track(
     Promise.resolve().then(async () => {
       const root = $('#dv-' + area)
       if (!root) return
       try {
         const m = await import('./devices.js')
-        if (root.isConnected) await m.mount(root, area)
+        if (root.isConnected) await m.mount(root, area, limit)
       } catch {
         root.textContent = 'Não foi possível carregar as medições. Tente reabrir a tela.'
       }
     }),
   )
-  return '<div class="dv" id="dv-' + area + '">Carregando medições…</div>'
+  return '<div class="dv" id="dv-' + area + '"><p role="status">Carregando medições…</p></div>'
 }
 function deviceLines(lines, has) {
   const rows = ($('#dv-passport')?.entries || []).filter((r) => has('dv' + r.id))

@@ -99,7 +99,8 @@ try {
     b = await login('Alex', 'COMPANION')
   await button(a, 'Apoio')
   await act(a, 'policy', '')
-  await field(a, 'relation').selectOption({ label: 'Amigo ou amiga' })
+  await a.locator('dialog input[name="relation"][value="Amigo"]').check()
+  await button(a, 'Continuar')
   assert.equal(await a.locator('[name=scope]:checked').count(), 0)
   for (const scope of [
     'mood',

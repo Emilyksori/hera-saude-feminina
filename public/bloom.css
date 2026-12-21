@@ -311,28 +311,39 @@
 }
 .bcards > button,
 .binventory > button {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: linear-gradient(#faf6fc, var(--soft));
-  padding: 12px 6px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  background: var(--color-surface, var(--soft));
+  border: 1px solid var(--line);
+  padding: 9px 7px;
+  text-align: center;
 }
 .binventory {
-  grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
-  max-height: 55vh;
+  grid-template-columns: repeat(auto-fill, minmax(min(106px, 100%), 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  max-height: 55dvh;
   overflow: auto;
+  padding: 4px;
 }
 .binventory canvas {
-  width: 76px;
+  display: block;
+  inline-size: min(100%, 64px);
+  block-size: auto;
+  aspect-ratio: 1;
 }
+.binventory :is(strong, small) { display: block; }
 .bcards > button canvas,
 .bportrait canvas {
   width: min(100%, 140px);
+  height: auto;
 }
 .bportrait {
   text-align: center;
   border-radius: 22px;
-  background: radial-gradient(ellipse at center, #fffcdb, #eaf4ed);
+  background: transparent;
 }
 .blocked {
   filter: grayscale(0.82);
@@ -354,22 +365,28 @@
   overflow: auto;
   padding: 4px;
 }
-.bchart button {
-  background: var(--mist);
-  color: var(--leaf);
-  flex: 1;
-  min-width: 64px;
+.bloom .bchart button {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  flex: 1 0 58px;
+  min-width: 0;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 6px;
-  font-size: 12px;
+  padding: 6px 2px;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
+.bchart button span { line-height: 1.2; }
 .bchart i {
-  width: 25px;
+  inline-size: min(25px, 60%);
   display: block;
   border-radius: 8px 8px 3px 3px;
-  background: linear-gradient(#76ae92, var(--leaf));
+  background: var(--a);
 }
+.bchart button:is(:hover, :focus-visible) i { background: var(--strong-primary, var(--a)); }
+.bloom.bmodal { background: transparent; min-height: 0; }
 .bmodal #bmed,
 .bmodal #bread {
   display: grid;

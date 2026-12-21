@@ -209,6 +209,20 @@ it('medicamento revisado fica fora dos exames e do diário clínico', async () =
   const after = (await send('state', undefined, a)).data
   for (const key of ['docs', 'exams', 'medications', 'donations']) expect(after[key]).toEqual(before[key])
 })
+it('aceita declarar uma entrega antiga com validade posterior à data da entrega', async () => {
+  const delivery = {
+    category: 'Medicamentos',
+    unit: 'Embalagens',
+    date: '2024-04-15',
+    expiry: '2024-05-31',
+    reviewed: true,
+  }
+  expect((await write(entry({ ...delivery, expiry: '2024-04-14' }))).status).toBe(400)
+  expect((await write(entry({ ...delivery, status: 'Planejada' }))).status).toBe(400)
+  const response = await write(entry(delivery))
+  expect(response.status).toBe(200)
+  expect(response.data.entries[0]).toMatchObject({ ...delivery, status: 'Declarada' })
+})
 it('recusa ponto de coleta atribuído ao município errado', async () => {
   const r = await write(
     entry({

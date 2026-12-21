@@ -1,23 +1,21 @@
-// Settings remain scoped to the signed-in account. No browser storage.
+// Preferências da titular e da pessoa acompanhante usam o estado da conta.
 const Experience = (() => {
-  const themes = [
-    ['Algodão-doce', 'A8D1E7 FCFAF2 FFBFC5 EB8DB5 D4A3C4', '86395D', '41293D', 'FFF9F4'],
-    ['Cereja', '990F3D CC2944 D97787 E6ACB6 E8D6CF', '990F3D', '510B26', 'FFF6F1'],
-    ['Lavanda', 'C7A8D1 86749F 68C5C4 00999D 005C5B', '614779', '352947', 'F8F4FB'],
-    ['Oceano', '071E49 005276 0094B9 9AD1DE D7ECF0', '005276', '071E49', 'F2FAFC'],
-    ['Floresta', '174E50 277C78 76B82A DCE259 233800', '174E50', '173831', 'F4F8F0'],
-    ['Candy', '86E4CE C7E8A6 FFE491 FA907E CEB4DC', '63408A', '382A49', 'FCF9F2'],
-    ['Tropical', 'E65B3E FF845C FAC76A 83D5C2 AACB58', '97321B', '492920', 'FFFAF1'],
-    ['Pêssego', 'F5D4C9 EFA2A4 FFD291 FFB27E C6C59D', '934029', '512B27', 'FFF5EC'],
-    ['HERA Original', '392640 9478B8 D7A5B5 F5F0EA 80ADA4', '67428A', '392640', 'FBF7F2'],
-    ['Rosa', '861542 D92B72 F46B9E FFD1E2 FFF2F7', '9A174E', '50132E', 'FFF6FA'],
-    ['Meia-noite', '111827 1E293B 6474BC AFA5E7 EDE9FE', '453C89', '171A38', 'F5F6FF'],
-    ['Alto contraste', '000000 FFFFFF FFDD00 005FCC 003B73', '003B73', '000000', 'FFFFFF'],
+  const premium = [
+    ['Eclipse', 'dark'],
+    ['Amora', 'dark'],
+    ['Aurora', 'dark'],
+    ['Pérola', 'light'],
+    ['Íris', 'light'],
+    ['Terracota', 'light'],
   ]
-  const legacy = [1, 3, 9, 8]
+  const firstPremium = 12
+  const premiumTheme = (i) => premium[i - firstPremium]
+  // Preserve the intent of saved colors when an account still uses an earlier palette ID.
+  const legacyPalettes = [15, 13, 16, 12, 14, 16, 17, 17, 16, 13, 12, 12]
+  const paletteId = (i) => premiumTheme(i) ? i : legacyPalettes[i] ?? firstPremium
   const base = (i) => ({
     palette: i,
-    appearance: [1, 10].includes(i) ? 'dark' : 'light',
+    appearance: premiumTheme(i)[1],
     text: 0,
     touch: false,
     motion: 'gentle',
@@ -28,49 +26,44 @@ const Experience = (() => {
     showFeelings: true,
     showHealth: true,
   })
-  const fallback = (i) => [0, 1, 2, 3][legacy.indexOf(i)] ?? 3
-  let guest = base(8),
-    draft
-  const current = () => (s.userId ? s.experience || base(legacy[s.theme] ?? 8) : guest)
-  const scheme = matchMedia('(prefers-color-scheme:dark)')
+  const insightsThemeKey = 'hera.insights.appearance'
+  function insightsAppearance() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(insightsThemeKey))
+      if (Number.isInteger(stored?.palette)) return base(paletteId(stored.palette))
+    } catch {
+      // O painel também funciona quando o navegador restringe o armazenamento.
+    }
+    return base(firstPremium)
+  }
+  let guest = base(firstPremium),
+    insights = insightsAppearance()
+  const current = () => {
+    if (document.body.classList.contains('manager')) return insights
+    if (!s.userId) return guest
+    if (!s.experience) return base(firstPremium)
+    const palette = paletteId(s.experience.palette)
+    return { ...s.experience, palette, appearance: premiumTheme(palette)[1] }
+  }
   const artMotion = matchMedia(
     '(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)',
   )
   function apply(x = current()) {
-    const [label, colors, primary, ink, bg] = themes[x.palette],
-      swatches = colors.split(' ')
-    const dark = x.appearance === 'dark' || (x.appearance === 'auto' && scheme.matches),
-      high = x.palette === 11
-    const darkBg = high ? '000000' : x.palette === 1 ? '36081A' : x.palette === 10 ? '111827' : ink
-    const accent = high ? 'FFDD00' : x.palette === 1 ? 'FFB8C6' : x.palette === 10 ? 'C8BFFF' : null
+    const palette = paletteId(x.palette)
     const body = document.body
-    body.dataset.palette = x.palette
-    body.dataset.look = dark ? 'dark' : 'light'
+    body.dataset.palette = palette
+    body.dataset.heraTheme = palette
+    body.dataset.look = premiumTheme(palette)[1]
     body.dataset.ease = x.essential ? 'essential' : 'full'
     body.dataset.motion = x.essential ? 'off' : x.motion
     if (body.dataset.motion === 'off') stopScreenAnimations()
-    body.dataset.theme = fallback(x.palette)
-    const vars = {
-      'color-primary': dark
-        ? accent ? '#' + accent : `color-mix(in srgb, #${swatches[2]} 38%, white)`
-        : '#' + primary,
-      'color-on-primary': dark ? '#' + darkBg : '#fff',
-      'color-background': '#' + (dark ? darkBg : bg),
-      'color-surface': dark ? (high ? 'black' : `color-mix(in srgb,#${darkBg} 90%,white)`) : 'white',
-      'color-text': dark ? '#fff' : '#' + ink,
-      'color-secondary': '#' + swatches[4],
-      'color-border': high ? (dark ? '#fff' : '#000') : `color-mix(in srgb, var(--color-text) 24%, var(--color-surface))`,
-      'color-surface-tint': high ? 'var(--color-surface)' : `color-mix(in srgb, #${swatches[0]} 12%, var(--color-surface))`,
-      'color-focus': high ? (dark ? '#FFDD00' : '#005FCC') : dark ? '#ffdf96' : '#0050a0',
-      touch: x.touch || x.essential ? '56px' : '48px',
-      ...Object.fromEntries(swatches.map((c, i) => ['paint' + i, '#' + c])),
-    }
-    for (const [k, v] of Object.entries(vars)) body.style.setProperty('--' + k, v)
+    body.dataset.theme = 3
+    body.style.setProperty('--touch', x.touch || x.essential ? '56px' : '48px')
     document.documentElement.style.fontSize =
       Math.max([100, 112.5, 125, 137.5][x.text], x.essential ? 125 : 100) + '%'
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', vars['color-background'])
+    const pageColor = getComputedStyle(body).getPropertyValue('--color-background').trim()
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', pageColor)
   }
-  scheme.addEventListener('change', () => apply(draft || current()))
   document.addEventListener('visibilitychange', () =>
     document.body.classList.toggle('exPaused', document.hidden),
   )
@@ -236,15 +229,10 @@ const Experience = (() => {
       .map(([id, n]) => `<option value="${id}" ${String(v) === id ? 'selected' : ''}>${n}</option>`)
       .join('')}</select></label>`
   const swatches = (x) =>
-    `<div class="exSwatches">${themes
-      .map(
-        ([n, list], i) =>
-          `<label class="exPalette"><input type="radio" name="palette" value="${i}" ${i === x.palette ? 'checked' : ''}><span class="exSample" style="background:#${themes[i][4]}"><i style="background:#${themes[i][2]}"></i>${list
-            .split(' ')
-            .map((c) => `<b style="background:#${c}"></b>`)
-            .join('')}</span><span>${n}</span></label>`,
-      )
-      .join('')}</div>`
+    `<div class="exSwatches premiumSwatches">${premium.map(([name], index) => {
+      const i = firstPremium + index
+      return `<label class="exPalette" data-hera-theme="${i}"><input type="radio" name="palette" value="${i}" ${i === x.palette ? 'checked' : ''}><span class="exSample" aria-hidden="true"><i></i><b></b><b></b><b></b><b></b><b></b></span><span>${name}</span></label>`
+    }).join('')}</div>`
   function modeChoices(x) {
     const preview = [
       ['Início', 0],
@@ -271,30 +259,29 @@ const Experience = (() => {
   const control = (t, k, yes) => check(t, k, yes).replace('class="row"', 'class="row exToggle"')
 
   function personalize(section = 'access') {
-    draft = structuredClone(current())
+    const x = structuredClone(current())
     const auth = !!s.userId,
-      owner = auth && s.role === 'USER'
-    const x = draft
+      owner = auth && s.role === 'USER',
+      manager = document.body.classList.contains('manager')
     pop(
-      auth ? 'Seu jeito de usar' : 'Acessibilidade',
+      manager ? 'Aparência do Observatório' : auth ? 'Seu jeito de usar' : 'Acessibilidade',
       `<form class="stack exPersonal"><details ${section === 'access' ? 'open' : ''}><summary>Acessibilidade e modo</summary>${modeChoices(x)}${choose('Tamanho das letras', 'text', ['Padrão', 'Médio', 'Grande', 'Extra grande'], x.text)}${control('Botões maiores', 'touch', x.touch)}${choose('Movimento', 'motion', { full: 'Completo', gentle: 'Suave', off: 'Sem animação' }, x.motion)}</details>
- <details ${section === 'colors' ? 'open' : ''}><summary>Aparência · 12 temas</summary>${choose('Aparência', 'appearance', { auto: 'Seguir o sistema', light: 'Clara', dark: 'Escura' }, x.appearance)}${swatches(x)}</details>
+ <details ${section === 'colors' ? 'open' : ''}><summary>Aparência e temas</summary>${swatches(x)}</details>
  ${owner ? `<details><summary>Faixa para dicas de uso</summary>${choose('Faixa opcional', 'age', ['Prefiro não informar', 'Até 17 anos', '18 a 39 anos', '40 a 59 anos', '60 anos ou mais'], x.interests[0] || 0)}</details><details><summary>Aparelhos que utilizo</summary>${gear(x)}<small>É uma preferência. O cadastro dos aparelhos fica em Dispositivos.</small></details>` : ''}
  <div class="exSticky"><p role="alert"></p><button class="btn" type="submit">Salvar preferências</button>${btn('Cancelar', 'dlg.close()', 'pill')}</div></form>`,
     )
     const f = dlg.querySelector('form')
     function read() {
       const data = new FormData(f)
-      const palette = +data.get('palette')
+      const palette = paletteId(+data.get('palette'))
       Object.assign(x, {
-        appearance: palette !== x.palette ? base(palette).appearance : data.get('appearance'),
+        appearance: premiumTheme(palette)[1],
         palette,
         essential: data.get('experienceMode') === '1',
         motion: data.get('motion'),
         text: +data.get('text'),
         touch: data.has('touch'),
       })
-      f.elements.appearance.value = x.appearance
       if (owner)
         Object.assign(x, {
           interests: +data.get('age') ? [+data.get('age')] : [],
@@ -305,18 +292,24 @@ const Experience = (() => {
     f.onchange = read
     dlg.addEventListener(
       'close',
-      () => {
-        draft = undefined
-        apply()
-      },
+      () => apply(),
       { once: true },
     )
     f.onsubmit = async (e) => {
       e.preventDefault()
       read()
-      if (auth) {
+      if (manager) {
+        insights = x
+        try {
+          localStorage.setItem(insightsThemeKey, JSON.stringify({ palette: x.palette, appearance: x.appearance }))
+        } catch {
+          // A aparência permanece disponível na sessão atual.
+        }
+        dlg.close()
+        apply()
+      } else if (auth) {
         s.experience = x
-        s.theme = fallback(x.palette)
+        s.theme = 3
         dlg.close()
         if (!document.querySelector('.exSettings')) render()
         if (await save()) toast('Preferências salvas.')
@@ -347,7 +340,7 @@ const Experience = (() => {
       'Personalizar meu início',
       `<form class="stack exCustomizeHome">
       <fieldset><legend>O que aparece no Início</legend>${control('Como você está hoje?', 'showFeelings', settings.showFeelings)}${control('Meus indicadores', 'showHealth', settings.showHealth)}</fieldset>
-      <h3>Atalhos favoritos</h3><p>Marque de um a cinco atalhos. Use as setas ou arraste para mudar a ordem.</p>
+      <h3>Atalhos favoritos</h3><p>Marque de um a cinco atalhos. Use as setas ou arraste para mudar a ordem. Exames, Jornada SUS e Passaporte já têm acesso no Início. O atalho Sentimentos aparece quando o registro rápido está desativado.</p>
       <ol class="exShortcutOrder"></ol>
       <div class="exSticky"><p role="alert"></p><button class="btn">Salvar organização</button>${btn('Restaurar padrão', '', 'pill exHomeReset')}</div></form>`,
     )
@@ -446,29 +439,6 @@ const Experience = (() => {
         '</div>',
     )
   }
-  function homeControls(settings) {
-    return (
-      '<section class="exHomeControls">' +
-      (settings.showFeelings && !settings.essential ? Feelings.quick() : '') +
-      '<div class="row wrap">' +
-      btn('Registrar', 'Experience.registerPanel()', 'pill', 7) +
-      btn('Personalizar meu início', 'Experience.customizeHome()', 'link', 6) +
-      '</div></section>'
-    )
-  }
-  function essentialActions() {
-    return (
-      '<section class="exEssentialActions"><h2>Ações principais</h2><div class="exMenu">' +
-      menuItems([
-        ['Registrar sentimento', 'Feelings.panel()', 5],
-        ['Registrar uma medição', 'deviceQuickRecord()', 3],
-        ['Meus exames', 'go(4)', 4],
-        ['Pedir ajuda', 'Net.assist()', 16],
-      ]) +
-      '</div></section>'
-    )
-  }
-
   const steps = [2, 3, 10, 4, 5, 11, 12, 6, 7]
   const personalGoals = [
     'Saúde geral',
@@ -670,7 +640,7 @@ const Experience = (() => {
  ${index >= 0 ? `<div class="exProgress"><span>Passo ${index + 1} de ${steps.length}</span><progress value="${index + 1}" max="${steps.length}" aria-label="Progresso do cadastro"></progress></div>` : ''}
  <h1 tabindex="-1">${welcome ? logo : ''}${name}</h1>
  ${welcome ? content : `<form class="stack" id="onboard">${content}<p role="alert"></p><button type="submit" class="btn">${i === 1 ? 'Entrar' : i === 7 ? 'Começar a usar' : i === 8 ? 'Enviar link' : 'Continuar'}</button>${optional ? btn('Pular esta etapa', 'Experience.skip()', 'link') : ''}</form>`}
- ${i === 1 ? '<div class="exAuthRegister">' + btn('Criar minha conta', 'authScreen(2)', 'link') + btn('Esqueci minha senha', 'authScreen(8)', 'link exRecover') + '</div>' : ''}
+ ${i === 1 ? '<div class="exAuthRegister">' + btn('Criar minha conta', 'authScreen(2)', 'link') + btn('Esqueci minha senha', 'authScreen(8)', 'link exRecover') + '</div><a class="link exInsightsLink" href="/#demo">' + ic(11) + 'HERA Insights</a>' : ''}
  ${btn(ic(13) + ' Acessibilidade', 'Experience.personalize()', 'link exAccessibility')}
  ${welcome && !installed() ? btn('Instalar HERA', 'Experience.install()', 'link') : ''}</div></section>`
     const art = main.querySelector('.exArt')
@@ -763,7 +733,7 @@ const Experience = (() => {
       accepted: !!x.accepted,
       insights: !!x.insights,
       preferences: {
-        theme: fallback(p.palette),
+        theme: 3,
         mode,
         goals: goalIds,
         settings: { ...emptySettings(), experience: p },
@@ -804,14 +774,15 @@ const Experience = (() => {
     const navName = companion ? 'Acompanhante' : 'Principal'
     const oldPosition =
       previous?.getAttribute('aria-label') === navName ? Number(previous.dataset.position) : -1
-    const position = companion ? sub : [0, 1, 10, 4, 2].indexOf(page)
-    const activeIcon = companion ? [0, 16, 15, 17, 18][position] : [0, 1, 19, 4, 2][position]
+    const destinations = [[0, 'Início', 0], [1, 'Ciclo', 9], [10, 'SUS', 22], [4, 'Exames', 4], [2, 'Bloom', 23]]
+    const position = companion ? sub : destinations.findIndex(([route]) => route === page)
+    const activeIcon = [0, 16, 15, 17, 18][position]
     const nav = companion
       ? sections.map((label, i) =>
           navItem(label, [0, 16, 15, 17, 18][i], 'navigateAlex(' + i + ')', i === sub),
         )
-      : [0, 1, 10, 4, 2].map((i) =>
-          navItem(i === 10 ? 'SUS' : names[i], i === 10 ? 19 : i, 'go(' + i + ')', page === i, i === 10),
+      : destinations.map(([route, label, icon]) =>
+          navItem(label, icon, 'go(' + route + ')', page === route, route === 10),
         )
     const open = previous?.getAttribute('aria-label') === navName && header.querySelector('.exAccount[open]')
     if (open && oldPosition === position && open.contains(document.activeElement)) return
@@ -823,12 +794,12 @@ const Experience = (() => {
         accountPanel(false) +
         '</div>'
     header.innerHTML = `<div class="bar exBar">
-      ${btn(logo + 'HERA', companion ? 'navigateAlex(0)' : 'go(0)', 'brand')}
-      <nav aria-label="${navName}" class="exNav" data-position="${position}">${nav.join('')}${position >= 0 ? '<span class="exNavMarker" aria-hidden="true">' + ic(activeIcon) + '</span>' : ''}</nav>
+      ${btn(logo + '<span>hera<span>.</span></span>', companion ? 'navigateAlex(0)' : 'go(0)', 'brand" aria-label="HERA, início')}
+      <nav aria-label="${navName}" class="exNav" data-position="${position}">${nav.join('')}${companion && position >= 0 ? '<span class="exNavMarker" aria-hidden="true">' + ic(activeIcon) + '</span>' : ''}</nav>
       <div class="exTools">${controls}</div>
     </div>`
     const dock = header.querySelector('.exNav')
-    if (position >= 0) {
+    if (companion && position >= 0) {
       const center = (slot) => `${slot * 20 + 10}%`
       dock.style.setProperty('--ex-dock-x', center(position))
       if (
@@ -1005,9 +976,63 @@ const Experience = (() => {
   function upload(title, description, attributes, icon) {
     return `<label class="exUpload">${ic(icon)}<span><b>${title}</b><small aria-hidden="true">${description}</small></span><input aria-label="${title}" type="file" ${attributes}></label>`
   }
+  function displayFor(input) {
+    return input.closest('.exDateField')?.querySelector('[data-date-display]')
+  }
+  function validateDate(input) {
+    const display = displayFor(input)
+    if (!display) return false
+    const type = input.closest('.exDateField').dataset.dateType
+    const message = display.value && !input.value ? 'Informe uma data válida no formato ' + display.placeholder + '.'
+      : input.min && input.value && input.value < input.min ? 'Informe uma data a partir de ' + dateInBrazil(input.min, type) + '.'
+      : input.max && input.value && input.value > input.max ? 'Informe uma data até ' + dateInBrazil(input.max, type) + '.'
+      : ''
+    display.setCustomValidity(message)
+    return display.validity.valid
+  }
+  function syncDate(input) {
+    const display = displayFor(input)
+    if (!display) return
+    display.value = dateInBrazil(input.value, input.closest('.exDateField').dataset.dateType)
+    validateDate(input)
+  }
+  function readDate(display, commit = false) {
+    const wrapper = display.closest('.exDateField')
+    const input = wrapper.querySelector('[data-date-value]')
+    const isMonth = wrapper.dataset.dateType === 'month'
+    const hasTime = wrapper.dataset.dateType === 'datetime-local'
+    const digits = display.value.replace(/\D/g, '').slice(0, isMonth ? 6 : hasTime ? 12 : 8)
+    const groups = isMonth ? [2, 4] : hasTime ? [2, 2, 4, 2, 2] : [2, 2, 4]
+    const parts = []
+    let next = 0
+    for (const size of groups) {
+      parts.push(digits.slice(next, next + size))
+      next += size
+    }
+    const [first, second, year, hour, minute] = parts
+    const dateText = parts.slice(0, isMonth ? 2 : 3).filter(Boolean).join('/')
+    const timeText = [hour, minute].filter(Boolean).join(':')
+    const formatted = dateText + (timeText ? ' ' + timeText : '')
+    if (display.value !== formatted) {
+      const before = display.value.slice(0, display.selectionStart).replace(/\D/g, '').length
+      display.value = formatted
+      let position = 0, remaining = before
+      while (position < formatted.length && remaining > 0)
+        if (/\d/.test(formatted[position++])) remaining--
+      display.setSelectionRange(position, position)
+    }
+    const day = isMonth ? second + '-' + first + '-01' : year + '-' + second + '-' + first
+    const parsed = new Date(day + 'T00:00:00Z')
+    const complete = digits.length === next && Number.isFinite(+parsed) && iso(parsed) === day &&
+      (!hasTime || (+hour < 24 && +minute < 60))
+    const previous = input.value
+    input.value = complete ? (isMonth ? day.slice(0, 7) : hasTime ? day + 'T' + timeText : day) : ''
+    if (previous !== input.value) input.dispatchEvent(new Event('input', { bubbles: true }))
+    if (validateDate(input) && commit) input.dispatchEvent(new Event('change', { bubbles: true }))
+  }
   function calendar(trigger) {
     const wrapper = trigger.closest('.exDateField')
-    const input = wrapper.querySelector('input')
+    const input = wrapper.querySelector('[data-date-value]')
     if (input.disabled || input.readOnly) return
     const existing = wrapper.querySelector('.exDateCalendar')
     if (existing) return existing.closeCalendar()
@@ -1017,7 +1042,7 @@ const Experience = (() => {
     calendarPanel.setAttribute('aria-label', 'Escolher uma data')
     wrapper.append(calendarPanel)
     trigger.setAttribute('aria-expanded', 'true')
-    const initial = input.value || (input.max && today > input.max ? input.max : input.min && today < input.min ? input.min : today)
+    const initial = (input.value || (input.max && today > input.max ? input.max : input.min && today < input.min ? input.min : today)).slice(0, 10)
     const date = new Date(initial.slice(0, 7) + '-01T00:00:00Z')
     const monthLabel = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
     const close = () => {
@@ -1033,8 +1058,8 @@ const Experience = (() => {
       const dayButtons = Array.from({ length: end.getUTCDate() }, (_, index) => {
         const day = index + 1
         const value = month + '-' + String(day).padStart(2, '0')
-        const disabled = (input.min && value < input.min) || (input.max && value > input.max)
-        return `<button type="button" data-date="${value}" aria-label="${fmt(value)}" aria-pressed="${value === input.value}" ${disabled ? 'disabled' : ''}>${day}</button>`
+        const disabled = (input.min && value < input.min.slice(0, 10)) || (input.max && value > input.max.slice(0, 10))
+        return `<button type="button" data-date="${value}" aria-label="${fmt(value)}" aria-pressed="${value === input.value.slice(0, 10)}" ${disabled ? 'disabled' : ''}>${day}</button>`
       }).join('')
       calendarPanel.innerHTML = `<div class="exDateTop"><button type="button" data-month="-1" aria-label="Mês anterior">‹</button><strong aria-live="polite">${monthLabel.format(date)}</strong><button type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="exDateGrid">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((name) => '<span aria-hidden="true">' + name + '</span>').join('')}${'<span aria-hidden="true"></span>'.repeat(date.getUTCDay())}${dayButtons}</div>`
     }
@@ -1046,7 +1071,9 @@ const Experience = (() => {
         drawDays()
         calendarPanel.querySelector('[data-month="' + button.dataset.month + '"]').focus({ preventScroll: true })
       } else if (button.dataset.date) {
-        input.value = button.dataset.date
+        const time = wrapper.dataset.dateType === 'datetime-local' ? 'T' + (input.value.split('T')[1] || '00:00') : ''
+        input.value = button.dataset.date + time
+        syncDate(input)
         input.dispatchEvent(new Event('input', { bubbles: true }))
         close()
         input.dispatchEvent(new Event('change', { bubbles: true }))
@@ -1111,8 +1138,6 @@ const Experience = (() => {
     setShortcuts,
     customizeHome,
     registerPanel,
-    homeControls,
-    essentialActions,
     current,
     signup,
     auth,
@@ -1129,6 +1154,9 @@ const Experience = (() => {
     tour,
     upload,
     calendar,
+    readDate,
+    syncDate,
+    validateDate,
     remember,
     categories,
   }

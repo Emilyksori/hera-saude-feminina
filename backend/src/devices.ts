@@ -159,7 +159,7 @@ export function devicesRoutes(app: FastifyInstance) {
               take: 8,
             })
             for (const r of rows) {
-              const { value, second, unit, stage } = obj(r)
+              const { value, second, unit, stage, context, source, device, measured } = obj(r)
               latest.push({
                 id: r.id,
                 indicator,
@@ -167,6 +167,10 @@ export function devicesRoutes(app: FastifyInstance) {
                 second,
                 unit,
                 stage,
+                ...(indicator === 'glucose' && context && { context }),
+                source,
+                device,
+                measured,
                 origin: r.origin,
                 ...clock(r.measured),
               })

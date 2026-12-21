@@ -2,6 +2,9 @@ paths.push(
   'M3 21V5h18v16H3M9 21v-5h6v5M12 7v6m-3-3h6',
   'M3 20h18M5 16v-5h3v5zM11 16V4h3v12zM17 16V8h3v8z',
   'M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  'M12 7v10m-5-5h10M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z',
+  'M12 12C3 12 3 2 8 3c3 0 4 4 4 9 0-9 10-9 9-4 0 3-4 4-9 4 9 0 9 10 4 9-3 0-4-4-4-9 0 9-10 9-9 4 0-3 4-4 9-4Z',
+  'M6 18 18 6M8 6h10v10',
 )
 const outbound = (name, url) =>
   '<a target="_blank" rel="noopener noreferrer" href="' + url + '">' + name + '</a>'
@@ -22,21 +25,6 @@ const painItems = (a) => a.filter((e) => Number(e.pain) > 0),
   },
   monthsOf = (a) => [...new Set(a.map((e) => e.date.slice(0, 7)))].sort(),
   shortMonth = (m) => months[Number(m.slice(5)) - 1].slice(0, 3) + '/' + m.slice(2, 4)
-function careTop(side) {
-  return (
-    '<div class="top">' +
-    card(
-      '<div class="stack"><b class="kicker">Minha jornada no SUS</b><h2>Passaporte de saúde</h2><p>Escolha os sintomas, exames e dúvidas que quer levar à UBS.</p><div class="row wrap">' +
-        btn('Preparar consulta', 'prepare()', 'btn', 4) +
-        link('Ver jornada', 'go(10)') +
-        '</div></div>' +
-        img('pasta', 'art'),
-      'passport',
-    ) +
-    side +
-    '</div>'
-  )
-}
 const homeShortcuts = [
   ['Dispositivos', 3, 'go(3)'],
   ['Diário', 1, 'openHistory()'],
@@ -48,18 +36,24 @@ const homeShortcuts = [
   ['Jornada no SUS', 19, 'go(10)'],
   ['Registrar medição', 3, 'deviceQuickRecord()'],
 ]
-function quickLinks() {
+function quickLinks(experience) {
+  const favorites = Experience.shortcutOrder().filter((i) =>
+    i !== 2 && i !== 4 && i !== 7 && (i !== 5 || !experience.showFeelings))
+  const shortcuts = experience.essential ? [...new Set([3, 8, ...favorites])] : favorites
   return (
+    '<section class="homeActions" aria-labelledby="homeActionsTitle"><h2 id="homeActionsTitle">Ações rápidas</h2>' +
     '<div class="shortcuts">' +
     [
-      ['Encontrar unidade', 21, 'findUnits()'],
-      ...Experience.shortcutOrder().map((i) => homeShortcuts[i]),
-      ['Rede de apoio', 5, 'go(5)'],
-      ['Perfil', 6, 'go(6)'],
-    ]
-      .map(([t, i, f]) => btn('<span class="icon">' + ic(i) + '</span>' + t, f, 'shortcut'))
-      .join('') +
-    '</div>'
+      ...(experience.essential ? [] : [['Registrar', 7, 'Experience.registerPanel()']]),
+      ...shortcuts.map((i) => homeShortcuts[i]),
+      ...(experience.essential ? [['Mais registros', 7, 'Experience.registerPanel()']] : []),
+    ].map(([label, icon, action]) =>
+      btn(ic(icon) + '<span>' + label + '</span>', action, 'shortcut')).join('') +
+    '</div><div class="row wrap homeLinks">' +
+    (favorites.includes(0) ? '' : link('Dispositivos', 'go(3)')) +
+    (favorites.includes(6) ? '' : link('HERA Care', 'go(12)')) +
+    link('Personalizar meu início', 'Experience.customizeHome()') +
+    '</div></section>'
   )
 }
 function bars(data) {

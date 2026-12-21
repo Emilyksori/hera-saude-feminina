@@ -1,4 +1,5 @@
 import { units, catalog, defaults, spDay, spTime, stamp, invalid } from './device-data.js'
+import { chart, number, pressureLegend, readingGroups, seriesLabel } from './device-charts.js'
 const names = { ...deviceLabels, cholesterol: 'Colesterol · exame' }
 const cats = Object.fromEntries(Object.entries(catalog).map(([k, [n]]) => [k, n]))
 export const pick = (label, name, opts, value = '') =>
@@ -18,87 +19,17 @@ export const art = (kind) => {
   }[kind]
   return `<svg class="dvArt" aria-hidden="true" viewBox="-66 -66 132 132"><defs><linearGradient id="pearl-${code}" x2=".9" y2=".5"><stop stop-color="#bdadc6"/><stop offset=".38" stop-color="white"/><stop offset="1" stop-color="#ece6f3"/></linearGradient></defs><g transform="rotate(23) translate(${-w / 2} ${-h / 2})"><rect y="6" x="-3" width="${w}" height="${h}" rx="${w / 4}" fill="${color}"/><rect width="${w}" height="${h}" rx="${w / 4}" fill="url(#pearl-${code})"/><rect x="${w * 0.15}" y="${h * 0.16}" width="${w * 0.7}" height="${h * 0.43}" rx="7" fill="#324055"/><path d="M${w * 0.2} ${h * 0.32} h${w * 0.29}l3 -4 3 10 2 -6 h${w * 0.15}" fill="none" stroke="#a3fff4" stroke-width="2"/><circle cx="${w / 2}" cy="${h * 0.77}" r="6" fill="${color}"/></g></svg>`
 }
-const value = (r) => esc(r.value + (r.second ? '/' + r.second : '') + ' ' + r.unit)
+const value = (r) => esc(r.value + (r.second ? '/' + r.second : '') + '\u00a0' + r.unit.replaceAll(' ', '\u00a0'))
 const summary = (r) =>
   `<b>${names[r.indicator]} · ${value(r)}</b><small>${fmt(r.date)} · ${r.time} · ${esc(r.origin)} ${esc(r.stage)}${r.corrected ? ' · corrigida' : ''}</small>`
 const list = (rows) =>
   rows.map((r) => action(summary(r), 'detail', r.id, 'dvEntry')).join('') ||
   '<p>Sem medições neste recorte. Registre um valor ou ajuste os filtros.</p>'
-const number = (v) => Number(v.replace(',', '.'))
-const graphics = {
-  Simulação: '#365572',
-  Manual: '#71549a',
-  OCR: '#ae2955',
-  CSV: '#136454',
-  'Apple Health': '#165aa9',
-}
-function chart(rows, small = false) {
-  if (!rows.length) return ''
-  const data = rows.slice().reverse(),
-    k = data[0].indicator
-  const bar = ['steps', 'distance'].includes(k)
-  const vals = data.flatMap((r) => [number(r.value), ...(r.second ? [number(r.second)] : [])])
-  const min = bar ? 0 : Math.min(...vals),
-    max = Math.max(...vals)
-  const time = (r) => Date.parse(r.measured || r.date + 'T' + r.time + 'Z'),
-    t0 = time(data[0]),
-    span = time(data.at(-1)) - t0
-  const y = (v) => (max === min ? 49 : 85 - (70 * (number(v) - min)) / (max - min))
-  // A link only joins sequential samples from the same source within a short interval.
-  const line =
-    bar || k === 'sleep' || k === 'pressure'
-      ? ''
-      : data
-          .slice(1)
-          .map((r, i) => {
-            const prev = data[i],
-              dt = time(r) - time(prev)
-            if (
-              !span ||
-              dt <= 0 ||
-              dt > 3600000 ||
-              !prev.measured ||
-              !r.measured ||
-              prev.source !== r.source ||
-              prev.origin !== r.origin ||
-              prev.device !== r.device
-            )
-              return ''
-            return (
-              '<line x1="' +
-              (14 + (292 * (time(prev) - t0)) / span) +
-              '" y1="' +
-              y(prev.value) +
-              '" x2="' +
-              (14 + (292 * (time(r) - t0)) / span) +
-              '" y2="' +
-              y(r.value) +
-              '" stroke="' +
-              graphics[r.origin] +
-              '" stroke-width="2" opacity=".55"/>'
-            )
-          })
-          .join('')
-  return `<svg class="dvChart" viewBox="0 0 320 105" aria-hidden="true"><path d="M8 15H312M8 50H312M8 85H312" stroke="currentColor" opacity=".13" stroke-dasharray="4 4"/>${line}${data
-    .map((r, i) => {
-      const x = span ? 14 + (292 * (time(r) - t0)) / span : 160,
-        c = graphics[r.origin],
-        v = y(r.value)
-      return `<g fill="${c}" ${small ? '' : 'data-dv="detail" data-id="' + r.id + '"'}>${bar ? `<rect x="${x - 4}" y="${v}" width="8" height="${86 - v}" rx="2"/>` : `<circle cx="${x}" cy="${v}" r="5"/>`}${r.second ? `<path d="M${x} ${v}V${y(r.second)}" stroke="${c}"/><circle cx="${x}" cy="${y(r.second)}" fill="white" stroke="${c}" stroke-width="2" r="4"/>` : ''}<circle cx="${x}" cy="${v}" r="11" fill="transparent"/></g>`
-    })
-    .join('')}</svg>`
-}
+const origins = ['Manual', 'OCR', 'CSV', 'Apple Health']
 function analytics(rows, prior) {
   if (!rows.length) return ''
-  const groups = Map.groupBy
-    ? Map.groupBy(rows, (r) => JSON.stringify([r.indicator, r.unit, r.stage]))
-    : rows.reduce((m, r) => {
-        const k = JSON.stringify([r.indicator, r.unit, r.stage])
-        m.set(k, [...(m.get(k) || []), r])
-        return m
-      }, new Map())
   return (
-    [...groups.values()]
+    readingGroups(rows)
       .map((group) => {
         const r = group[0]
         const stats = (key) => {
@@ -107,7 +38,7 @@ function analytics(rows, prior) {
           return `<p>${key === 'second' ? 'Diastólica · ' : r.second ? 'Sistólica · ' : ''}Média ${num(a.reduce((s, v) => s + v, 0) / n)} · mediana ${num((a[Math.floor((n - 1) / 2)] + a[Math.floor(n / 2)]) / 2)} · mín. ${num(a[0])} · máx. ${num(a.at(-1))} ${esc(r.unit)}</p>`
         }
         return card(
-          `<h3>${names[r.indicator]} ${esc(r.stage)} · ${esc(r.unit)}</h3><small>${group.length} registros em ${days(group)} dias · última leitura ${value(r)} em ${fmt(r.date)}</small>${chart(group)}<div class="between"><small>${fmt(group.at(-1).date)}</small><small>${fmt(r.date)}</small></div><div class="dvActions">${[...new Set(group.map((a) => a.origin))].map((o) => `<b style="color:${graphics[o]}">● ${o}</b>`).join('')}</div>${stats('value')}${r.second ? stats('second') : ''}${group
+          `<h3>${names[r.indicator]} · ${esc(seriesLabel(r))}</h3><small>${group.length} registros em ${days(group)} dias · última leitura ${value(r)} em ${fmt(r.date)}</small>${chart(group)}${r.second ? pressureLegend : ''}<small>Origens: ${esc([...new Set(group.map((a) => a.origin))].join(', '))}</small>${stats('value')}${r.second ? stats('second') : ''}${group
             .filter((x) => x.ended && x.indicator === 'sleep')
             .slice(0, 12)
             .map((x) =>
@@ -150,45 +81,84 @@ function cards(g, all = false) {
     })
     .join('')
 }
-function home(g) {
+const metricPaths = {
+  pressure: 'M12 3C10 7 6 10.5 6 15a6 6 0 0 0 12 0c0-4.5-4-8-6-12z',
+  weight: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7a5 5 0 0 0 8 0',
+  energy: 'M3 7h16v10H3zM22 10v4M10 9l-2 3h4l-2 3',
+  steps: 'M14 4a1 1 0 1 0 .01 0M7 11l4-3 4 4h4m-7-3-2 6 4 2v4m-4-6-3 4H4',
+  activity: 'M5 20v-5m7 5V9m7 11V4',
+  devices: 'm3 9 9-5 9 5-9 5-9-5zm0 5 9 5 9-5',
+}
+const metricIcon = (k) => {
+  const path = metricPaths[{ glucose: 'pressure', sys: 'pressure', dia: 'pressure' }[k] || k]
+  const icon = path
+    ? `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
+    : ic({ sleep: 9, distance: 3, cholesterol: 6 }[k] ?? 11)
+  return '<span class="dvMetricIcon">' + icon + '</span>'
+}
+const metricTitle = (k, title = names[k]) => metricIcon(k) + '<span>' + esc(title) + '</span>'
+const latestSeries = (rows, k) => readingGroups(rows.filter((r) => r.indicator === k))[0] || []
+const readingNumber = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 8 })
+const displayValue = (r) =>
+  r
+    ? `<strong>${readingNumber.format(number(r.value))}${r.second ? '/' + readingNumber.format(number(r.second)) : ''}</strong>&nbsp;<span>${esc(r.unit.replaceAll(' ', '\u00a0'))}</span>`
+    : '<strong>—</strong>'
+
+function metricCard(k, rows, compact) {
+  const group = latestSeries(rows, k)
+  const r = group[0]
+  const subtitle = r
+    ? [r.stage, k === 'glucose' && r.context, fmt(r.date)].filter(Boolean).join(' · ')
+    : 'Sem leituras'
+  return `<div class="dvMetricLabel">${metricTitle(k)}</div>
+    <div class="dvMetricValue">${displayValue(r)}</div>
+    <small>${esc(subtitle)}</small>
+    ${compact ? '' : chart(group.slice(0, 8), true)}
+    ${!compact && r?.second ? pressureLegend : ''}`
+}
+
+function indicators(g, view, summary = false, limit) {
+  const compact = limit != null
   const panels = g.order
     .map((k) => {
       if (k === 'cholesterol') {
         const e = s.exams.filter((a) => /colesterol/i.test(a.name)).sort(sortDate)[0]
         return e
           ? action(
-              esc(e.name) +
-                '<h2>' +
-                esc(e.value + ' ' + e.unit) +
-                '</h2><small>Exame · ' +
-                fmt(e.date) +
-                '</small>',
+              `<div class="dvMetricLabel">${metricTitle(k, e.name)}</div><div class="dvMetricValue"><strong>${esc(e.value)}</strong>&nbsp;<span>${esc(e.unit.replaceAll(' ', '\u00a0'))}</span></div><small>Exame · ${fmt(e.date)}</small>`,
               'exam',
               '',
-              'card dvMini',
+              'card dvMini dvMetric',
             )
           : ''
       }
-      const rows = g.rows.filter((r) => r.indicator === k),
-        r = rows[0]
-      if (!r) return ''
-      const group = rows.filter((x) => x.unit === r.unit && x.stage === r.stage)
-      return action(
-        `<small>${names[k]}</small><h2>${value(r)}</h2>${group.length > 1 ? chart(group, true) : ''}<small>${esc(r.stage)} ${r.origin} · ${fmt(r.date)} ${r.time}</small>`,
-        'history',
-        k,
-        'card dvMini',
-      )
+      return g.rows.some((r) => r.indicator === k)
+        ? action(metricCard(k, g.rows, compact), summary ? 'history' : 'metricHistory', k, 'card dvMini dvMetric')
+        : ''
     })
     .filter(Boolean)
+  if (compact)
+    return (
+      (panels.length
+        ? '<div class="dvMetricGrid">' + panels.slice(0, limit).join('') + '</div>'
+        : '<p class="homeMeasurementsEmpty">Nenhuma medição selecionada disponível.</p>') +
+      action('Personalizar indicadores', 'panel', '', 'link homeMetricsSettings')
+    )
   return (
+    '<div class="dvIndicators">' +
     head('Meus indicadores', action('Personalizar', 'panel')) +
-    `<div class="dvGrid">${panels.length ? panels.slice(0, 3).join('') : action('Registrar ou importar medições', 'center')}</div>` +
+    (panels.length
+      ? '<div class="dvMetricGrid">' + panels.slice(0, 3).join('') + '</div>'
+      : summary
+        ? '<div class="dvActions">' + action('Registrar ou importar medições', 'center') + '</div>'
+        : '') +
+    (g.rows.length || !summary ? card(overviewChart(g, view, summary), 'dvAnalysis') : '') +
     (panels.length > 3
-      ? '<details class="dvExtra"><summary>Outros indicadores</summary><div class="dvGrid">' +
+      ? '<details class="dvExtra"><summary>Outros indicadores</summary><div class="dvMetricGrid">' +
         panels.slice(3).join('') +
         '</div></details>'
-      : '')
+      : '') +
+    '</div>'
   )
 }
 function passport(root, g) {
@@ -494,11 +464,7 @@ function history(g, q) {
         'origin',
         {
           '': 'Todas',
-          ...Object.fromEntries(
-            Object.keys(graphics)
-              .filter((x) => x !== 'Simulação')
-              .map((x) => [x, x]),
-          ),
+          ...Object.fromEntries(origins.map((x) => [x, x])),
         },
         q.origin,
       )}</div><div class="dvActions">${['Hoje', '7 dias', '30 dias', '90 dias', '1 ano'].map((v, i) => action(v, 'range', [1, 7, 30, 90, 365][i])).join('')}</div><div class="pair">${field('De', 'from', q.from, 'date')}${field('Até', 'to', q.to, 'date')}</div><button class="btn">Aplicar filtros</button></form>`,
@@ -516,16 +482,109 @@ function history(g, q) {
 
 const tabs = ['Visão geral', 'Meus aparelhos', 'Escanear', 'Histórico', 'Importar dados']
 const addDevice = action('Cadastrar dispositivo', 'new')
-function overview(g) {
-  const featured = favorites(g).find((d) => !d.archived)
-  const latest = g.rows.filter((r, i) => g.rows.findIndex((a) => a.indicator === r.indicator) === i)
-  return `<div class="dvHero"><div><b>HERA DEVICES</b><h2>Seus aparelhos. Sua saúde. Tudo em um só lugar.</h2>${action('Escanear meu aparelho', 'tab', 2, 'btn')}</div>${art(featured?.kind || 'pressure')}</div>
- <div class="dvActions">${action('Registrar medição', 'manual', '', 'btn')}${addDevice}${action('Importar histórico', 'tab', 4)}</div>
- <div class="dvCols"><div class="stack">${card(head('Últimas medições', action('Histórico', 'tab', 3, 'link')) + (latest.length ? list(latest.slice(0, 5)) : '<p>Comece com uma leitura manual ou uma foto do visor. Você confere tudo antes de salvar.</p>') + action('Personalizar início', 'panel'))}
- ${latest.length ? analytics(g.rows.filter((x) => x.indicator === latest[0].indicator && x.unit === latest[0].unit && x.stage === latest[0].stage).slice(0, 30)) : ''}</div>
- <div class="stack">${cards(g) || card('<h3>Um espaço para seus aparelhos</h3><p>Guarde seus registros mesmo sem Bluetooth ou internet no equipamento.</p>' + action('Explorar catálogo', 'tab', 1))}
- ${card('<h3>Privacidade e consulta</h3><p>Escolha quem pode ver cada indicador na sua rede de apoio.</p><div class="dvActions">' + action('Compartilhamento', 'support') + action('Passaporte de saúde', 'pdf') + '</div>')}
- ${g.lab ? action('Laboratório de dispositivos', 'lab', '', 'btn') : ''}</div></div>`
+const periods = { 7: 'Últimos 7 dias', 14: 'Últimos 14 dias', 30: 'Últimos 30 dias' }
+const devicePeriods = { 1: 'Hoje (atualização automática)', ...periods }
+const sortedMetrics = ['steps', 'heart', 'pressure', 'glucose', 'activity', 'distance', ...defaults]
+const primaryMetrics = ['steps', 'heart', 'pressure', 'glucose']
+
+function ownDevices(devices) {
+  return card(
+    `<div class="dvOwnedHeading">${metricIcon('devices')}<div><h2>Meus dispositivos</h2>
+    <small>${devices.length ? 'Aparelhos cadastrados na HERA' : 'Você ainda não cadastrou aparelhos.'}</small></div>
+    ${action(devices.length ? 'Gerenciar' : 'Ver catálogo', 'tab', 1, 'link')}</div>
+    ${
+      devices.length
+        ? '<div class="dvOwnedGrid">' +
+          devices
+            .map((d) =>
+              action(
+                `${art(d.kind)}<span class="dvOwnedText"><b>${esc(d.name)}</b><small>${d.metrics
+                  .slice(0, 2)
+                  .map((k) => names[k])
+                  .join(
+                    ' · ',
+                  )}</small><small class="dvRegistered">Cadastrado</small></span><span aria-hidden="true" class="dvChevron">›</span>`,
+                'deviceRows',
+                d.id,
+                'dvOwnedItem',
+              ),
+            )
+            .join('') +
+          '</div>'
+        : ''
+    }`,
+    'dvOwned',
+  )
+}
+
+function chartSelection(g, state, summary) {
+  const from = add(g.today, 1 - state.period)
+  const periodRows = g.rows.filter((r) => r.date >= from && r.date <= g.today)
+  const existing = new Set(g.rows.map((r) => r.indicator))
+  const recent = new Set(periodRows.map((r) => r.indicator))
+  const options = [...new Set(sortedMetrics)].filter(
+    (k) => existing.has(k) || (!summary && primaryMetrics.includes(k)),
+  )
+  const active = options.includes(state.metric)
+    ? state.metric
+    : options.find((k) => recent.has(k)) || options.find((k) => existing.has(k)) || 'steps'
+  return { options, active, periodRows }
+}
+
+function overviewChart(g, state, summary, plot) {
+  const { options, active, periodRows } = chartSelection(g, state, summary)
+  const todayView = !summary && state.period === 1
+  const otherMetrics = options.filter((k) => !primaryMetrics.includes(k))
+  const groups = readingGroups((plot?.rows ?? periodRows).filter((r) => r.indicator === active))
+  const group = groups[state.series] || groups[0] || []
+  const r = group[0]
+  const tabs = options
+    .filter((k) => primaryMetrics.includes(k))
+    .map(
+      (k) =>
+        `<button type="button" class="dvMetricChoice" data-dv="metric" data-id="${k}" aria-pressed="${k === active}">${metricTitle(k, { heart: 'Frequência cardíaca', pressure: 'Pressão', glucose: 'Glicemia' }[k])}</button>`,
+    )
+    .join('')
+  return `<div class="dvAnalysisHeader"><div class="dvAnalysisTitle">${metricIcon('activity')}<h2>Atividade e medidas</h2></div>
+    ${pick('Período', 'dvPeriod', summary ? periods : devicePeriods, String(state.period))}</div>
+    ${summary ? '' : `<small class="dvRefreshStatus" role="status" ${todayView ? '' : 'hidden'}>${todayView ? 'Leituras de hoje atualizadas a cada 30 s.' : ''}</small>`}
+    ${tabs ? '<div class="dvMetricChoices" role="group" aria-label="Indicadores principais">' + tabs + '</div>' : ''}
+    ${
+      otherMetrics.length
+        ? pick(
+            tabs ? 'Outros indicadores' : 'Indicador',
+            'dvMetric',
+            Object.fromEntries([['', 'Selecionar indicador'], ...otherMetrics.map((k) => [k, names[k]])]),
+            active,
+          )
+        : ''
+    }
+    ${groups.length > 1 ? pick('Série', 'dvSeries', Object.fromEntries(groups.map((items, i) => [i, seriesLabel(items[0])])), String(groups.indexOf(group))) : ''}
+    <div aria-live="polite" class="dvAnalysisResult">
+      ${
+        r
+          ? `<div class="dvAnalysisReading"><div><small>Última leitura · ${fmt(r.date)} · ${esc(r.time)}</small><div class="dvMetricValue">${displayValue(r)}</div></div>
+      ${r.second ? pressureLegend : ''}</div>
+      ${chart(group, false, !summary, todayView)}`
+          : '<p class="dvChartEmpty">Sem leituras de ' +
+            names[active].toLocaleLowerCase('pt-BR') +
+            ' neste período.</p>'
+      }
+      <div class="dvAnalysisFooter"><small>${r ? group.length + (group.length === 1 ? ' leitura' : ' leituras em ordem cronológica') : ''}${summary ? '<span>Até 8 leituras recentes por indicador</span>' : (plot?.more ?? g.more) ? '<span>Até 500 leituras no recorte</span>' : ''}</small>
+      ${action('Ver histórico do indicador', 'metricHistory', active, 'link')}</div>
+    </div>`
+}
+
+function overview(g, state) {
+  const devices = favorites(g).filter((d) => !d.archived)
+  return `<div class="dvOverview">
+    <div class="dvActions dvOverviewActions">${action('Registrar medição', 'manual', '', 'btn')}${action('Escanear meu aparelho', 'tab', 2)}${action('Importar histórico', 'tab', 4)}${addDevice}</div>
+    ${indicators(g, state)}
+    ${ownDevices(devices)}
+    ${g.rows.length ? card(head('Últimas medições', action('Histórico', 'tab', 3, 'link')) + list(g.rows.slice(0, 5))) : ''}
+    <div class="dvActions">${action('Compartilhamento', 'support')}${action('Passaporte de saúde', 'pdf')}
+    ${g.lab ? action('Laboratório de dispositivos', 'lab', '', 'btn') : ''}</div>
+  </div>`
 }
 function equipmentPage(g) {
   return (
@@ -556,42 +615,71 @@ function equipmentPage(g) {
     '</div><p>Biossensores hormonais são uma possibilidade de pesquisa futura. Não há integração hormonal com relógios ou anéis comuns.</p>'
   )
 }
-export async function mount(root, area) {
+export async function mount(root, area, limit) {
+  const summaryOnly = area === 'home'
   let tab = root.dataset.history != null ? 3 : 0,
-    q = root.dataset.history ? { indicator: root.dataset.history, from: add(today, -29), to: today } : {}
+    q = root.dataset.history
+      ? { indicator: root.dataset.history, from: root.dataset.from || add(today, -29), to: today }
+      : {}
+  const view = { period: summaryOnly ? 30 : 14, metric: '', series: 0 }
   let g,
+    plot,
+    plotTimer,
+    plotRequest,
     revision = 0,
     busy = false,
     controller
   const ownerId = s.userId
   const active = () => root.isConnected && s.userId === ownerId
+  const inOverview = () => area === 'center' && tab === 0 && active()
+  function stopChart() {
+    clearTimeout(plotTimer)
+    plotRequest?.abort()
+  }
   async function load(transition = false) {
+    stopChart()
+    plot = undefined
     const id = ++revision
     controller?.abort()
     controller = new AbortController()
+    const { signal } = controller
     const params =
-      area === 'home'
+      summaryOnly
         ? { summary: '1' }
         : area === 'passport'
           ? { ...(start ? { from: start } : {}), to: end }
           : tab === 3
             ? q
             : {}
-    const data = await api('devices?' + new URLSearchParams(params))
-    if (!active() || revision !== id) return
+    const data = await api('devices?' + new URLSearchParams(params), undefined, 'GET', signal).catch(
+      (err) => {
+        if (!signal.aborted) throw err
+      },
+    )
+    if (signal.aborted || !active() || revision !== id) return
     g = data
     if (area !== 'center') {
-      root.innerHTML = area === 'home' ? home(g) : passport(root, g)
+      root.innerHTML = summaryOnly ? indicators(g, view, summaryOnly, limit) : passport(root, g)
       return
     }
-    root.innerHTML = `<div class="between"><h1>Meus dispositivos</h1>${tab !== 0 ? action('Registrar medição', 'manual') : ''}</div>
+    const deviceCount = g.devices.filter((d) => !d.archived).length
+    root.innerHTML = `<div class="dvPageHeading"><div><h1>Aparelhos</h1><p>Seus dispositivos e leituras registradas ou importadas</p></div>${
+      tab === 0
+        ? action(
+            `<span class="dvCountDot" aria-hidden="true"></span>${deviceCount} ${deviceCount === 1 ? 'aparelho cadastrado' : 'aparelhos cadastrados'} <span aria-hidden="true">›</span>`,
+            'tab',
+            1,
+            'pill dvCount',
+          )
+        : action('Registrar medição', 'manual')
+    }</div>
  <div class="dvNav">${tabs.map((t, i) => action(t, 'tab', i, tab === i ? 'btn' : '')).join('')}</div><div class="stack" id="dvBody"></div>`
     const box = root.querySelector('#dvBody')
     const ctx = {
       box,
       g,
       save,
-      signal: controller.signal,
+      signal,
       photo: (r, photo) => record(g, save, r, photo),
       chart,
     }
@@ -600,13 +688,17 @@ export async function mount(root, area) {
     else if (tab === 5 && g.lab) (await import('./device-lab.js')).lab(ctx)
     else
       box.innerHTML =
-        (tab === 0 ? overview(g) : tab === 1 ? equipmentPage(g) : history(g, q)) +
+        (tab === 0 ? overview(g, view) : tab === 1 ? equipmentPage(g) : history(g, q)) +
         (s.devices.length || s.measurements.length || s.exams.length
           ? '<details class="card devicesPane"><summary>Registros anteriores do diário</summary>' +
             s.devices.map((d) => '<p>' + esc(d.name + ' · ' + d.kind) + '</p>').join('') +
             readings() +
             '</details>'
           : '')
+    if (inOverview()) {
+      view.metric = chartSelection(g, view, summaryOnly).active
+      void syncChart()
+    }
     if (transition && revision === id) Experience.enterScreen(box)
   }
   async function save(action) {
@@ -633,6 +725,72 @@ export async function mount(root, area) {
     await load(true)
     if (active()) root.scrollIntoView({ block: 'start' })
   }
+  function refreshChart(focus) {
+    const panel = root.querySelector('.dvAnalysis')
+    const focused = document.activeElement
+    if (!focus && panel.contains(focused)) {
+      if (focused.name) focus = `[name="${CSS.escape(focused.name)}"]`
+      else if (focused.dataset.dv)
+        focus = `[data-dv="${CSS.escape(focused.dataset.dv)}"][data-id="${CSS.escape(focused.dataset.id)}"]`
+    }
+    panel.innerHTML = overviewChart(g, view, summaryOnly, plot)
+    if (focus) panel.querySelector(focus)?.focus({ preventScroll: true })
+  }
+  async function syncChart() {
+    stopChart()
+    if (!inOverview()) return
+    if (document.hidden) {
+      plotTimer = setTimeout(syncChart, 30000)
+      return
+    }
+    const request = new AbortController()
+    plotRequest = request
+    try {
+      const to = spDay(Date.now())
+      const query = new URLSearchParams({ indicator: view.metric, from: add(to, 1 - view.period), to })
+      const data = await api('devices?' + query, undefined, 'GET', request.signal)
+      if (request.signal.aborted || !inOverview()) return
+      const changed =
+        !plot ||
+        plot.version !== data.version ||
+        plot.today !== data.today ||
+        root.querySelector('.dvRefreshStatus')?.dataset.failed
+      plot = data
+      if (changed) refreshChart()
+    } catch {
+      const status = root.querySelector('.dvRefreshStatus')
+      if (status && !request.signal.aborted) {
+        status.hidden = false
+        status.dataset.failed = 'true'
+        status.textContent =
+          view.period === 1
+            ? 'Atualização indisponível. Tentaremos novamente em instantes.'
+            : 'Não foi possível atualizar as leituras. Selecione o período novamente.'
+      }
+    } finally {
+      if (!request.signal.aborted && inOverview() && view.period === 1)
+        plotTimer = setTimeout(syncChart, 30000)
+    }
+  }
+  function changeChart(focus) {
+    plot = undefined
+    view.series = 0
+    view.metric = chartSelection(g, view, summaryOnly).active
+    refreshChart(focus)
+    if (inOverview()) void syncChart()
+  }
+  root.onchange = ({ target }) => {
+    if (!active() || !g || tab !== 0 || !target.closest('.dvAnalysis')) return
+    const { name, value } = target
+    const focus = `[name="${name}"]`
+    if (name === 'dvSeries') {
+      view.series = Number(value)
+      return refreshChart(focus)
+    }
+    if (name === 'dvPeriod') view.period = Number(value)
+    if (name === 'dvMetric') view.metric = value
+    changeChart(focus)
+  }
   root.onsubmit = (e) => {
     if (e.target.id === 'dvFilters') {
       e.preventDefault()
@@ -644,13 +802,27 @@ export async function mount(root, area) {
     if (!b || !active() || busy || !g) return
     const { dv, id } = b.dataset,
       d = g.devices.find((x) => x.id === id),
-      r = g.rows.find((x) => x.id === id)
+      r = plot?.rows.find((x) => x.id === id) || g.rows.find((x) => x.id === id)
     try {
       switch (dv) {
         case 'center':
           return go(3)
-        case 'history':
-          return deviceHistory(id)
+        case 'history': {
+          const oldest = latestSeries(g.rows, id).at(-1)?.date
+          return deviceHistory(id, oldest && oldest < add(g.today, -29) ? oldest : add(g.today, -29))
+        }
+        case 'metric':
+          view.metric = id
+          return changeChart(`[data-dv="metric"][data-id="${id}"]`)
+        case 'metricHistory': {
+          const to = plot?.today ?? g.today
+          const from = add(to, 1 - view.period)
+          if (summaryOnly) return deviceHistory(id, from)
+          return await navigate(3, {
+            indicator: id,
+            ...(b.closest('.dvAnalysis') ? { from, to } : {}),
+          })
+        }
         case 'exam':
           return go(4)
         case 'panel':
@@ -704,6 +876,7 @@ export async function mount(root, area) {
   if (area === 'center') {
     const observer = new MutationObserver(() => {
       if (!active()) {
+        stopChart()
         controller?.abort()
         observer.disconnect()
       }

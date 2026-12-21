@@ -77,11 +77,39 @@ const susArea = (label, k, v = '', max = 1200) =>
 const susWhere = (x) => [x.specialty, x.unit].filter(Boolean).map(esc).join(' · ')
 const susNote =
   '<small>Registros pessoais atualizados por você. Não há sincronização com o SUS, posição oficial na fila ou previsão de atendimento.</small>'
+function homeJourney() {
+  return card(
+    '<div class="homeSusMotif" aria-hidden="true"><span></span><span></span><span></span>' + ic(22) + '</div>' +
+      '<div class="stack homeSusText"><h2>Jornada SUS</h2>' +
+      '<div id="homeJourneyStatus" aria-live="polite"><p>Consultando suas jornadas…</p></div>' +
+      '<div class="row wrap homeSusActions">' +
+      btn('Ver minha jornada', 'go(10)', 'btn', 24) +
+      link('Preparar consulta', 'prepare()') +
+      '</div></div>',
+    'homeSus',
+  )
+}
+async function loadHomeJourney() {
+  const status = $('#homeJourneyStatus')
+  if (!status) return
+  try {
+    const { items } = await api('sus/journeys?status=Ativa')
+    if (!status.isConnected) return
+    const latest = items[0]
+    status.innerHTML = latest
+      ? '<p><strong>' + esc(latest.title) + '</strong></p><p>' +
+        esc(latest.detail.next || latest.upcoming?.name || 'Registre o próximo passo') +
+        '</p><small>Informações registradas por você</small>'
+      : '<p>Nenhuma jornada ativa. Abra a Jornada SUS para registrar seu próximo passo.</p>'
+  } catch {
+    if (status.isConnected) status.innerHTML = '<p>Não foi possível consultar suas jornadas agora.</p>'
+  }
+}
 function journey() {
   return (
     title(
       'Minha jornada SUS',
-      'Da primeira anotação ao retorno.',
+      'Organize as etapas do seu atendimento, da primeira anotação ao retorno.',
       btn('Encontrar unidade', 'findUnits()', 'btn', 21),
     ) +
     '<div class="stack susPage">' +
@@ -159,16 +187,17 @@ function susPager({ page, size, total }, fn) {
 function loadJourneys(filter = 0, p = 1) {
   return susLoad(
     'journeys?page=' + p + '&status=' + susStates[filter],
-    (data) =>
-      card(
-        '<div class="susHero"><div class="stack mini"><b class="kicker">Meu cuidado</b><h2>Uma jornada de cada vez</h2><p>Acompanhe consultas, exames e encaminhamentos em uma linha do tempo.</p>' +
+    (data) => {
+      const intro = card(
+        '<div class="susHero"><div class="stack mini"><h2>Organize seu atendimento</h2><p>Acompanhe consultas, exames e encaminhamentos em uma linha do tempo.</p>' +
           btn('Nova jornada', 'journeyEditor(false)', 'btn', 7) +
           '</div>' +
           img('pasta', 'susArt') +
           '</div>' +
           susNote,
         'stack susIntro',
-      ) +
+      )
+      return (data.items.length ? '' : intro) +
       '<div class="between wrap"><h2>Minhas jornadas</h2>' +
       tabs(['Ativas', 'Finalizadas', 'Arquivadas'], filter, 'loadJourneys') +
       '</div>' +
@@ -224,7 +253,9 @@ function loadJourneys(filter = 0, p = 1) {
                 : 'Crie uma jornada para cada necessidade. Os acompanhamentos rápidos continuam abaixo.') +
               '</p>',
           )) +
-      susPager(data, (n) => 'loadJourneys(' + filter + ',' + n + ')'),
+      susPager(data, (n) => 'loadJourneys(' + filter + ',' + n + ')') +
+      (data.items.length ? intro : '')
+    },
   )
 }
 const currentSus = () => $('#susContent')?.current
@@ -550,6 +581,7 @@ async function susCare({ events, exams }) {
     $('#carePeriod').value = 'custom'
     careChoose('custom')
     $('[name=careStart]').value = dates[0]
+    Experience.syncDate($('[name=careStart]'))
   }
   const node = $('#careData')
   await loadCare()
@@ -655,19 +687,19 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
   const f = dlg.querySelector('form'),
     el = f.elements
   function toggle() {
-    el.scheduled.closest('label').hidden = el.kind.value === 'Necessidade'
+    el.scheduled.closest('.exDateField').hidden = el.kind.value === 'Necessidade'
     const initial = el.kind.value === 'Necessidade',
       closed = !initial && el.outcome.value !== 'Não se aplica'
     el.outcome.closest('label').hidden = initial
-    el.closed.closest('label').hidden = !closed
-    el.closed.required = closed
-    el.attended.closest('label').hidden = closed
-    el.reminder.closest('label').hidden = !!el.attended.value || closed
+    el.closed.closest('.exDateField').hidden = !closed
+    el.closed.closest('.exDateField').querySelector('[data-date-display]').required = closed
+    el.attended.closest('.exDateField').hidden = closed
+    el.reminder.closest('.exDateField').hidden = !!el.attended.value || closed
     $('#afterCare').hidden = closed || !el.attended.value || !['Consulta', 'Retorno'].includes(el.kind.value)
   }
   f.oninput = toggle
   toggle()
-  if (post) el.attended.focus()
+  if (post) el.attended.closest('.exDateField').querySelector('[data-date-display]').focus()
 }
 function loadWaits(page = 1) {
   return susLoad(

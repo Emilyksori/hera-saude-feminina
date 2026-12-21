@@ -217,7 +217,7 @@ function tuft(x, y, s, flower = false) {
 }
 const island =
   'M75 319L425 140Q480 112 535 140L885 319Q956 355 885 395L535 577Q480 605 425 577L75 395Q4 355 75 319Z'
-function ground(light) {
+function ground(light, atmosphere) {
   const dusk = light === 'Entardecer',
     dawn = light === 'Amanhecer'
   const sky = night
@@ -229,6 +229,17 @@ function ground(light) {
         : ['#b8e8ee', '#ecf7e7', '#d0eadf']
   ctx.fillStyle = grad(0, 0, 0, 680, ...sky)
   ctx.fillRect(0, 0, 960, 680)
+  if (atmosphere?.sky && atmosphere.petals) {
+    ctx.save()
+    ctx.globalAlpha = night ? 0.52 : 0.3
+    ctx.fillStyle = grad(0, 0, 840, 620, atmosphere.sky, atmosphere.sky, atmosphere.petals)
+    ctx.fillRect(0, 0, 960, 680)
+    ctx.globalAlpha = night ? 0.35 : 0.45
+    for (const [x, y, scale, angle] of [[87, 78, .75, -.6], [146, 142, .4, .6], [206, 49, .55, -.3], [862, 117, .55, .7]]) {
+      at(x, y, () => line('M0 0C-13-3-12-18 4-19C11-15 14-5 0 0Z', atmosphere.petals), scale, angle)
+    }
+    ctx.restore()
+  }
   seed = 336
   for (let i = 0; i < 70; i++)
     dot(rand() * 960, rand() * 350, 1 + rand() * 2, 2, night ? '#fff4bdad' : '#ffffff96')
@@ -739,18 +750,19 @@ const landscapes = new Map()
 export function paint(
   canvas,
   items,
-  { light = 'Dia', edit = false, selected, preview, clock = 0, effect } = {},
+  { light = 'Dia', edit = false, selected, preview, clock = 0, effect, atmosphere } = {},
 ) {
   ctx = canvas.getContext('2d')
   night = light === 'Noite'
-  if (!landscapes.has(light)) {
+  const landscapeKey = [light, atmosphere?.sky, atmosphere?.petals].join(':')
+  if (!landscapes.has(landscapeKey)) {
     if (landscapes.size >= 2) landscapes.delete(landscapes.keys().next().value)
     landscapes.set(
-      light,
-      layer(960, 680, () => ground(light), 1.5),
+      landscapeKey,
+      layer(960, 680, () => ground(light, atmosphere), 1.5),
     )
   }
-  const terrain = landscapes.get(light)
+  const terrain = landscapes.get(landscapeKey)
   ctx.save()
   ctx.scale(canvas.width / 960, canvas.height / 680)
   ctx.drawImage(terrain, 0, 0, 960, 680)
