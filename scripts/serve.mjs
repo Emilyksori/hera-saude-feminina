@@ -9,6 +9,8 @@ const types = {
   '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
   '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.svg': 'image/svg+xml',
   '.mjs': 'text/javascript; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -63,6 +65,7 @@ export function makeServer() {
     }
     if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405, { Allow: 'GET, HEAD' }).end()
     const path = req.url.split('?')[0]
+    if (path === '/conheca' || path === '/conheca/') return res.writeHead(302, { Location: '/' }).end()
     if (process.env.HERA_WATCH === '1') {
       if (path === '/_dev/reload') {
         res.writeHead(200, { 'Content-Type': 'text/event-stream' })

@@ -73,7 +73,6 @@ function deviceLines(lines, has) {
         r.stage,
         r.origin,
         r.corrected ? 'Corrigida' : '',
-        has('dn' + r.id) ? r.note : '',
       ]
         .filter(Boolean)
         .join(' | '),

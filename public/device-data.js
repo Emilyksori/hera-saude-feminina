@@ -28,7 +28,7 @@ export const catalog = {
   other: ['Outro aparelho', Object.keys(units).join(' '), 'other'],
 }
 export const defaults =
-  'heart glucose pressure sleep steps oxygen temperature weight energy rest activity distance fat sys dia cholesterol'.split(
+  'pressure glucose heart sleep steps oxygen temperature weight energy rest activity distance fat sys dia cholesterol'.split(
     ' ',
   )
 const dateFormatter = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' })

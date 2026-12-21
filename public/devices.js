@@ -193,7 +193,7 @@ function home(g) {
 }
 function passport(root, g) {
   root.entries = g.rows
-  return `<details><summary>Medições dos aparelhos (${g.rows.length})</summary><p>Marque somente o que deseja levar. Confira a prévia antes de exportar.</p>${g.more ? 'Até 500 leituras recentes. Reduza o período.' : ''}${g.rows.map((r) => check(summary(r) + (r.pulse ? ' · pulso ' + esc(r.pulse) + ' bpm' : ''), 'dv' + r.id) + (r.note ? check('Incluir observação · ' + esc(r.note), 'dn' + r.id) : '')).join('')}${check('Usar o gráfico para até 12 leituras da mesma unidade e indicador simples, com valores não negativos', 'dvChart')}</details>`
+  return `<details><summary>Medições dos aparelhos (${g.rows.length})</summary><p>Marque somente o que deseja levar. Confira a prévia antes de exportar.</p>${g.more ? 'Até 500 leituras recentes. Reduza o período.' : ''}${g.rows.map((r) => check(summary(r) + (r.pulse ? ' · pulso ' + esc(r.pulse) + ' bpm' : ''), 'dv' + r.id)).join('')}${check('Usar o gráfico para até 12 leituras da mesma unidade e indicador simples, com valores não negativos', 'dvChart')}</details>`
 }
 
 function modal(title, body, submit, save) {
@@ -615,9 +615,10 @@ export async function mount(root, area) {
     try {
       const result = await api('devices', { key: crypto.randomUUID(), version: g.version, action })
       if (active()) {
-        if (dlg.open) dlg.close()
+        const submittedDialog = dlg.open ? dlg.firstElementChild : null
         if (tab === 4) tab = 0
         await load()
+        if (active() && submittedDialog?.isConnected) dlg.close()
         toast(result.skipped ? 'Registro duplicado ignorado.' : 'Alterações salvas.')
       }
       return result

@@ -19,6 +19,37 @@ function susUnitFilter(units, kind, term, point) {
     .map((u) => ({ ...u, km: point && u.point ? kmBetween(point, u.point) : null }))
     .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity) || a.name.localeCompare(b.name, 'pt-BR'))
 }
+const municipalMedicationSources = {
+  'curitiba/pr': {
+    name: 'Curitiba/PR',
+    pharmacy: 'https://saude.curitiba.pr.gov.br/conteudo/medicamentos/1050',
+    disposal: 'https://coletalixo.curitiba.pr.gov.br/',
+  },
+  'sorocaba/sp': {
+    name: 'Sorocaba/SP',
+    pharmacy: 'https://saude.sorocaba.sp.gov.br/destaques/programa-de-medicamento-gratuito/',
+    donations: 'https://uniso.br/arquivos/pdf/manual-do-aluno.pdf#page=13',
+    disposal: 'https://www.bibliotecajuridica.sp.gov.br/medicamentos-vencidos-onde-descartar/',
+  },
+}
+function municipalityParts(value) {
+  const text = String(value || '').trim()
+  const match = text.match(/^(.*?)\s*(?:[/-]|,|\s)\s*([A-Za-z]{2})$/u)
+  if (!match) return { name: text, uf: '' }
+  return { name: match[1].trim(), uf: match[2].toUpperCase() }
+}
+function municipalityMedicationSources(value) {
+  const { name, uf } = municipalityParts(value)
+  const city = clean(name).trim()
+  if (uf) return municipalMedicationSources[city + '/' + uf.toLowerCase()]
+  return Object.entries(municipalMedicationSources).find(([key]) => key.split('/')[0] === city)?.[1]
+}
+function municipalityMedicationLink(value) {
+  const city = municipalityMedicationSources(value)
+  return city
+    ? '<p>' + outbound('Assistência farmacêutica e retirada · ' + city.name, city.pharmacy) + '</p>'
+    : '<p>Consulte a assistência farmacêutica da sua cidade para informações de retirada.</p>'
+}
 async function findUnits(kind = 'Todas') {
   pop('HERA Localiza', '<div class="stack loc" id="loc"><p role="status">Consultando catálogo…</p></div>')
   const root = $('#loc')
@@ -28,7 +59,8 @@ async function findUnits(kind = 'Todas') {
     const [{ summary, cities }, { favorites }] = await Promise.all([api('sus/cities'), api('sus/favorites')])
     if (!alive()) return
     const ufs = [...new Set(cities.map((c) => c.uf))].sort()
-    const matches = cities.filter((c) => clean(c.name) === clean(s.city || ''))
+    const profilePlace = municipalityParts(s.city)
+    const matches = cities.filter((c) => clean(c.name) === clean(profilePlace.name) && (!profilePlace.uf || c.uf === profilePlace.uf))
     const town = matches.length === 1 ? matches[0] : null
     root.innerHTML =
       '<small>' +

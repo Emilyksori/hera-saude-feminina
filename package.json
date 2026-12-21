@@ -25,7 +25,8 @@
     "lint": "eslint backend public/*.js scripts cypress",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write backend/src backend/tests scripts/*.mjs public/*.js",
-    "test:persistence": "node scripts/persistence.mjs"
+    "test:persistence": "node scripts/persistence.mjs",
+    "seed:demo": "node --import tsx scripts/seed-demo-accounts.mjs"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",

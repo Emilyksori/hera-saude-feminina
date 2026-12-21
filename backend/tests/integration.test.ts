@@ -908,3 +908,33 @@ it('INS · consulta PostgreSQL de pedidos e respostas estruturadas sem textos li
     JSON.stringify({ mediana: (timings[9] + timings[10]) / 2, p95: timings[18] }),
   )
 })
+
+it('CT-FASE-014 · persiste fase, medicamentos legados e retiradas sem compartilhar entre contas', async () => {
+  const owner = fixture()
+  const a = await send('register', owner)
+  const b = await send('register', fixture())
+  const initial = (await send('state', undefined, a.cookie)).data
+  const life = {
+    entries: [{
+      id: 1, phase: 3, group: 'symptom', date, time: '20:10', kind: 'Ondas de calor',
+      minutes: 2, seconds: 0, intensity: 4, sleep: true, context: 'Sintético', detail: '',
+    }],
+    plan: [], situation: 'Ainda não sei identificar', feedingHidden: false,
+  }
+  const preferences = {
+    ...owner.preferences, mode: 3, settings: { ...owner.preferences.settings, life },
+  }
+  const medications = [
+    { name: 'Registro legado sintético', date },
+    { name: 'Item fictício', date, concentration: 'Concentração informada', archived: true,
+      pickups: [{ date, quantity: '1', unit: 'Unidade fictícia' }] },
+  ]
+  const modified = { userId: initial.userId, revision: initial.revision, preferences, medications }
+  expect((await send('state', modified, b.cookie, 'PATCH')).status).toBe(403)
+  expect((await send('state', modified, a.cookie, 'PATCH')).status).toBe(200)
+  const login = await send('login', { email: owner.email, password: owner.password })
+  const restored = (await send('state', undefined, login.cookie)).data
+  expect(restored).toMatchObject({ preferences, medications })
+  expect((await send('state', undefined, b.cookie)).data.medications).toEqual([])
+  expect((await send('state', undefined, b.cookie)).data.preferences.settings.life).toBeUndefined()
+})

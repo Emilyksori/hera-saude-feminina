@@ -89,9 +89,9 @@ export type Panel = {
   keys: string[]
 }
 export const panelDefault = [
-  'heart',
-  'glucose',
   'pressure',
+  'glucose',
+  'heart',
   'sleep',
   'steps',
   'oxygen',

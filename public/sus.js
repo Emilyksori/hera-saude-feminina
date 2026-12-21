@@ -191,13 +191,6 @@ function extendPass(lines, a, has) {
     )
   more.push('Exames selecionados: ' + s.exams.filter((e, i) => has('x' + i)).length)
   if (graph.length) more.push('Registros por mês: ' + graph.map(([m, v]) => m + ' (' + v + ')').join(', '))
-  if ($('#allergies').value.trim()) more.push('Alergias informadas: ' + $('#allergies').value.trim())
-  if ($('#moreInfo').value.trim()) more.push('Outras informações: ' + $('#moreInfo').value.trim())
-  if ($('#meds').value.trim()) more.push('Medicamentos relatados: ' + $('#meds').value.trim())
-  s.docs.forEach((d, i) => {
-    if (has('doc' + i))
-      more.push(d.category + ' - ' + fmt(d.date) + ' - ' + d.name + (d.structured ? '' : ' - ' + d.text))
-  })
   lines.push(...more, '')
   $('#summaries').innerHTML = graph.length
     ? '<b>Evolução dos registros selecionados</b>' + bars(graph)
@@ -268,8 +261,10 @@ function tracking() {
   )
 }
 function reminderPanel() {
-  let d = tracks().find((x) => x.status !== 'Concluído')
-  return d
+  const d = tracks().find((x) => x.status !== 'Concluído')
+  const pickups = s.medications.filter((row) => !row.archived && row.nextPickup && row.nextPickup <= add(today, 7))
+    .sort((a, b) => a.nextPickup.localeCompare(b.nextPickup))
+  const appointment = d
     ? card(
         '<div class="row"><span class="icon">' +
           ic(1) +
@@ -284,6 +279,11 @@ function reminderPanel() {
         'between wrap',
       )
     : ''
+  const medication = pickups.length ? card(
+    '<h3>Retiradas informadas</h3><ul>' + pickups.map((row) => '<li>' + esc(row.name) + ' · ' +
+      fmt(row.nextPickup) + (row.nextPickup < today ? ' · data já passou' : '') + '</li>').join('') + '</ul>',
+  ) : ''
+  return appointment + medication
 }
 function need() {
   pop(
@@ -302,42 +302,35 @@ function need() {
 
 let pdfBars = []
 function pageBrand(i, n) {
-  let stream =
-    '0.99 0.92 0.95 rg 0 772 595 70 re f\n0.55 0.04 0.23 rg BT /F1 20 Tf 42 799 Td (HERA    |    Passaporte de saúde) Tj ET\n'
-  stream +=
-    '0.36 0.2 0.3 rg BT /F1 10 Tf 42 35 Td (Registro pessoal    /    Sem vínculo oficial com o SUS) Tj ET\nBT /F1 10 Tf 510 35 Td (' +
-    (i + 1) +
-    ' de ' +
-    n +
-    ') Tj ET\n'
+  let stream = personalPdfBrand('Passaporte de saúde', i, n)
   if (i || !pdfBars.length) return stream
   let subset = pdfBars.slice(-12),
     max = Math.max(1, ...subset.map((a) => a[1])),
-    w = 510 / subset.length
+    w = 453 / subset.length
   stream +=
-    'BT /F1 11 Tf 42 746 Td (' +
+    'BT /F1 11 Tf 85 700 Td (' +
     (pdfBars.devices || 'Episódios selecionados por mês com registro') +
     (pdfBars.length > 12 ? ' - últimos 12 meses com registro' : '') +
     ') Tj ET\n'
   subset.forEach(([m, v], k) => {
-    let x = 42 + k * w,
-      h = (42 * v) / max
+    let x = 85 + k * w,
+      h = (23 * v) / max
     stream +=
       '0.81 0.1 0.36 rg ' +
       x +
-      ' 680 ' +
+      ' 664 ' +
       Math.min(64, w - 6) +
       ' ' +
       h +
       ' re f\n0.24 0.12 0.18 rg BT /F1 9 Tf ' +
       x +
       ' ' +
-      (685 + h) +
+      (668 + h) +
       ' Td (' +
       v +
       ') Tj ET\nBT /F1 9 Tf ' +
       x +
-      ' 665 Td (' +
+      ' 651 Td (' +
       m +
       ') Tj ET\n'
   })

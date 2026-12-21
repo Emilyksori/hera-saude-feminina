@@ -487,14 +487,7 @@ const management = (() => {
         downloadReportPdf(
           executive.join('\n'),
           file,
-          (i, n) =>
-            '0.22 0.15 0.25 rg 0 772 595 70 re f 1 1 1 rg BT /F1 17 Tf 42 800 Td (HERA Insights    /    ' +
-            (demo ? 'DEMO - Dados sintéticos' : 'Relatório executivo') +
-            ') Tj ET\n0.22 0.15 0.25 rg BT /F1 10 Tf 42 36 Td (Agregados protegidos     /     ' +
-            (i + 1) +
-            ' de ' +
-            n +
-            ') Tj ET\n',
+          (i, n) => personalPdfBrand(demo ? 'Insights · Dados sintéticos' : 'Insights · Relatório executivo', i, n, 'HERA Insights · Agregados protegidos'),
         )
       } else chartImage(d, key, file)
     } catch (e) {

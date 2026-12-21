@@ -360,3 +360,26 @@ HERA_TEST=1 HERA_QA_VIDEO=1 node scripts/experience-evidence.mjs depois
 ```
 
 Use `HERA_AXE_PATH` para aplicar a auditoria automatizada com axe-core local. O roteiro de capturas usa 29 referências iniciais e cria a amostra posterior, incluindo os dez personagens em execução. Para usar WebKit, instale o navegador e as bibliotecas de sistema adequadas e execute com `HERA_QA_WEBKIT=1`. Consulte a [galeria](../qa/evidencias/hera-experience-revisao/index.html), o [registro de execução](PROGRESSO_ETAPA_13_REVISAO.md) e o [roteiro do iPhone](ACESSIBILIDADE.md#validação-em-safari-no-iphone).
+
+## Etapa 14
+
+As contas fictícias usam a tela normal de login. Aponte `DATABASE_URL` para o PostgreSQL local isolado `hera_experience_test`, defina `HERA_TEST=1` e execute `npm run migrate` e `npm run seed:demo`. Com o servidor de QA em `http://127.0.0.1:3520`, execute `node scripts/final-experience-e2e.mjs`.
+
+Execute os casos com dados fictícios:
+
+| Caso | Cenário | Resultado esperado |
+| --- | --- | --- |
+| CT-DEMO-001 | Entrar como Emily e Matheus pelo login normal | Emily tem registros fictícios persistidos e Matheus vê o conteúdo autorizado pela Rede de Apoio |
+| CT-FASE-001 | Abrir gestação, salvar caderneta e plano, baixar PDF, conferir pós-parto e climatério | O novo registro aparece e o plano é exportado em PDF A4 |
+| CT-FASE-014 | Gravar preferências de fase, medicamentos legados e retirada, sair e entrar | A titular recupera os próprios dados; a outra conta continua vazia |
+| CT-BLOOM-014 | Abrir o Canvas e alternar a consulta de Curitiba para Sorocaba | O jardim continua funcional e o município antigo sai dos resultados |
+| CT-LAYOUT-014 | Percorrer 320, 390, 430, 768 e 1280 px e verificar 12 paletas em claro e escuro | Sem overflow na Home e contraste mínimo de 4,5 nos pares de tokens testados |
+| CT-MED-014 | Cadastrar, registrar retirada e recarregar | O histórico reaparece no PostgreSQL |
+| CT-REDE-014 | Escolher vínculo, aplicar modelo, revisar e gerar convite | QR e link disponíveis, com exames e medicamentos desmarcados |
+
+```sh
+HERA_TEST_ORIGIN=http://127.0.0.1:3520 node scripts/final-experience-e2e.mjs
+HERA_TEST_ORIGIN=http://127.0.0.1:3520 node scripts/final-private-e2e.mjs
+```
+
+O segundo script confirma `/api/health/db` antes de registrar a conta sintética. Para salvar capturas do primeiro, configure `HERA14_EVIDENCE=qa/evidencias/hera-etapa-14`. Consulte o [resultado da etapa](PROGRESSO_ETAPA_14.md) e a [galeria](../qa/evidencias/hera-etapa-14/index.html).

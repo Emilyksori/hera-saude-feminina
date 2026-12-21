@@ -459,3 +459,33 @@ body.companion .nav:focus-visible {
   color: #532617;
   border: 1px solid #e3b09c;
 }
+.netInviteChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.netInviteChoices legend { margin-block-end: 0.4rem; font-weight: 700; }
+.netInviteChoices label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 3rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border, var(--line));
+  border-radius: 0.9rem;
+}
+.netInviteChoices label:has(:checked) { background: color-mix(in srgb, currentColor 10%, transparent); }
+.netInviteChoices small { display: block; }
+.netInviteChoices svg { inline-size: 1.2rem; flex: none; }
+.netGuideGrid { align-items: start; }
+.netGuideGrid .netGuide > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3rem;
+}
+.netGuideGrid .netGuide > summary small { display: block; }
+.netGuideGrid .netGuide > summary .netArt { flex: none; width: 3rem; height: 3rem; }

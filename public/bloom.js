@@ -56,8 +56,7 @@ const uniso = source(
   'Uniso · Manual 2026.2, p. 25',
 )
 const vital = `Farmácia Comunitária Vital Brazil · Rua Doutor Seme Stefano, 13, Jardim Vergueiro, Sorocaba/SP. Confirme antes com @fcvbsorocaba. Consulte locais de entrega e horários em ${uniso}. ${source('https://focas.uniso.br/index.php/2024/09/13/farmacia-comunitaria-vital-brazil-fornece-medicamentos-gratuitos-e-recebe-doacao-de-remedios/', 'A Uniso cita medicamentos sem refrigeração')}.`
-const disposal = `Medicamentos vencidos ou em desuso devem ir a pontos de descarte habilitados. Confirme a participação da farmácia ou drogaria na logística reversa. Descarte não é doação. ${source('https://www.bibliotecajuridica.sp.gov.br/medicamentos-vencidos-onde-descartar/', 'Orientação do Estado de SP')}`
-const stamp = 'Fontes consultadas em 20/12/2026. Confirme antes de sair.'
+const stamp = 'Consulte a fonte para confirmar locais de entrega e horários.'
 const synthetic = 'Ambiente de demonstração — dados sintéticos.'
 const dayDelta = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86400000)
 export function range(mode, now, offset = 0) {
@@ -190,36 +189,31 @@ export async function openBloom(root) {
 <div class="btabs">${sections.map((x, i) => button(ic([2, 15, 5, 17, 11][i]) + '<span>' + x + '</span>', 'tab', i, i === tab ? 'active' : '')).join('')}</div>
 <div class="berror" role="alert"></div>
 ${tab === 0 || tab === 4 ? garden() : tab === 1 ? donate() : tab === 2 ? help() : collection()}
-${tab === 0 && !draft ? panel(`<h3>Campanhas empresariais</h3><p>${g.entries.filter((d) => d.company && d.status === 'Declarada' && d.category === 'Absorventes' && d.unit === 'Unidades').reduce((n, d) => n + d.qty, 0)} absorventes declarados por empresas</p><small>Registros privados, sem parceria oficial ou plantas pessoais.</small>${wrap(button('Registrar campanha', 'company') + button('Ver histórico', 'companies'))}`) : ''}
+${tab === 1 ? panel(`<h3>Campanhas empresariais</h3><p>${g.entries.filter((d) => d.company && d.status === 'Declarada' && d.category === 'Absorventes' && d.unit === 'Unidades').reduce((n, d) => n + d.qty, 0)} absorventes declarados por empresas</p><small>Registros privados, sem parceria oficial ou plantas pessoais.</small>${wrap(button('Registrar campanha', 'company') + button('Ver histórico', 'companies'))}`) : ''}
 ${g.demo && tab === 0 && !draft && !g.entries.length ? panel('Laboratório · Escolha uma quantidade de contribuições sintéticas em uma conta vazia.' + wrap([1, 5, 10, 30, 50, 100].map((n) => button(n + ' registros', 'sample', n)).join(''))) : ''}`
     picture(root)
     if (q('.bscene')) scene()
+    const cityForm = q('#bloomCityForm')
+    if (cityForm) cityForm.onsubmit = (event) => {
+      event.preventDefault()
+      q('#bloomLocalSources').innerHTML = locationPanel(cityForm.elements.bloomCity.value.trim())
+    }
   }
   function garden() {
     const nums = stats()
-    const next = g.milestones.find((m) => !item('badge-' + m.kind))
     const free = list().filter((i) => !i.at).length
-    return `<div class="bgrid ${expanded ? 'bwide' : ''}">
+    return `<div class="bgrid ${expanded ? 'bwide' : (tab === 0 && !draft ? 'bgarden' : '')}">
 <div class="bhero">
 <div class="binfo"><div><small>${esc(s.nick || s.name)} · ${g.biome}</small><h2>${esc(g.name)}</h2></div>
 ${!draft ? `<select aria-label="Período" id="bperiod">${options(periods, periods[period])}</select>` : ''}</div>
 ${period === 4 ? '' : wrap(button('Anterior', 'prev') + `<small>${dateLabel()}</small>` + (offset < 0 ? button('Próximo', 'next') : '') + button('Jardim atual', 'current'))}
-<div class="bstats">${nums.map((n, i) => `<span><b>${n}</b> ${(n === 1 ? ['planta', 'espécie', 'contribuição'] : ['plantas', 'espécies', 'contribuições'])[i]}</span>`).join('')}</div>
-<div class="bview"><canvas class="bscene" width="1440" height="1020" role="img" aria-label="Ilha virtual, ${nums[0]} plantas. Use Lista para selecionar objetos." style="transform:scale(${zoom})"></canvas>
+<div class="bstats"><span><b>${nums[0]}</b> ${nums[0] === 1 ? 'planta' : 'plantas'}</span></div>
+<div class="bview"><canvas class="bscene" width="1440" height="1020" role="img" aria-label="Ilha virtual, ${nums[0]} plantas. Use Cuidar para selecionar objetos." style="transform:scale(${zoom})"></canvas>
 <div class="btools">${button(ic(14) + '<span>Expandir</span>', 'expand') + button(zoom > 1 ? '1×' : '1,4×', 'zoom')}</div><span class="blight">${periodLight(g.light)}</span></div>
-${draft ? editor() : `<div class="btoolbar">${(period === 4 ? button(ic(2) + 'Editar jardim', 'edit') : '') + button('Lista', 'list') + button('Inventário · ' + free, 'inventory')}</div>`}
+${draft ? editor() : `<div class="btoolbar">${(period === 4 ? button(ic(2) + 'Editar jardim', 'edit') + button('Organizar meu jardim', 'auto') : '') + button('Cuidar', 'list') + button('Inventário · ' + free, 'inventory') + action('Quero doar', 'entry')}</div>`}
 </div>
 ${
-  !draft
-    ? `<div class="bside">${
-        tab === 0
-          ? `${panel(`<small>${next ? 'Próxima conquista' : 'Coleção completa'}</small>${next ? `<div class="breward">${art(next.kind)}<div><h3>${next.name}</h3>${bar(next.value, next.max, next.name)}<small>${next.value} de ${next.max} · ${next.hint}</small></div></div>` : ''}${wrap(button('Ver coleção', 'tab', 3) + button('Organizar meu jardim', 'auto'))}`)}
-<div class="bcta">${action('Quero doar', 'entry') + button('Preciso de ajuda', 'tab', 2)}</div>
-${!nums[0] ? panel('Uma semente a cada entrega pessoal declarada. Broto e muda crescem com o tempo e os cuidados. As plantas são virtuais.' + button('Conhecer a Mata Atlântica', 'learn')) : ''}`
-          : ''
-      }
-${chartView()}${tab === 4 ? goals() : ''}</div>`
-    : panel(
+  !draft ? (tab === 4 ? `<div class="bside">${chartView()}${goals()}</div>` : '') : panel(
         'Organização provisória. Itens movidos à mão ficam fixados. Escolha qualquer objeto pela lista.' +
           inventory(list()),
       )
@@ -394,11 +388,11 @@ ${d.status !== 'Cancelada' ? button('Editar', 'entry', d.id) : ''}</div>`,
     return `<div class="bgrid">${panel(`<h2>Quero doar</h2><p>Escolha o produto físico para planejar ou declarar uma entrega.</p>
 <div class="bcards">${g.products.map((p) => button(art(p.kind) + `<b>${p.name}</b><small>${labels[p.kind]}</small>`, 'product', p.name)).join('')}</div>
 <small>Outros produtos dependem de campanhas verificadas. Uma planta virtual por registro pessoal elegível, qualquer que seja a quantidade. Agrupe os itens da mesma entrega.</small>`)}
-<div class="bside">${panel('<h3>Doação responsável</h3>' + disposal + button('Entendi o descarte', 'lesson', 'descarte') + `<small>${stamp}</small>`)}${panel('<h3>Minhas contribuições</h3>' + history(g.entries.filter((d) => !d.company)))}</div></div>`
+<div class="bside">${panel('<h3>Doação responsável</h3>' + '<p>Confira quais materiais são aceitos antes de doar. Medicamentos vencidos devem ser destinados a locais habilitados para descarte.</p>' + locationPanel(s.city) + button('Entendi o descarte', 'lesson', 'descarte') + `<small>${stamp}</small>`)}${panel('<h3>Minhas contribuições</h3>' + history(g.entries.filter((d) => !d.company)))}</div></div>`
   }
   function entry(id, company = false, category = categories[0], previous) {
     const old = g.entries.find((d) => d.id === id)
-    const d = previous || old || { category, date: g.today, status: 'Planejada', city: '' }
+    const d = previous || old || { category, date: g.today, status: 'Planejada', city: s.city || '' }
     company = company || !!d.company
     const f = formBox(
       company ? 'Campanha empresarial' : 'Contribuição física',
@@ -447,12 +441,13 @@ ${wrap(action('Registrar contribuição', 'confirm') + button('Voltar', 'back'))
     const { city, unit, status } = f.elements
     function where() {
       const med = f.elements.category.value === 'Medicamentos'
-      const has = med && /^sorocaba( ?[-/] ?sp)?$/i.test(city.value.trim())
+      const local = municipalityMedicationSources(city.value)
+      const has = med && local?.donations
       f.querySelector('#bwhere').innerHTML = has
         ? `<small>${vital} ${stamp}</small>${sel('Destino opcional', 'destination', ['', 'Vital Brazil'], d.destination)}`
         : company && !med
           ? field('Destino informado', 'destination', d.destination, 'text', 'maxlength="90"')
-          : '<small>Nenhum ponto de doação verificado neste recorte. Consulte a assistência local. Uma UBS ou farmácia cadastrada não implica recebimento.</small>'
+          : '<small>Nenhum ponto de doação verificado neste recorte. Uma UBS ou farmácia cadastrada não implica recebimento.</small>' + (med ? municipalityMedicationLink(city.value) : '')
     }
     function change() {
       const p = g.products.find((p) => p.name === f.elements.category.value)
@@ -462,7 +457,7 @@ ${wrap(action('Registrar contribuição', 'confirm') + button('Voltar', 'back'))
       f.querySelector('#bmed').innerHTML =
         p.name !== 'Medicamentos' || status.value === 'Cancelada'
           ? ''
-          : `<p>Antes de realizar a entrega, consulte as regras da instituição responsável. A avaliação das condições do medicamento será realizada pelo serviço habilitado.</p><small>Não compre para obter recompensas. Não interrompa tratamentos. ${disposal}</small>
+          : `<p>Antes de realizar a entrega, consulte as regras da instituição responsável. A avaliação das condições do medicamento será realizada pelo serviço habilitado.</p><small>Não compre para obter recompensas. Não interrompa tratamentos. ${municipalityMedicationSources(city.value)?.disposal ? 'Consulte os pontos habilitados para ' + source(municipalityMedicationSources(city.value).disposal, 'descarte na sua cidade') + '.' : 'Consulte a logística reversa de medicamentos do município.'}</small>
 ${Experience.upload('Vision · Ler embalagem localmente', 'Imagem opcional', 'accept="image/jpeg,image/png,image/webp" id="bocr"', 14)}<div id="bread" role="status"></div>
 ${field('Validade conferida na embalagem', 'expiry', d.expiry, 'date', 'required min="' + g.today + '"')}${check('Revisei a embalagem, a validade e as regras do serviço. O OCR não avalia aptidão.', 'reviewed')}`
       if (f.elements.reviewed) f.elements.reviewed.required = true
@@ -516,6 +511,14 @@ ${field('Validade conferida na embalagem', 'expiry', d.expiry, 'date', 'required
         .join('')
     input.value = ''
   }
+  function locationPanel(city) {
+    const local = municipalityMedicationSources(city)
+    return '<p><strong>' + esc(local?.name || city || 'Município não informado') + '</strong></p>' +
+      municipalityMedicationLink(city) +
+      (local?.donations ? '<p><strong>Pontos de doação</strong> · ' + vital + '</p><p><strong>Retirada comunitária</strong> · A Uniso orienta conferir o atendimento antes da visita.</p>' :
+        '<p>Nenhum ponto de recebimento de doações foi verificado para este município.</p>') +
+      (local?.disposal ? '<p>' + source(local.disposal, 'Pontos e orientações para descarte') + ' · Descarte e doação têm finalidades diferentes.</p>' : '')
+  }
   function help() {
     return `<div class="bcards bhelp">${[
       [
@@ -528,19 +531,11 @@ ${field('Validade conferida na embalagem', 'expiry', d.expiry, 'date', 'required
           button('HERA SUS · Dignidade menstrual', 'pads'),
       ],
       [
-        'Medicamentos gratuitos',
-        'Para medicamentos no ' +
-          source('https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular', 'Farmácia Popular') +
-          ', leve documento com foto, CPF e receita válida. ' +
-          source(
-            'https://saude.sorocaba.sp.gov.br/destaques/programa-de-medicamento-gratuito/',
-            'Rede municipal de Sorocaba',
-          ) +
-          ' · Consulte a UBS com receituário SUS.',
-      ],
-      [
-        'Farmácia comunitária',
-        vital + ' Para retirada, a Uniso pede receita original e identificação da pessoa.',
+        'Medicamentos e programas locais',
+        'Consulte o ' + source('https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular', 'Farmácia Popular') +
+          ' para conhecer as regras nacionais.' +
+          '<form id="bloomCityForm" class="stack">' + field('Consultar município e UF', 'bloomCity', s.city, 'text', 'maxlength="90"') +
+          '<button type="submit">Consultar</button></form><div id="bloomLocalSources" aria-live="polite">' + locationPanel(s.city) + '</div>',
       ],
       [
         'Preciso de fraldas',
@@ -580,6 +575,7 @@ ${field('Validade conferida na embalagem', 'expiry', d.expiry, 'date', 'required
         ? g.milestones.filter((m) => acquired.has(m.kind)).length
         : entries.filter((k) => acquired.has(k)).length
     return `${wrap(filters.map((x, i) => button(x, 'group', i, i === group ? 'active' : '')).join(''))}
+<details><summary>Como o jardim cresce</summary><p>Com o tempo e os cuidados, a planta passa por cinco estágios: Semente, Broto, Muda, Adulta e Desenvolvida.</p></details>
 ${
   group === 3
     ? panel(
@@ -792,7 +788,9 @@ ${tab === 0 ? button('Ver meu impacto', 'tab', 4) : ''}`)
         )
         dlg.addEventListener('close', () => URL.revokeObjectURL(url), { once: true })
         const native = dlg.querySelector('[data-bo=native]')
-        if (native) native.onclick = () => guard(() => navigator.share({ files: [file] }))
+        if (native) native.onclick = () => guard(() => {
+          return navigator.share({ files: [file] })
+        })
       },
     )
   }

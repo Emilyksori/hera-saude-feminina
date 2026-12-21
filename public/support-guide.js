@@ -14,8 +14,8 @@ const SupportGuide = (() => {
       'https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-mulher/publicacoes/caderneta-brasileira-das-gestantes.pdf#page=15',
     ],
     menopausa: [
-      'Ministério das Mulheres',
-      'https://www.gov.br/mulheres/pt-br/central-de-conteudos/noticias/2026/setembro-defeso-eleitoral/climaterio-e-menopausa-saiba-quando-e-como-buscar-atendimento-no-sus',
+      'Biblioteca Virtual em Saúde · Ministério da Saúde',
+      'https://bvsms.saude.gov.br/menopausa-e-climaterio/',
     ],
     escuta: [
       'Ministério da Saúde · Saúde mental',
@@ -88,7 +88,7 @@ const SupportGuide = (() => {
     ],
     [
       'Fases',
-      'Menopausa',
+      'Climatério e menopausa',
       'Pergunte quais mudanças incomodam e se ela quer ajuda para organizar uma consulta na UBS.',
       'menopausa',
     ],
@@ -146,11 +146,19 @@ const SupportGuide = (() => {
       'Em uma emergência real, ligue 192. Informe onde está, descreva o ocorrido e siga as orientações da regulação.',
       'samu',
     ],
+    ['Escuta', 'Como ouvir sem julgar', 'Dê tempo para a pessoa concluir. Pergunte se ela quer ser ouvida ou se quer ajuda para pensar em próximos passos.', 'escuta'],
+    ['Rotina', 'Organização de tarefas', 'Liste tarefas de casa, compras e transporte que você pode assumir. Combine o horário e a divisão antes de agir.', null],
+    ['Segurança', 'Privacidade e consentimento', 'Peça autorização antes de ver, guardar ou repassar informações. Combine quem pode receber cada informação e respeite mudanças de decisão.', null],
   ]
   function view(favs) {
+    const chapters = entries.map(([category, label, intro, key], i) => `<details class="card netGuide" data-topic="${category}" data-fav="${favs.includes(label)}">
+      <summary>${img(['flower', 'moon', 'pasta', 'garden'][i % 4], 'netArt')}<span><small>${category}</small><strong>${label}</strong></span></summary>
+      <div class="stack"><p>${intro}</p><p><strong>Como conversar</strong> · “Que tipo de apoio faria diferença hoje?”</p>
+      <p><strong>Evite</strong> · decidir pela pessoa ou compartilhar a conversa sem autorização.</p>
+      ${key ? cite(key) : ''}<button class="pill" data-net="guideFav" data-arg="${label}">${favs.includes(label) ? 'Retirar dos favoritos' : 'Favoritar'}</button></div></details>`).join('')
     return (
-      title('Guia para acompanhar', 'Conteúdo educativo · fontes consultadas em 19/12/2026') +
-      `<div class="netRow">${field('Pesquisar', 'guideSearch', '', 'search')}${sel('Categoria', 'guideCategory', ['Todas', 'Favoritos', ...new Set(entries.map((v) => v[0]))])}</div><div class="grid">${entries.map(([cat, t, b, k], i) => `<section class="card stack netGuide" data-topic="${cat}" data-fav="${favs.includes(t)}">${img(['flower', 'moon', 'gift1', 'pasta', 'gift6', 'garden'][i % 6], 'netArt')}<small>${cat}</small><h2>${t}</h2><p>${b}</p>${cite(k)}<button class="pill" data-net="guideFav" data-arg="${t}">${favs.includes(t) ? 'Retirar dos favoritos' : 'Favoritar'}</button></section>`).join('')}</div>` +
+      title('Guia para acompanhar', 'Escolha um assunto para abrir o capítulo.') +
+      `<div class="netRow">${field('Pesquisar', 'guideSearch', '', 'search')}${sel('Categoria', 'guideCategory', ['Todas', 'Favoritos', ...new Set(entries.map((v) => v[0]))])}</div><div class="grid netGuideGrid">${chapters}</div>` +
       card(
         '<h2>O que dizer e o que evitar</h2>' +
           [

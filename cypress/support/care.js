@@ -42,7 +42,10 @@ afterEach(() => {
   cy.request('/api/health/db').its('body.test').should('eq', true)
   request('account', { password: credentials.password }, 'DELETE')
 })
-const enter = () => click('Ver análise completa')
+const enter = () => {
+  cy.get('.home14-more > summary').click()
+  return click('Ver análise completa')
+}
 function seed() {
   cy.request('/api/state').then(({ body: { revision, userId, today: date } }) => {
     const event = {

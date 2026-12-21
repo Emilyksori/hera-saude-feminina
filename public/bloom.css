@@ -135,7 +135,7 @@
   align-items: start;
   gap: 18px;
 }
-.bgrid.bwide {
+.bgrid:is(.bwide, .bgarden) {
   grid-template-columns: 1fr;
 }
 .bhero,
@@ -252,9 +252,12 @@
 }
 .btoolbar {
   padding: 10px;
+  flex-wrap: wrap;
 }
 .btoolbar button {
-  flex: 1;
+  flex: 1 0 auto;
+  min-height: 44px;
+  overflow-wrap: normal;
   background: var(--mist);
   color: var(--leaf);
   padding: 8px 5px;
@@ -434,16 +437,19 @@
     display: block;
     font-size: 19px;
   }
-  .btoolbar {
-    padding: 7px;
-    gap: 4px !important;
+  .bloom .btoolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    padding: 8px;
+    gap: 6px;
   }
   .btoolbar button {
-    font-size: 12px;
-    line-height: 1.1;
+    line-height: 1.2;
+    padding-inline: 7px;
   }
-  .btoolbar button:nth-child(2) {
-    flex: 0.55;
+  .btoolbar button:last-child {
+    grid-column: 1 / -1;
   }
   .bpanel,
   .beditor {
@@ -501,7 +507,7 @@
   aspect-ratio: 24/17;
 }
 @media (min-width: 921px) {
-  #bloom .bgrid:not(.bwide) {
+  #bloom .bgrid:not(.bwide, .bgarden) {
     grid-template-columns: minmax(0, 1.62fr) minmax(315px, 1fr);
   }
   #bloom .btop h1 {

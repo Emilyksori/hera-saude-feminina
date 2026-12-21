@@ -253,7 +253,7 @@ function dial(big = false) {
   let d = cycleDay(),
     n = Math.min(90, Math.max(s.cycle, d))
   return (
-    '<div role="button" tabindex="0" aria-label="Abrir o círculo do ciclo" onclick="go(1)" onkeydown="if(event.key===&quot;Enter&quot;)go(1)" class="dial ' +
+    '<div role="button" tabindex="0" aria-label="Dia ' + d + ' do ciclo. Abrir o círculo do ciclo" onclick="go(1)" onkeydown="if([&quot;Enter&quot;,&quot; &quot;].includes(event.key)){event.preventDefault();go(1)}" class="dial ' +
     (big ? 'large' : '') +
     '">' +
     Array.from(
@@ -271,7 +271,7 @@ function dial(big = false) {
     ).join('') +
     '<div><strong>Dia ' +
     d +
-    '</strong>do ciclo</div></div>'
+    '</strong> do ciclo</div></div>'
   )
 }
 const next = () => (s.periods.length && s.cycle ? add(s.periods.at(-1), s.cycle) : ''),
@@ -585,6 +585,7 @@ function applyFilter(x) {
   else render()
 }
 function cyclePage() {
+  if (!view && [1, 2, 3].includes(s.mode)) return Life14.view()
   if (!view) return daily()
   let a = filtered()
   return (
@@ -819,6 +820,7 @@ function report() {
           )
           .join('') +
         docChecks() +
+        Life14.passportOptions(start, end) +
         devicesView('passport') +
         '<h3>Medicamentos registrados</h3>' +
         (s.medications
@@ -829,7 +831,8 @@ function report() {
     ) +
     '<div class="stack">' +
     card(
-      '<h2>Campos do resumo</h2><div class="pair">' +
+      '<h2>Campos do resumo</h2>' + check('Incluir meu nome preferido no PDF', 'identity') +
+        '<label>Objetivo da consulta<textarea id="consultationGoal" maxlength="350" rows="2"></textarea></label><div class="pair">' +
         Object.entries({
           frequency: 'Frequência por sintoma',
           pain: 'Intensidade',
@@ -838,7 +841,6 @@ function report() {
           flow: 'Fluxo',
           mood: 'Humor',
           description: 'Relatos escritos',
-          note: 'Notas privadas',
         })
           .map(([k, t]) => check(t, k, options[k]))
           .join('') +
@@ -875,6 +877,8 @@ function updateReport() {
     lines = [
       'HERA | Passaporte de saúde',
       'Registro pessoal • Sem vínculo oficial com o SUS',
+      ...(has('identity') ? ['Identificação · ' + s.nick] : []),
+      ...($('#consultationGoal').value.trim() ? ['Objetivo · ' + $('#consultationGoal').value.trim()] : []),
       'Período: ' + (start ? fmt(start) : 'início do diário') + ' até ' + fmt(end),
       'Registros: ' +
         events.length +
@@ -888,10 +892,7 @@ function updateReport() {
       '',
     ]
   extendPass(lines, events, has)
-  deviceLines(lines, has)
-  s.medications.forEach((m, i) => {
-    if (has('med' + i)) lines.push(fmt(m.date) + ' | Medicamento | ' + m.name)
-  })
+  if (events.length) lines.push('', 'Histórico dos sintomas')
   for (let e of events) {
     lines.push(
       [
@@ -903,12 +904,15 @@ function updateReport() {
         has('impact') ? e.impact : '',
         has('flow') ? 'Fluxo: ' + (e.flow || 'Não informado') : '',
         has('mood') ? 'Humor: ' + (e.mood || 'Não informado') : '',
-        has('note') ? e.note : '',
       ]
         .filter(Boolean)
         .join(' | '),
     )
   }
+  const measurements = []
+  deviceLines(measurements, has)
+  if (measurements.length) lines.push('', ...measurements)
+  if (s.exams.some((_, i) => has('x' + i))) lines.push('', 'Exames')
   s.exams.forEach((e, i) => {
     if (has('x' + i))
       lines.push(
@@ -922,8 +926,22 @@ function updateReport() {
           (e.ref ? ' | Ref. do laboratório ' + e.ref : ''),
       )
   })
+  const documents = s.docs.flatMap((d, i) => has('doc' + i) ?
+    [[d.category, fmt(d.date), d.name, d.structured ? '' : d.text].filter(Boolean).join(' | ')] : [])
+  if (documents.length) lines.push('', 'Documentos', ...documents)
+  const medicines = s.medications.flatMap((m, i) => has('med' + i) ?
+    [[fmt(m.date), m.name, m.concentration, m.presentation, m.dose, m.frequency].filter(Boolean).join(' | ')] : [])
+  const reported = $('#meds').value.trim()
+  if (reported) medicines.push(reported)
+  if (medicines.length) lines.push('', 'Medicamentos informados', ...medicines)
+  const allergies = $('#allergies').value.trim()
+  if (allergies) lines.push('', 'Alergias informadas', allergies)
+  const phasesSelected = Life14.passportLines(has, start, end)
+  if (phasesSelected.length) lines.push('', 'Registros das fases da vida', ...phasesSelected)
   let q = $('#question').value.trim()
   if (q) lines.push('', 'Perguntas', q)
+  const other = $('#moreInfo').value.trim()
+  if (other) lines.push('', 'Observações para consulta', other)
   lines.push('', 'Relato pessoal. Sem triagem ou diagnóstico.')
   $('#preview').textContent = lines.join('\n')
 }
@@ -936,10 +954,43 @@ function pdf() {
   const preview = draft ? draft.value : $('#preview').textContent
   downloadReportPdf(preview, 'HERA_Passaporte.pdf', pageBrand, !!pdfBars.length)
 }
+function pdfText(text) {
+  return text.normalize('NFC')
+    .replaceAll('μ', 'µ')
+    .replaceAll('≤', '<=')
+    .replaceAll('≥', '>=')
+    .replaceAll('—', '-')
+    .replace(/[^\x20-\xff]/gu, '?')
+    .replace(/[()\\]/g, (x) => '\\' + x)
+}
+function personalPdfBrand(label, index, pages, footer = 'Registro pessoal · Sem vínculo oficial com o SUS') {
+  const generated = new Intl.DateTimeFormat('pt-BR', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' }).format(new Date())
+  return '0.27 0.08 0.17 rg BT /F1 17 Tf 85 756 Td (HERA  |  ' + pdfText(label) + ') Tj ET\n' +
+    'BT /F1 10 Tf 85 736 Td (Gerado em ' + pdfText(generated) + ' - horário de Brasília) Tj ET\n' +
+    'BT /F1 10 Tf 85 57 Td (' + pdfText(footer) + ') Tj ET\n' +
+    'BT /F1 10 Tf 491 57 Td (' + (index + 1) + ' de ' + pages + ') Tj ET\n'
+}
 function downloadReportPdf(preview, filename, brand, withBars = false) {
-  let lines = preview.split('\n').flatMap((l) => l.match(/.{1,48}(?:\s|$)|.{1,48}/gu) || ['']),
-    pages = [lines.splice(0, withBars ? 31 : 36)]
-  while (lines.length) pages.push(lines.splice(0, 36))
+  const measure = document.createElement('canvas').getContext('2d')
+  measure.font = '12px Arial, sans-serif'
+  const lines = preview.split('\n').flatMap((line) => {
+    const wrapped = ['']
+    for (const character of line) {
+      const last = wrapped.length - 1
+      const expanded = wrapped[last] + character
+      if (measure.measureText(expanded).width <= 447) wrapped[last] = expanded
+      else {
+        const split = wrapped[last].lastIndexOf(' ')
+        if (split > 0) {
+          wrapped.push((wrapped[last].slice(split + 1) + character).trimStart())
+          wrapped[last] = wrapped[last].slice(0, split)
+        } else wrapped.push(character)
+      }
+    }
+    return wrapped
+  })
+  const pages = [lines.splice(0, withBars ? 31 : 35)]
+  while (lines.length) pages.push(lines.splice(0, 35))
   let objs = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [' +
@@ -952,23 +1003,10 @@ function downloadReportPdf(preview, filename, brand, withBars = false) {
   for (let [i, p] of pages.entries()) {
     let content =
       brand(i, pages.length) +
-      'BT /F1 11 Tf 0.27 0.08 0.17 rg 42 ' +
-      (!i && withBars ? 638 : 740) +
+      'BT /F1 12 Tf 0.27 0.08 0.17 rg 85 ' +
+      (!i && withBars ? 640 : 704) +
       ' Td 18 TL\n' +
-      p
-        .map(
-          (l) =>
-            '(' +
-            l
-              .normalize('NFC')
-              .replaceAll('μ', 'µ')
-              .replaceAll('≤', '<=')
-              .replaceAll('≥', '>=')
-              .replaceAll('—', '-')
-              .replace(/[^\x20-\xff]/gu, '?')
-              .replace(/[()\\]/g, (x) => '\\' + x) +
-            ') Tj T*',
-        )
+      p.map((line) => '(' + pdfText(line) + ') Tj T*')
         .join('\n') +
       '\nET\n'
     objs.push(
@@ -1225,7 +1263,7 @@ function learn() {
   )
 }
 
-const phaseTitles = ['Meu ciclo', 'Minha gestação', 'Meu pós-parto', 'Minha menopausa', 'Meu diário']
+const phaseTitles = ['Meu ciclo', 'Minha gestação', 'Meu pós-parto', 'Climatério e menopausa', 'Meu diário']
 function dayTitle() {
   return title(phaseTitles[s.mode], 'Seus registros, dia a dia.', btn('Mudar fase', 'go(6)', 'pill', 6))
 }
@@ -1583,7 +1621,7 @@ function storeProfile() {
   let f = $('#prefs')
   if (!f.reportValidity()) return false
   const { insights, ...data } = Object.fromEntries(new FormData(f))
-  Object.assign(s, data, { insights: !!insights, photo: pendingPhoto })
+  Object.assign(s, data, { insights: s.role === 'USER' ? !!insights : s.insights, photo: pendingPhoto })
   save()
   return true
 }
@@ -1745,28 +1783,26 @@ function home() {
       )
     : phaseHome()
   return (
-    title(
-      greeting() + ', ' + esc(s.nick) + '!',
-      fmt(today) + ' · Diário pessoal',
-      btn('Registrar sintomas', 'edit()', 'btn', 7),
-    ) +
-    '<div class="stack home">' +
-    (experience.essential ? Experience.essentialActions() : '') +
-    careTop(cycle) +
-    quickLinks() +
-    Experience.homeControls(experience) +
+    title(greeting() + ', ' + esc(s.nick) + '!', fmt(today) + ' · Diário pessoal') +
+    '<div class="stack home home14">' +
     Net.homeBox() +
+    (experience.showFeelings ? Feelings.quick() : '') +
+    (experience.showHealth ? devicesView('home') : '') +
+    cycle +
+    '<div class="row wrap">' +
+    btn('Registrar', 'Experience.registerPanel()', 'btn', 7) +
+    btn('Personalizar meu início', 'Experience.customizeHome()', 'pill', 6) +
+    '</div>' +
+    '<details class="card home14-more"><summary>Mais recursos</summary><div class="stack">' +
+    quickLinks() +
+    careTop('') +
     visionChart() +
     careChart() +
     reminderPanel() +
     card('<h2>Últimos registros</h2>' + eventList([...s.events].sort(sortDate).slice(0, 3))) +
     supportHome() +
-    (experience.showHealth ? devicesView('home') : '') +
-    '<details class="devicesPane"><summary>Medições anteriores e exames</summary>' +
-    readings() +
-    btn('Ver dispositivos', 'go(3)', 'pill') +
-    '</details>' +
-    '</div>'
+    '<details class="devicesPane"><summary>Medições anteriores e exames</summary>' + readings() +
+    btn('Ver dispositivos', 'go(3)', 'pill') + '</details></div></details></div>'
   )
 }
 function readings() {
@@ -1824,30 +1860,85 @@ function readings() {
   )
 }
 function medicationPanel() {
+  const groups = [false, true].map((archived) => s.medications.map((row, i) => {
+    if (Boolean(row.archived) !== archived) return ''
+    const latest = row.pickups?.slice().sort(sortDate)[0]
+    const prescriptionIndex = row.prescriptionDocument ? s.docs.findIndex((doc) => doc.id === row.prescriptionDocument) : -1
+    const reminders = [row.nextPickup && 'Próxima retirada informada · ' + fmt(row.nextPickup),
+      row.times && 'Horários informados · ' + row.times].filter(Boolean)
+    return '<details class="life14-record"><summary><strong>' + esc(row.name) + '</strong></summary><div class="stack">' +
+      '<p>' + esc([row.concentration, row.presentation, row.dose, row.frequency].filter(Boolean).join(' · ')) + '</p>' +
+      reminders.map((line) => '<p>' + esc(line) + '</p>').join('') +
+      (row.stock ? '<p>Quantidade informada · ' + esc(row.stock) + '</p>' : '') +
+      (latest ? '<p>Última retirada registrada · ' + fmt(latest.date) + '</p>' : '') +
+      (prescriptionIndex >= 0 ? btn('Abrir receita associada', 'openDoc(' + prescriptionIndex + ')', 'pill') : '') +
+      '<div class="row wrap">' + btn('Editar', 'openMedication(' + i + ')', 'pill') +
+      (archived ? '' : btn('Registrar retirada', 'openPickup(' + i + ')', 'pill')) +
+      btn(archived ? 'Reativar' : 'Arquivar', 'archiveMedication(' + i + ')', 'pill') + '</div>' +
+      (row.pickups?.length ? '<details><summary>Histórico de retiradas</summary>' + row.pickups.slice().sort(sortDate)
+        .map((entry) => '<p>' + fmt(entry.date) + ' · ' + esc([entry.quantity, entry.unit].filter(Boolean).join(' · ')) + '</p>').join('') +
+        '</details>' : '') + '</div></details>'
+  }).join(''))
   return card(
-    '<h2>Medicamentos</h2>' +
-      s.medications
-        .map(
-          (x, i) =>
-            '<div class="between">' + esc(x.name) + link('Remover', 'removeMedication(' + i + ')') + '</div>',
-        )
-        .join('') +
-      medicationForm(),
+    '<h2>Meus medicamentos</h2><p>Organize a orientação que já recebeu e acompanhe as retiradas.</p>' +
+    groups[0] + (groups[1] ? '<details><summary>Medicamentos arquivados</summary>' + groups[1] + '</details>' : '') +
+    '<div class="row wrap">' + btn('Adicionar medicamento', 'openMedication()', 'btn', 7) +
+    '<a href="https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular" target="_blank" rel="noopener noreferrer">Farmácia Popular</a></div>' +
+    municipalityMedicationLink(s.city),
   )
 }
-function medicationForm() {
-  return form(field('Nome informado', 'name', '', 'text', 'maxlength="65" required'), 'addMedication', 'Adicionar medicamento')
+function medicationForm(index) {
+  const row = s.medications[index] || {}
+  const textFields = [
+    ['Concentração informada', 'concentration', 80], ['Forma farmacêutica', 'presentation', 80],
+    ['Dosagem conforme orientação recebida', 'dose', 100], ['Frequência', 'frequency', 100],
+    ['Horários informados', 'times', 100], ['Quantidade disponível informada', 'stock', 60],
+    ['Unidade de retirada', 'unit', 100], ['Referência da receita', 'prescription', 100],
+  ]
+  const documents = s.docs.filter((doc) => /^[a-f0-9-]{36}$/i.test(doc.id || ''))
+  const prescription = documents.length ? '<label>Receita associada no HERA Vision<select name="prescriptionDocument"><option value="">Sem documento associado</option>' +
+    documents.map((doc) => '<option value="' + esc(doc.id) + '"' + (row.prescriptionDocument === doc.id ? ' selected' : '') +
+      '>' + esc(doc.name) + ' · ' + fmt(doc.date) + '</option>').join('') + '</select></label>' : ''
+  return form(field('Nome informado', 'name', row.name, 'text', 'maxlength="65" required') +
+    prescription + textFields.map(([label, key, length]) => field(label, key, row[key], 'text', 'maxlength="' + length + '"')).join('') +
+    field('Data inicial', 'start', row.start, 'date') + field('Data final', 'end', row.end, 'date') +
+    field('Próxima retirada informada', 'nextPickup', row.nextPickup, 'date') +
+    '<label>Observações privadas<textarea name="note" maxlength="350" rows="3">' + esc(row.note) + '</textarea></label>',
+    'saveMedication.bind(null,' + (index ?? 'null') + ')', 'Salvar medicamento')
 }
-function openMedication() {
-  pop('Adicionar medicamento', medicationForm())
+function openMedication(index) {
+  pop(index == null ? 'Adicionar medicamento' : 'Editar medicamento', medicationForm(index))
 }
-function addMedication(x) {
-  s.medications.push({ ...x, date: today })
-  finish('Medicamento salvo')
+function saveMedication(index, data) {
+  if (data.end && data.start && data.end < data.start) return toast('A data final deve ser igual ou posterior à inicial.')
+  const old = s.medications[index]
+  const row = { date: today, ...old, ...data, name: data.name.trim() }
+  if (!row.name) return toast('Informe o nome do medicamento.')
+  if (old) s.medications[index] = row
+  else s.medications.push(row)
+  return finish('Medicamento salvo')
 }
-function removeMedication(i) {
-  s.medications.splice(i, 1)
-  finish('Medicamento removido')
+function archiveMedication(index) {
+  const row = s.medications[index]
+  if (!row) return
+  row.archived = !row.archived
+  return finish(row.archived ? 'Medicamento arquivado' : 'Medicamento reativado')
+}
+function openPickup(index) {
+  const row = s.medications[index]
+  if (!row) return
+  pop('Registrar retirada', form(field('Data da retirada', 'date', today, 'date', 'required max="' + today + '"') +
+    field('Quantidade retirada', 'quantity', '', 'text', 'maxlength="60"') + field('Unidade', 'unit', row.unit, 'text', 'maxlength="100"') +
+    field('Próxima retirada informada', 'nextPickup', row.nextPickup, 'date'),
+    'savePickup.bind(null,' + index + ')', 'Salvar retirada'))
+}
+function savePickup(index, { date, quantity, unit, nextPickup }) {
+  const row = s.medications[index]
+  if (!row) return
+  if (row.pickups?.length >= 200) return toast('O limite de retiradas deste registro foi atingido.')
+  row.pickups = [...(row.pickups || []), { date, quantity, unit }]
+  row.nextPickup = nextPickup
+  return finish('Retirada registrada')
 }
 function includeMeds() {
   s.medications.forEach((m, i) => {

@@ -33,8 +33,7 @@ body[data-look] {
   --b: color-mix(in srgb, var(--a) 72%, var(--paint2));
   --mut: color-mix(in srgb, var(--ink) 78%, var(--color-surface));
   --color-text-muted: var(--mut);
-  --line: color-mix(in srgb, var(--ink) 16%, var(--color-surface));
-  --color-border: var(--line);
+  --line: var(--color-border, color-mix(in srgb, var(--ink) 16%, var(--color-surface)));
   --soft: color-mix(in srgb, var(--paint2) 18%, var(--color-surface));
   --color-primary-hover: color-mix(in srgb, var(--a) 92%, var(--ink));
   --color-surface-elevated: color-mix(in srgb, var(--color-surface) 95%, var(--ink));
@@ -1627,3 +1626,75 @@ body.exPaused .exBootRing::before {
     opacity: 1 !important;
   }
 }
+
+.demoProductBar {
+  background: var(--color-surface);
+  color: var(--ink);
+  padding: 6px max(12px, calc((100% - 1160px) / 2));
+  font-size: .85rem;
+}
+.demoProductBar .pill, .demoProductBar .link { font-size: .85rem; min-height: 40px; }
+.demoLobby { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); }
+@media (max-width: 620px) {
+  .demoProductBar .row { gap: 4px; }
+  .demoProductBar .pill, .demoProductBar .link { padding: 5px 8px; }
+}
+
+.life14-tabs,
+.life14-symptoms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.life14-tabs button {
+  min-block-size: 3rem;
+  border: 1px solid var(--color-border, var(--line));
+  border-radius: 1.25rem;
+  padding-inline: 1rem;
+  background: var(--color-surface, var(--panel));
+  color: inherit;
+}
+.life14-tabs button[aria-current="page"] {
+  background: var(--color-primary, var(--a));
+  color: var(--color-on-primary, #fff);
+}
+.life14-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.65rem, 3vw, 2rem);
+  border: 1px solid var(--color-border, var(--line));
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border-radius: 1.75rem;
+  background: var(--color-surface-tint, var(--color-surface));
+}
+.life14-art {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(4rem, 12vw, 8rem);
+  aspect-ratio: 1;
+  color: var(--color-primary, var(--a));
+  border-radius: 56% 44% 64% 36%;
+  background: var(--color-surface, var(--panel));
+}
+.life14-art svg { width: 48%; height: auto; }
+.life14-record { border-block-end: 1px solid var(--color-border, var(--line)); padding-block: 0.65rem; }
+.life14-record summary,
+.home14-more > summary { cursor: pointer; min-block-size: 2.75rem; }
+.life14-record summary small { margin-inline-start: 0.4em; }
+.life14-bar { display: grid; gap: 0.35rem; }
+.life14-bar progress { width: 100%; }
+.home14-more > div { margin-block-start: 0.5rem; }
+.exInstallSteps { display: grid; gap: 1rem; padding-inline-start: 1.4rem; }
+.exInstallSteps li > :first-child { display: inline-grid; vertical-align: middle; place-items: center; width: 2.5rem; height: 2.5rem; object-fit: contain; }
+.exInstallSteps li > div { display: inline; margin-inline-start: 0.45rem; }
+.demoProductBar { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+.demoProduct .prototype { position: sticky; inset-block-start: 0; z-index: 15; }
+.life14-tabs button { scroll-margin-block: 5rem; }
+.demoProductBar > details { padding: 0.4rem 0; }
+.demoProductBar summary { cursor: pointer; }
+@media (max-width: 620px) {
+  .life14-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .life14-tabs button { padding-inline: 0.25rem; white-space: normal; font-size: 0.9rem; }
+}
+.life14-art { object-fit: cover; }

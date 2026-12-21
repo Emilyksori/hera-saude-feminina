@@ -90,19 +90,13 @@ const Net = (() => {
     assist: 'Assistência simulada confirmada',
     close: 'Simulação encerrada',
   }
-  const ties = [
-    'Namorado ou namorada',
-    'Marido ou esposa',
-    'Companheiro ou companheira',
-    'Mãe',
-    'Pai',
-    'Irmão ou irmã',
-    'Filho ou filha',
-    'Amigo ou amiga',
-    'Familiar',
-    'Cuidador',
-    'Outro vínculo',
-  ]
+  const ties = ['Mãe', 'Pai', 'Irmã', 'Irmão', 'Parceiro', 'Parceira', 'Amiga', 'Amigo', 'Filho', 'Filha', 'Cuidador', 'Cuidadora', 'Outro vínculo']
+  const sharingPresets = {
+    'Companhia': ['mood', 'needs'],
+    'Apoio cotidiano': ['requests', 'tasks'],
+    'Apoio à saúde': ['requests', 'calendar'],
+    'Personalizado': [],
+  }
   const moods = [
     'Feliz',
     'Tranquila',
@@ -180,6 +174,18 @@ const Net = (() => {
     'Pequenos gestos',
     'Outros',
   ]
+  let customBudget = '', giftCategory = '', giftOccasion = ''
+  const giftIdeas = [
+    { label: 'Preparar uma refeição', category: 'Gestos de cuidado', occasion: 'Dia a dia', cost: 0, preference: 'Comidas', detail: 'Combine o prato e confirme as restrições que a pessoa decidiu compartilhar.' },
+    { label: 'Organizar uma tarde de leitura', category: 'Experiências', occasion: 'Dia a dia', cost: 0, preference: 'Livros', detail: 'Use um livro emprestado ou que a pessoa já tenha. Combine quanto tempo ela quer reservar.' },
+    { label: 'Dividir uma tarefa', category: 'Gestos de cuidado', occasion: 'Dia a dia', cost: 0, detail: 'Ofereça uma tarefa inteira, como organizar os documentos ou buscar uma compra.' },
+    { label: 'Combinar companhia ou transporte', category: 'Gestos de cuidado', occasion: 'Consulta', cost: 0, detail: 'Pergunte o horário e se a pessoa prefere companhia durante ou depois da consulta.' },
+    { label: 'Escrever uma mensagem à mão', category: 'Gestos de cuidado', occasion: 'Celebração', cost: 0, preference: 'Forma favorita de receber carinho', detail: 'Escolha uma lembrança e diga por que ela foi importante.' },
+    { label: 'Passear em um lugar de que gosta', category: 'Experiências', occasion: 'Celebração', cost: 0, preference: 'Lugares', detail: 'Combine antes e planeje um trajeto confortável para a pessoa.' },
+    { label: 'Escolher flores', category: 'Presentes', occasion: 'Celebração', cost: 30, preference: 'Flores', detail: 'Confirme a variedade e o preço antes de decidir.' },
+    { label: 'Uma lembrança de vocês dois', category: 'Experiências', occasion: 'Celebração', cost: 0, partner: true, detail: 'Relembrem um encontro marcante juntos, se ela quiser.' },
+  ]
+  const partnerTies = ['Parceiro', 'Parceira', 'Namorado ou namorada', 'Marido ou esposa', 'Companheiro ou companheira']
   const favorites = [
     'Comidas',
     'Doces',
@@ -190,6 +196,11 @@ const Net = (() => {
     'Séries',
     'Livros',
     'Hobbies',
+    'Música',
+    'Experiências',
+    'Presentes desejados',
+    'Restrições que quero compartilhar',
+    'Necessidades do dia',
     'Restaurantes',
     'Lugares',
     'Atividades',
@@ -254,8 +265,9 @@ const Net = (() => {
   const stack = (x) => '<div class="stack net">' + x + '</div>'
   const box = (heading, content, cls = '') => card('<h2>' + heading + '</h2>' + content, 'stack net ' + cls)
   const picture = (l) => {
-    const i = ties.indexOf(l?.relation)
-    return i >= 0 && i < 3 ? 'hearts' : i === 7 ? 'gift5' : i === 9 ? 'pasta' : i < 0 ? 'gift9' : 'flower'
+    if (partnerTies.includes(l?.relation))
+      return 'hearts'
+    return l?.relation?.startsWith('Cuidador') ? 'pasta' : 'flower'
   }
   const chips = (a) => row(...a.map((v) => '<span class="tag">' + esc(v) + '</span>'))
   const select = (label, name, options, value) =>
@@ -512,12 +524,43 @@ const Net = (() => {
       .join(
         '',
       )}</div><small>Autorizar alertas não libera a glicose. O painel não monitora sua saúde. Localização não é coletada.</small>`
-  function policy(id, replace) {
-    const l = idOf(id)
+  function startInvite(replace = '') {
     show(
-      l ? 'Central de privacidade' : 'Adicionar pessoa',
+      'Quem você deseja convidar?',
+      '<p>Passo 1 de 2 · Escolha o vínculo.</p><fieldset class="netInviteChoices"><legend>Vínculo</legend>' +
+        ties.map((relation, i) => '<label><input type="radio" name="relation" value="' + esc(relation) + '" required>' + ic(i % 4 === 0 ? 13 : 5) + esc(relation) + '</label>').join('') +
+        '</fieldset>' + field('Se escolher outro vínculo, descreva aqui', 'custom', '', 'text', 'maxlength="48"'),
+      (data) => {
+        const relation = data.relation === ties.at(-1) ? data.custom.trim() : data.relation
+        if (!relation) throw Error('Informe o vínculo personalizado.')
+        return policy('', replace, relation)
+      },
+      'Continuar',
+    )
+  }
+  function invitePresets() {
+    return '<p>Passo 2 de 2 · Escolha um modelo e revise as permissões individuais.</p><fieldset class="netInviteChoices"><legend>Modelos de compartilhamento</legend>' +
+      Object.entries(sharingPresets).map(([label, scopes]) => '<label><input type="radio" name="sharePreset" value="' + esc(label) + '" ' +
+        (label === 'Personalizado' ? 'checked' : '') + '><span><strong>' + label + '</strong><small>' +
+        (scopes.length ? scopes.map((scope) => flags[scope]).join(' · ') : 'Escolha cada permissão diretamente.') +
+        '</small></span></label>').join('') + '</fieldset>'
+  }
+  document.addEventListener('change', (event) => {
+    const input = event.target
+    if (!input.matches('dialog [name="sharePreset"]')) return
+    const scopes = sharingPresets[input.value] || []
+    if (input.value === 'Personalizado') return
+    input.form.querySelectorAll('[name="scope"]').forEach((check) => {
+      check.checked = scopes.includes(check.value)
+    })
+  })
+  function policy(id, replace, chosen) {
+    const l = idOf(id)
+    if (!l && !chosen) return startInvite(replace)
+    show(
+      l ? 'Central de privacidade' : 'O que deseja compartilhar?',
       (l ? `<b>${esc(l.nick)} · ${esc(l.identity || l.relation)}</b>` : '') +
-        perms(l) +
+        (l ? '' : invitePresets()) + perms(l || { relation: chosen }) +
         (l
           ? validity(l.expires) +
             check('Conferi a identidade e autorizo as escolhas acima', 'verified', false).replace(
@@ -538,11 +581,11 @@ const Net = (() => {
             minutes: x.minutes === 'keep' ? 'keep' : +x.minutes || null,
             ...data,
           })
-        const invite = await rest('connect', { op: 'create', ...data, replace })
+        const invite = await rest('connect', { op: 'create', ...data, replace: replace || undefined })
         await refresh(true)
         show(
           'Seu convite',
-          `<p>Entregue só à pessoa escolhida. Confirme a identidade depois do aceite.</p><img class="netQR" src="${invite.qr}" alt="QR do convite"><b class="netCode">${invite.code}</b><label>Link de uso único<input readonly value="${esc(invite.url)}"></label>${action('Copiar link', 'copy')}<small>Até ${stamp(invite.expires)} · o código não será exibido de novo.</small>`,
+          `<p>Entregue só à pessoa escolhida. Confirme a identidade depois do aceite.</p><img class="netQR" src="${esc(invite.qr)}" alt="QR do convite"><b class="netCode">${invite.code}</b><label>Link de uso único<input readonly value="${esc(invite.url)}"></label>${action('Copiar link', 'copy')}${navigator.share ? action('Compartilhar convite', 'shareInvite') : ''}<a href="https://wa.me/?text=${encodeURIComponent(invite.url)}" target="_blank" rel="noopener noreferrer">Compartilhar pelo WhatsApp</a><small>Até ${stamp(invite.expires)} · o código não será exibido de novo.</small>`,
         )
       },
       l ? 'Confirmar permissões' : 'Gerar convite',
@@ -1254,6 +1297,8 @@ const Net = (() => {
       'period',
       'pregnancy',
     ]
+    const nextAppointment = active && inbox.filter((entry) => entry.body.kind === 'appointment' && entry.body.date >= today && entry.status === 'open')
+      .sort((a, b) => (a.body.date + (a.body.time || '')).localeCompare(b.body.date + (b.body.time || '')))[0]
     const cards = active
       ? items
           .filter((r) => r.status === 'open' && order.includes(r.body.kind))
@@ -1269,7 +1314,7 @@ const Net = (() => {
         (r) =>
           r.body.kind !== 'wish' ||
           !budget ||
-          (r.body.price != null && (budget === 'mais' ? r.body.price > 100 : r.body.price <= +budget)),
+          (r.body.price != null && r.body.price <= +(budget === 'custom' ? customBudget : budget)),
       )
       const pref = visible.find(
         (r) => r.status === 'open' && r.body.kind === 'preference' && r.body.category !== 'Não gosto',
@@ -1285,14 +1330,20 @@ const Net = (() => {
             {
               '': 'Todos',
               0: 'Sem gastar',
-              25: 'Até R$ 25',
+              30: 'Até R$ 30',
               50: 'Até R$ 50',
               100: 'Até R$ 100',
-              mais: 'Acima de R$ 100',
+              200: 'Até R$ 200',
+              custom: 'Personalizado',
             },
             budget,
           ),
         ) +
+        row(
+          select('Categoria de ideias', 'netGiftCategory', { '': 'Todas', ...Object.fromEntries([...new Set(giftIdeas.map((idea) => idea.category))].map((name) => [name, name])) }, giftCategory),
+          select('Ocasião', 'netGiftOccasion', { '': 'Todas', ...Object.fromEntries([...new Set(giftIdeas.map((idea) => idea.occasion))].map((name) => [name, name])) }, giftOccasion),
+        ) +
+        (budget === 'custom' ? field('Limite em reais', 'netCustomBudget', customBudget, 'number', 'min="0" step="1"') : '') +
         draw(visible) +
         box(
           'Uma ideia possível',
@@ -1310,6 +1361,7 @@ const Net = (() => {
                   '</b>.</p> Que tal incluir esse detalhe em um bilhete feito à mão?'
                 : 'Escreva um bilhete com uma lembrança especial. Não é preciso gastar.',
         ) +
+        giftSuggestions(wishes, l) +
         alexGifts()
       )
     }
@@ -1321,6 +1373,8 @@ const Net = (() => {
             bond +
             trainingCards() +
             trainingTools(l) +
+            (nextAppointment ? '<p class="netNext">Próximo compromisso · <strong>' + esc(nextAppointment.body.title) + '</strong> · ' +
+              fmt(nextAppointment.body.date) + (nextAppointment.body.time ? ' às ' + esc(nextAppointment.body.time) : '') + '</p>' : '') +
             (active ? authorizedReadings(feed.deviceReadings) : '') +
             (!focus && relationships.length ? links() : '') +
             (cards.length
@@ -1347,7 +1401,7 @@ const Net = (() => {
               ? catalog()
               : sub === 3
                 ? SupportGuide.view(feed.prefs?.favorites || [])
-                : settings().replaceAll('go(0)', 'navigateAlex(0)')) +
+                : companionSettings()) +
         (sub < 3 ? pages() : '') +
         '<div class="foot">' +
         link('Ajuda nesta tela', 'Experience.help()') +
@@ -1370,6 +1424,29 @@ const Net = (() => {
         pages() +
         '<small>Os avisos dependem de conexão e aplicativo aberto. Sem confirmação, não presuma que outra pessoa viu o pedido.</small>',
     )
+  }
+  function giftSuggestions(items, connection) {
+    const preferences = items.filter((item) => item.body.kind === 'preference' && item.status === 'open')
+    const limit = budget === '' ? Infinity : +(budget === 'custom' ? customBudget : budget)
+    const ideas = giftIdeas.filter((idea) =>
+      (!idea.partner || partnerTies.includes(connection?.relation)) &&
+      (!giftCategory || idea.category === giftCategory) &&
+      (!giftOccasion || idea.occasion === giftOccasion) && idea.cost <= limit)
+    return box('Ideias para cuidar', '<p>As faixas ajudam a planejar. Consulte preços antes de comprar.</p>' +
+      (ideas.length ? ideas.map((idea) => {
+        const shared = preferences.find((item) => item.body.category === idea.preference)
+        return '<details><summary>' + idea.label + '</summary><p>' + idea.detail + '</p>' +
+          (shared ? '<small>Preferência compartilhada · ' + esc(shared.body.description) + '</small>' : '') + '</details>'
+      }).join('') : '<p>Nenhuma ideia nos filtros escolhidos.</p>'))
+  }
+  function companionSettings() {
+    pendingPhoto = s.photo
+    return title('Perfil e configurações', 'Sua conta de acompanhante', btn('Voltar ao início', 'navigateAlex(0)', 'pill')) +
+      '<form class="stack exSettings" id="prefs" onsubmit="event.preventDefault();if(storeProfile())navigateAlex(0)">' +
+      Experience.profile() + personalFields(s) + '<button class="btn" type="submit">Salvar alterações</button></form>' +
+      card('<h2>Pessoas acompanhadas</h2>' + (relationships.length ? links() : '<p>Nenhuma pessoa vinculada.</p>')) +
+      card('<h2>Conta e avisos</h2><div class="row wrap">' + action('Notificações', 'noticePrefs') +
+        link('Segurança e acesso', 'securityPanel()') + link('Ajuda', 'Experience.help()') + link('Sair', 'leave()') + '</div>')
   }
   function settingsNotice() {
     const p = feed.prefs || {}
@@ -1403,6 +1480,10 @@ const Net = (() => {
     if (op === 'policy') return policy(arg)
     if (op === 'regenerate') return policy('', arg)
     if (op === 'cancelCode') return change('connect', { op: 'cancel', id: arg })
+    if (op === 'shareInvite') {
+      await navigator.share({ title: 'Convite para a rede de apoio HERA', url: $('dialog [readonly]').value })
+      return
+    }
     if (op === 'copy') {
       await navigator.clipboard.writeText($('dialog [readonly]').value)
       return toast('Link copiado')
@@ -1578,6 +1659,17 @@ const Net = (() => {
       filter = value
       notices()
     }
+    if (name === 'netGiftCategory' || name === 'netGiftOccasion') {
+      if (name === 'netGiftCategory') giftCategory = value
+      else giftOccasion = value
+      render()
+      document.querySelector('[name="' + name + '"]')?.focus()
+    }
+    if (name === 'netCustomBudget') {
+      customBudget = value
+      render()
+      document.querySelector('[name="netCustomBudget"]')?.focus()
+    }
     if (name === 'netBudget') {
       budget = value
       render()
@@ -1604,5 +1696,15 @@ const Net = (() => {
     )
       refresh()
   }, 4000)
-  return {init,ready,route,refresh,panel,homeBox,companion,sus,barriers,assist:()=>compose('help')}
+  function resetDemo() {
+    drop()
+    focus = ''
+    section = 0
+    nPage = 1
+    giftCategory = ''
+    giftOccasion = ''
+    customBudget = ''
+    budget = ''
+  }
+  return {resetDemo,init,ready,route,refresh,panel,homeBox,companion,sus,barriers,assist:()=>compose('help')}
 })()

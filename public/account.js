@@ -14,6 +14,7 @@ function emptySettings() {
   return {
     order: [0, 1, 2],
     experience: undefined,
+    life: undefined,
     cycle: null,
     method: 'Não informado',
     since: '',

@@ -42,7 +42,7 @@ const Experience = (() => {
     const dark = x.appearance === 'dark' || (x.appearance === 'auto' && scheme.matches),
       high = x.palette === 11
     const darkBg = high ? '000000' : x.palette === 1 ? '36081A' : x.palette === 10 ? '111827' : ink
-    const accent = high ? 'FFDD00' : x.palette === 1 ? 'FFB8C6' : x.palette === 10 ? 'C8BFFF' : 'FFFFFF'
+    const accent = high ? 'FFDD00' : x.palette === 1 ? 'FFB8C6' : x.palette === 10 ? 'C8BFFF' : null
     const body = document.body
     body.dataset.palette = x.palette
     body.dataset.look = dark ? 'dark' : 'light'
@@ -52,15 +52,15 @@ const Experience = (() => {
     body.dataset.theme = fallback(x.palette)
     const vars = {
       'color-primary': dark
-        ? high || [1, 10].includes(x.palette)
-          ? '#' + accent
-          : `color-mix(in srgb, #${swatches[2]} 35%, white)`
+        ? accent ? '#' + accent : `color-mix(in srgb, #${swatches[2]} 38%, white)`
         : '#' + primary,
       'color-on-primary': dark ? '#' + darkBg : '#fff',
       'color-background': '#' + (dark ? darkBg : bg),
       'color-surface': dark ? (high ? 'black' : `color-mix(in srgb,#${darkBg} 90%,white)`) : 'white',
       'color-text': dark ? '#fff' : '#' + ink,
       'color-secondary': '#' + swatches[4],
+      'color-border': high ? (dark ? '#fff' : '#000') : `color-mix(in srgb, var(--color-text) 24%, var(--color-surface))`,
+      'color-surface-tint': high ? 'var(--color-surface)' : `color-mix(in srgb, #${swatches[0]} 12%, var(--color-surface))`,
       'color-focus': high ? (dark ? '#FFDD00' : '#005FCC') : dark ? '#ffdf96' : '#0050a0',
       touch: x.touch || x.essential ? '56px' : '48px',
       ...Object.fromEntries(swatches.map((c, i) => ['paint' + i, '#' + c])),
@@ -561,7 +561,7 @@ const Experience = (() => {
     const pass =
       secret('password', i === 9 ? 'Nova senha' : 'Senha', i === 1) +
       ([2, 9].includes(i) ? secret('repeat', 'Confirmação de senha', false) : '') +
-      '<small id="requirements" aria-live="polite">Use de 12 a 128 caracteres.</small>'
+      '<small id="requirements" aria-live="polite">Use de 12 a 128 caracteres. Você pode usar uma frase com espaços.</small>'
     let name,
       content,
       optional = false
@@ -572,8 +572,7 @@ const Experience = (() => {
         content =
           '<h2>Além do Ciclo</h2><p>Sua saúde, sua história, seu jeito de cuidar.</p>' +
           btn('Criar minha conta', 'authScreen(2)') +
-          btn('Já tenho uma conta', 'authScreen(1)', 'pill') +
-          '<a class="link" href="/#demo">Explorar demonstração do Insights</a>'
+          btn('Já tenho uma conta', 'authScreen(1)', 'pill')
         break
       case 1:
         name = 'Entre na sua conta'
@@ -672,7 +671,8 @@ const Experience = (() => {
  <h1 tabindex="-1">${welcome ? logo : ''}${name}</h1>
  ${welcome ? content : `<form class="stack" id="onboard">${content}<p role="alert"></p><button type="submit" class="btn">${i === 1 ? 'Entrar' : i === 7 ? 'Começar a usar' : i === 8 ? 'Enviar link' : 'Continuar'}</button>${optional ? btn('Pular esta etapa', 'Experience.skip()', 'link') : ''}</form>`}
  ${i === 1 ? '<div class="exAuthRegister">' + btn('Criar minha conta', 'authScreen(2)', 'link') + btn('Esqueci minha senha', 'authScreen(8)', 'link exRecover') + '</div>' : ''}
- ${btn(ic(13) + ' Acessibilidade', 'Experience.personalize()', 'link exAccessibility')}</div></section>`
+ ${btn(ic(13) + ' Acessibilidade', 'Experience.personalize()', 'link exAccessibility')}
+ ${welcome && !installed() ? btn('Instalar HERA', 'Experience.install()', 'link') : ''}</div></section>`
     const art = main.querySelector('.exArt')
     if (previousArt) {
       previousArt.querySelector('img').style.removeProperty('transform')
@@ -780,6 +780,7 @@ const Experience = (() => {
     ['Aparência e temas', 'Experience.personalize(&quot;colors&quot;)', 3],
     ['Segurança e acesso', 'securityPanel()', 4],
     ['Ajuda nesta tela', 'Experience.help()', 16],
+    ...(!installed() ? [['Instalar HERA', 'Experience.install()', 14]] : []),
     ['Sair', 'leave()', 8],
   ])}</div></details>`
   document.addEventListener('click', (event) => {
@@ -942,14 +943,37 @@ const Experience = (() => {
     const body = disclosure.querySelector(':scope > :not(summary)')
     enterScreen(body, [{ opacity: 0.68 }, { opacity: 1 }], motion.fast)
   }, true)
-  function install() {
-    const apple =
-      /iPhone|iPad/.test(navigator.userAgent) ||
+  let installPrompt
+  const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault()
+    installPrompt = event
+  })
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null
+    if (s.userId) render()
+    else if (document.body.classList.contains('exGuest')) authScreen(authStep)
+  })
+  async function install() {
+    if (installed()) return toast('A HERA já está instalada neste aparelho.')
+    if (installPrompt) {
+      const prompt = installPrompt
+      installPrompt = null
+      try {
+        await prompt.prompt()
+        return
+      } catch {
+        // Continue com as instruções disponíveis para o navegador.
+      }
+    }
+    const apple = /iPhone|iPad/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    pop(
-      'Instalar a HERA',
-      `<p>${apple ? 'No Safari, abra Compartilhar e selecione Adicionar à Tela de Início. Se disponível, ative Abrir como App. Toque em Adicionar.' : 'No menu do navegador, procure Instalar aplicativo ou Adicionar à tela inicial. No iPhone, use Compartilhar no Safari.'}</p><p>Você pode continuar pelo navegador. A HERA precisa de conexão para acessar a conta.</p>`,
-    )
+    pop('Instalar HERA', apple ?
+      '<ol class="exInstallSteps"><li><span aria-hidden="true">' + ic(14) + '</span><div>Abra a HERA no Safari e toque em <strong>Compartilhar</strong>.</div></li>' +
+      '<li><span aria-hidden="true">' + ic(7) + '</span><div>Selecione <strong>Adicionar à Tela de Início</strong>. Ative <strong>Abrir como App</strong> se aparecer.</div></li>' +
+      '<li><img src="hera-favicon-32.png" alt="" width="32" height="32"><div>Toque em <strong>Adicionar</strong> e procure a flor da HERA na tela de início.</div></li></ol>' :
+      '<p>No menu do navegador, procure <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</p>' +
+      '<p>No iPhone, use <strong>Compartilhar</strong> no Safari e selecione <strong>Adicionar à Tela de Início</strong>.</p>')
   }
   function profile() {
     return card(
