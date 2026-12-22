@@ -4,13 +4,18 @@
 
 **[Abrir a HERA](https://herasaude.duckdns.org/)** · **[Explorar o painel sintético](https://herasaude.duckdns.org/#demo)** · [Documentação técnica](#arquitetura-e-tecnologias) · [Qualidade](qa/README.md) · [Homologação](qa/homologacao/RELATORIO_HOMOLOGACAO.md) · [Repositório](https://github.com/Emilyksori/hera-saude-feminina)
 
-Datas de encaminhamentos, sintomas e exames podem ficar espalhados entre papel, PDFs e aplicativos. A **HERA — Além do Ciclo** reúne esses registros para quem quer acompanhar a saúde entre consultas, organizar a jornada no SUS e escolher o que compartilhar.
+Datas de encaminhamentos, sintomas e exames podem ficar espalhados entre papel, PDFs e aplicativos. A **HERA — Além do Ciclo** reúne esses registros para quem quer acompanhar a saúde entre consultas, organizar a jornada no SUS e escolher o que compartilhar. Quando a espera passa do prazo previsto em lei, a HERA informa o direito e ajuda a preparar o relato para a Ouvidoria.
 
 ### Explore em dois minutos
 
-1. **30 segundos · [Jornada SUS](#ecossistema-hera)**. Veja como uma titular registra etapas, retornos e tempos de espera informados por ela.
+1. **45 segundos · [Agir na jornada SUS](#agir-na-jornada-sus)**. Veja um exame em espera virar aviso de prazo legal, relato para a Ouvidoria e lembrete no calendário.
 2. **45 segundos · [Passaporte de Saúde](docs/assets/showcase/passaporte.webp)**. Abra um PDF sintético gerado pela HERA e veja como o recorte escolhido chega à consulta.
-3. **45 segundos · [Rede de Apoio](docs/assets/showcase/apoio.webp)**. Veja a tela em que a titular leva um pedido a alguém de confiança e escolhe as permissões do vínculo.
+3. **30 segundos · [Rede de Apoio](docs/assets/showcase/apoio.webp)**. Veja a tela em que a titular leva um pedido a alguém de confiança e escolhe as permissões do vínculo.
+
+<p align="center">
+  <img src="docs/assets/showcase/sus-demonstracao.gif" width="260" alt="Demonstração animada com dados fictícios. A titular registra um exame, vê o aviso de prazo ultrapassado, prepara o relato para a Ouvidoria e abre as opções de lembrete no calendário">
+</p>
+<p align="center"><sub>Do registro do exame ao relato e ao lembrete, com dados fictícios</sub></p>
 
 O [painel sintético público](https://herasaude.duckdns.org/#demo) abre sem cadastro. Para explorar a rede entre duas contas, use o [laboratório isolado](docs/TESTES.md#abrir-a-demonstração-no-notebook). Use somente dados fictícios em qualquer demonstração.
 
@@ -19,7 +24,7 @@ O [painel sintético público](https://herasaude.duckdns.org/#demo) abre sem cad
 | Produto e impacto | Engenharia e entrega |
 | --- | --- |
 | [O problema e a proposta](#o-problema-e-a-proposta) · [Para quem](#para-quem) · [Jornadas](#jornadas-de-saúde) | [Recursos inteligentes](#inteligência-artificial-e-visão-computacional) · [Arquitetura](#arquitetura-e-tecnologias) · [Dados](#modelagem-e-persistência) |
-| [Ecossistema](#ecossistema-hera) · [Galeria](#galeria-da-aplicação) · [Uma consulta na prática](#uma-consulta-na-prática) | [Privacidade](#segurança-e-privacidade) · [Acessibilidade](#acessibilidade-e-inclusão) · [QA](#engenharia-de-qualidade) · [Homologação](#homologação) |
+| [Ecossistema](#ecossistema-hera) · [Agir no SUS](#agir-na-jornada-sus) · [Galeria](#galeria-da-aplicação) · [Uma consulta na prática](#uma-consulta-na-prática) | [Privacidade](#segurança-e-privacidade) · [Acessibilidade](#acessibilidade-e-inclusão) · [QA](#engenharia-de-qualidade) · [Homologação](#homologação) |
 | [Impacto e sustentabilidade](#impacto-social-e-sustentabilidade) · [Roadmap](#roadmap) | [Infraestrutura](#infraestrutura-e-publicação) · [Instalação](#instalação-e-execução-local) · [Limitações](#limitações-atuais) · [Autoria](#hackathon-e-autoria) · [Referências](#referências) |
 
 ## O problema e a proposta
@@ -117,6 +122,18 @@ A jornada também ajuda a titular a agir quando a espera se prolonga. Os recurso
 </p>
 <p align="center"><sub>Início · Perfil · Modo Essencial</sub></p>
 
+**Da espera à ação.** O aviso de prazo, o relato para a Ouvidoria e o lembrete de calendário partem da mesma etapa. As capturas usam uma jornada fictícia.
+
+<p align="center">
+  <img src="docs/assets/showcase/sus-prazos.webp" width="225" alt="Etapa de exame fictícia na linha do tempo com o aviso Prazo informado ultrapassado, link da lei e canais de orientação">
+  <img src="docs/assets/showcase/sus-ouvidoria.webp" width="225" alt="Relato editável para a Ouvidoria com dados fictícios e botão Copiar texto">
+  <img src="docs/assets/showcase/sus-calendario.webp" width="225" alt="Opções do lembrete de calendário com data, horário, alarme e inclusão opcional de especialidade e unidade">
+</p>
+<p align="center"><sub>Prazos legais · Relato para a Ouvidoria · Lembrete no calendário</sub></p>
+
+<details>
+<summary>Ver exames, dispositivos, portal do acompanhante, Bloom e Insights</summary>
+
 **Informações para decidir o que compartilhar.** Medições mantêm unidade e origem. O resultado extraído de um exame passa por revisão. A pessoa acompanhante usa uma tela própria.
 
 <p align="center">
@@ -135,14 +152,7 @@ A jornada também ajuda a titular a agir quando a espera se prolonga. Os recurso
 </p>
 <p align="center"><sub>Jornada SUS · Bloom · HERA Insights</sub></p>
 
-**Da espera à ação.** O aviso de prazo, o relato para a Ouvidoria e o lembrete de calendário partem da mesma etapa. As capturas usam uma jornada fictícia.
-
-<p align="center">
-  <img src="docs/assets/showcase/sus-prazos.webp" width="225" alt="Etapa de exame fictícia na linha do tempo com o aviso Prazo informado ultrapassado, link da lei e canais de orientação">
-  <img src="docs/assets/showcase/sus-ouvidoria.webp" width="225" alt="Relato editável para a Ouvidoria com dados fictícios e botão Copiar texto">
-  <img src="docs/assets/showcase/sus-calendario.webp" width="225" alt="Opções do lembrete de calendário com data, horário, alarme e inclusão opcional de especialidade e unidade">
-</p>
-<p align="center"><sub>Prazos legais · Relato para a Ouvidoria · Lembrete no calendário</sub></p>
+</details>
 
 <details>
 <summary>Ver personagens, mapa corporal e preferências</summary>
@@ -200,7 +210,7 @@ flowchart LR
     API --> Selecao["Seleção para o Passaporte"]
 ```
 
-Na homologação publicada, **um JPEG sintético sem extensão ou MIME** foi reconhecido no Chromium com três pares valor/unidade corretos. O formulário manual abriu e permitiu edição. Os fluxos foram cancelados sem gravação. A amostra anterior de visores em laboratório produziu **26 campos exatos e 3 ausentes**. Esses resultados delimitam o que foi observado. Câmera física, diferentes laudos, iluminação e navegadores ainda podem produzir erros ou omissões. [HERA Vision](docs/HERA_VISION.md) · [OCR de visores](docs/HERA_VISION_DEVICES.md) · [HERA AI](docs/HERA_AI.md)
+O reconhecimento pode errar ou omitir valores conforme laudo, iluminação e navegador, por isso a revisão da titular é obrigatória. [HERA Vision](docs/HERA_VISION.md) · [OCR de visores](docs/HERA_VISION_DEVICES.md) · [HERA AI](docs/HERA_AI.md) · [Resultados observados](docs/ARQUITETURA.md#resultados-observados-no-ocr)
 
 ## Arquitetura e tecnologias
 
@@ -223,26 +233,21 @@ flowchart LR
     Pessoa -->|HTTPS| Caddy
 ```
 
-| Camada | Tecnologias na candidata |
+| Camada | Principais tecnologias |
 | --- | --- |
-| Interface | HTML, CSS, JavaScript, Canvas, manifesto PWA e fontes locais Manrope, Sora e Cormorant Garamond |
-| API e validação | Node.js 24 no fluxo de desenvolvimento, TypeScript 5.9, Fastify 5.12.10, Zod e Swagger/OpenAPI local |
-| Persistência | PostgreSQL 17, Prisma 7.10.1 e driver `pg` 8.23.1 |
-| Processamento local | Tesseract.js, PDF.js 5.7.284 e Ollama opcional em desenvolvimento |
-| Qualidade | Node Test Runner, Vitest 4.1.12, Cypress 15.21.2, Playwright 1.66.1 e axe-core na rodada de QA |
-| Infraestrutura e documentação | Docker, Docker Compose, Caddy 2, Markdown, diagramas Mermaid e workflow de QA proposto para GitHub Actions |
+| Interface | HTML, CSS, JavaScript, Canvas e manifesto PWA |
+| API e dados | Node.js 24, TypeScript, Fastify, Zod, Prisma e PostgreSQL 17 |
+| Processamento no navegador | Tesseract.js e PDF.js |
+| Qualidade | Node Test Runner, Vitest, Cypress, Playwright e axe-core |
+| Infraestrutura | Docker Compose e Caddy 2 |
 
-[Contrato da API](docs/API.md) · [Dependências fixadas](package-lock.json) · [Guia de produção](docs/DEPLOY_PRODUCAO.md)
+[Arquitetura detalhada e versões](docs/ARQUITETURA.md) · [Contrato da API](docs/API.md) · [Dependências fixadas](package-lock.json) · [Guia de produção](docs/DEPLOY_PRODUCAO.md)
 
 ## Modelagem e persistência
 
-- **Conta e perfil.** `User` mantém o papel da conta e se relaciona com `Profile`, `Preferences`, `Session` e `Consent`. Os períodos ficam em `Period`, os episódios em `Symptom`, os resultados em `Result` e as imagens armazenadas em `Attachment`.
-- **Histórico e jornada.** `Journal` guarda grupos de estado, inclusive itens como medicamentos. `SusJourney`, `SusStep` e `SusChange` mantêm a jornada e seu histórico. `DeviceReading` organiza medições e a conta guarda a configuração do painel.
-- **Participação e apoio.** `Support` conecta titular e acompanhante. `SupportCode`, `NetworkItem` e `NetworkDelivery` sustentam convites e compartilhamento. `TrainingAlert` pertence ao treinamento. `ConsentDecision` guarda decisões por finalidade e `Garden` guarda o estado do Bloom.
+O banco organiza conta e consentimentos, histórico de saúde, Jornada SUS, medições e vínculos de apoio. As relações e constraints do PostgreSQL preservam integridade. Revisões no servidor tratam edições concorrentes. As **12 migrations versionadas** aplicadas na VPS coincidiram com a candidata por nome e checksum. As datas de acompanhamento usam `America/Sao_Paulo`.
 
-As relações e constraints do PostgreSQL preservam integridade. Revisões no servidor tratam edições concorrentes. As **12 migrations versionadas** aplicadas na VPS coincidiram com a candidata por nome e checksum. As datas de acompanhamento usam `America/Sao_Paulo`.
-
-[Schema Prisma](backend/prisma/schema.prisma) · [Migrations](backend/prisma/migrations)
+[Entidades e relações](docs/ARQUITETURA.md#entidades-e-relações) · [Schema Prisma](backend/prisma/schema.prisma) · [Migrations](backend/prisma/migrations)
 
 ## Segurança e privacidade
 
@@ -257,11 +262,27 @@ Esses controles foram verificados por amostragem e testes de integração. A pub
 
 O modo Essencial prioriza as ações de uso frequente. A interface oferece ajuste de tamanho de texto e toque, preferência de movimento, foco visível, rótulos e alternativas textuais em ações como a seleção no mapa corporal. As paletas selecionáveis são **Eclipse, Amora, Aurora, Pérola, Íris e Terracota**. O layout inclui adaptações para telas de 360 e 390 px.
 
-Na rodada de QA, o axe não apontou ocorrências nas regras executadas em **18 superfícies**. O cenário Experience cobriu combinações de telas e larguras, seis temas, teclado e movimento reduzido. Em um reteste separado, a homologação mediu **1,01:1** em dois textos de 13 px do cartão destacado do Insights público. O requisito de referência para texto normal é **4,5:1**. O achado permanece aberto. Instalação, uso de leitor de tela e câmera em aparelho físico ainda precisam de avaliação humana. [Acessibilidade do projeto](docs/ACESSIBILIDADE.md) · [WCAG 2.2 — contraste mínimo](https://www.w3.org/TR/WCAG22/#contrast-minimum)
+Na rodada de QA, o axe não apontou ocorrências nas regras executadas em **18 superfícies**. O cenário Experience cobriu combinações de telas e larguras, seis temas, teclado e movimento reduzido. A homologação havia medido **1,01:1** em dois textos do cartão destacado do Insights público. A correção foi publicada e, em nova medição no domínio em 21/12/2026, o contraste ficou entre **5,18:1 e 12,96:1** nos seis temas, acima da referência de **4,5:1**. Instalação, uso de leitor de tela e câmera em aparelho físico ainda precisam de avaliação humana. [Acessibilidade do projeto](docs/ACESSIBILIDADE.md) · [WCAG 2.2 — contraste mínimo](https://www.w3.org/TR/WCAG22/#contrast-minimum)
 
 ## Engenharia de qualidade
 
 A estratégia prioriza autorização, consentimento, isolamento, persistência e revisão humana do OCR. Combina testes de regras, integração Fastify/Prisma com PostgreSQL real isolado, Cypress para jornadas, Playwright para cenários complementares, auditoria de acessibilidade automatizada e ensaio de recuperação.
+
+**Regressão automatizada da versão atual**, commit `3096192`, em 21/12/2026, com bancos isolados e dados sintéticos.
+
+| Suíte | Resultado |
+| --- | ---: |
+| Regras, servidor, arquivos e calendário | **132 aprovados** |
+| Integração com PostgreSQL 17 | **102 aprovados** |
+| Navegador, 10 arquivos Cypress | **38 aprovados** |
+| Build, lint e typecheck | **Aprovados** |
+
+Na primeira execução paralela dos testes de navegador, quatro arquivos falharam por limite de cadastros por minuto e por tempo de espera. Todos passaram ao repetir com menos paralelismo.
+
+A última **rodada formal de QA**, no commit `9ba1ace`, terminou com Quality Gate **reprovado**, e uma nova rodada formal ainda não foi realizada. A regressão acima não substitui esse parecer. Dos dois defeitos confirmados, o rótulo da fase na navegação foi corrigido e o endereço oficial passou a ser o domínio DuckDNS.
+
+<details>
+<summary>Ver os números da rodada formal no commit 9ba1ace</summary>
 
 | Indicador | Execução de QA em 21/12/2026 |
 | --- | ---: |
@@ -281,11 +302,15 @@ A rodada avaliou o commit `9ba1acedfce396fa1b67d71844ea6d7c10b4ba7a`. O Gate ori
 
 ![Dashboard da execução de QA com a cobertura dos requisitos, os casos executados e o estado do Quality Gate](docs/assets/showcase/quality-dashboard.webp)
 
+</details>
+
 [Plano baseado em riscos](qa/planejamento/PLANO_DE_TESTES.md) · [Rastreabilidade](qa/requisitos/MATRIZ_DE_RASTREABILIDADE.csv) · [Casos](qa/casos-de-teste/CASOS_DE_TESTE.md) · [Execução](qa/relatorios/RELATORIO_EXECUCAO.md) · [Índice de evidências](qa/relatorios/EVIDENCIAS.md) · [Defeitos](qa/defeitos/DEFECT_LOG.md) · [Quality Gate](qa/planejamento/QUALITY_GATE.md) · [Quality Dashboard](qa/README.md#resultados-e-apresentação)
 
 ## Homologação
 
 A candidata **1.0.0**, commit `9ba1acedfce396fa1b67d71844ea6d7c10b4ba7a`, foi comparada à release publicada `e9d4e09dffa1b8df35f24cb1907d3298b9018512`. Os caminhos de execução e os **58 ativos conferidos por hash** coincidiram. Na aceitação, houve **17 jornadas planejadas, 13 aprovadas, 3 reprovadas e 1 bloqueada**.
+
+**Desde então.** As correções de contraste, navegação por fase e texto do PDF foram publicadas, junto com os recursos de [Agir na jornada SUS](#agir-na-jornada-sus). A aprovação final depende de uma nova rodada de aceitação.
 
 **Situação da candidata.** A URL DuckDNS, os fluxos principais em isolamento e a amostra de OCR publicada passaram nas verificações anteriores. A homologação original e os retestes estão no relatório vinculado abaixo. Os pontos que ainda aguardam validação ou publicação estão em [Limitações atuais](#limitações-atuais).
 
@@ -294,15 +319,6 @@ A candidata **1.0.0**, commit `9ba1acedfce396fa1b67d71844ea6d7c10b4ba7a`, foi co
 ## Infraestrutura e publicação
 
 A HERA está publicada em **VPS HostGator com Ubuntu**. O Docker Compose executa Caddy, interface, API e PostgreSQL. Apenas o proxy recebe tráfego web público. Certificados e dados do PostgreSQL usam volumes persistentes.
-
-```mermaid
-flowchart LR
-    HTTPS["Internet · HTTPS"] --> Proxy["Caddy · 80/443"]
-    Proxy --> UI["Interface · 3000 · /healthz"]
-    UI --> Backend["API · 4000 · /api/health/db"]
-    Backend --> PG[("PostgreSQL · volume persistente")]
-    Proxy --- TLS[("Volumes do Caddy")]
-```
 
 O procedimento documentado usa imagens versionadas, manifesto com checksums, backup consistente e migrations aplicadas pelo Prisma. Na homologação, os contêineres estavam operacionais e o backup anterior foi verificado sem restauração na VPS. [Guia de operação, backup e reversão](docs/DEPLOY_PRODUCAO.md)
 
@@ -354,7 +370,7 @@ infrastructure/   Inicialização do PostgreSQL
 - **SUS.** O catálogo tem cobertura parcial e deve ser confirmado com a rede municipal. A HERA organiza a jornada informada pela usuária, sem acesso oficial a filas, agendamentos ou prontuários.
 - **OCR e Devices.** Há variações conforme imagem, texto e navegador. Revise as sugestões ou digite os dados. A importação do Saúde da Apple cobre um subconjunto de arquivos. Não há sincronização automática com aparelhos.
 - **PWA e notificações.** A conta depende de conexão. O manifesto permite instalação compatível, sem service worker de cache offline nesta versão. Atualizações de apoio usam polling. Recuperação por e-mail requer SMTP configurado.
-- **Release.** O endereço para a banca é [herasaude.duckdns.org](https://herasaude.duckdns.org/). O painel sintético funciona sem cadastro. A demonstração autenticada da Rede de Apoio está disponível no laboratório isolado. As correções locais de contraste, navegação por fase e texto do PDF aguardam publicação e reteste no domínio público. A aprovação final da candidata ainda não foi registrada.
+- **Release.** O endereço para a banca é [herasaude.duckdns.org](https://herasaude.duckdns.org/). O painel sintético funciona sem cadastro. A demonstração autenticada da Rede de Apoio está disponível no laboratório isolado. A aprovação final da candidata ainda não foi registrada.
 - **Prazos, Ouvidoria e calendário.** Os avisos dependem dos registros da titular, e a equipe de saúde orienta sobre a aplicação ao caso. A HERA não protocola manifestações nem atualiza eventos já importados. O calendário do aparelho pode sincronizar o evento com serviços de nuvem. A abertura do arquivo `.ics` no iPhone aguarda verificação manual.
 - **Farmácia Popular.** A lista é uma cópia com data fixa. Confirme atendimento e disponibilidade antes da visita.
 
@@ -362,11 +378,9 @@ infrastructure/   Inicialização do PostgreSQL
 
 | Estado | Direção |
 | --- | --- |
-| **Implementado** | Jornadas e histórico, Vision com revisão, Devices com importação, Passaporte, Support, Bloom e Insights sintético e por gestão autorizada. |
-| **Em evolução** | Robustez do OCR, acessibilidade visual, validação em aparelhos físicos, demonstração segregada e retestes dos defeitos registrados. |
-| **Futuro em avaliação** | Estudos de usabilidade com usuárias e profissionais, conteúdos educativos ampliados, opções de acessibilidade por voz e integração autorizada com dispositivos ou sistemas de saúde. A expansão depende de avaliação técnica, de privacidade e de viabilidade. |
-| **Implementado na Jornada SUS** | Prazos legais informativos, relato editável para a Ouvidoria, lembrete por arquivo de calendário e consulta do Farmácia Popular por município. |
-| **Próxima etapa da Jornada SUS** | Calendário educativo de rastreamento e checklist de pré-natal, com regras conferidas em fontes oficiais. Notificações Web Push seguem em avaliação. |
+| **Implementado** | Jornadas e histórico, Vision com revisão, Devices com importação, Passaporte, Support, Bloom e Insights sintético e por gestão autorizada. Na Jornada SUS, prazos legais informativos, relato para a Ouvidoria, lembrete por arquivo de calendário e consulta do Farmácia Popular por município. |
+| **Em evolução** | Calendário educativo de rastreamento e checklist de pré-natal com regras conferidas em fontes oficiais, robustez do OCR, validação em aparelhos físicos, demonstração segregada e nova rodada formal de QA. |
+| **Futuro em avaliação** | Notificações Web Push, estudos de usabilidade com usuárias e profissionais, conteúdos educativos ampliados, opções de acessibilidade por voz e integração autorizada com dispositivos ou sistemas de saúde. A expansão depende de avaliação técnica, de privacidade e de viabilidade. |
 
 ## Hackathon e autoria
 
