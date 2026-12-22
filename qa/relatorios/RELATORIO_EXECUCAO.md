@@ -2,7 +2,7 @@
 
 **NOT EVALUATED** · 2026-12-21
 
-Commit `3096192356dc2c2e728d4d6178a38e40d687460c` · Linux x86_64 · Node 24.19.0 · PostgreSQL 17 descartável
+Commit `3c326926f8f099cd93ea90e0e68c28ec585f349c` · Linux x86_64 · Node 24.19.0 · PostgreSQL 17 descartável
 
 Nenhuma verificação executada terminou reprovada e os dois defeitos da rodada anterior foram encerrados. O caso crítico CT-PROD-SMOKE ficou incompleto, pois as telas autenticadas em produção dependem de uma conta demonstrativa autorizada. Pelo critério do Quality Gate, a evidência ainda não permite aprovação. A rodada anterior, no commit 9ba1ace, está em [histórico](historico/9ba1ace-RELATORIO_EXECUCAO.md).
 

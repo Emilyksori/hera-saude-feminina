@@ -268,7 +268,7 @@ Na rodada de QA, o axe não apontou ocorrências nas regras executadas em **18 s
 
 A estratégia prioriza autorização, consentimento, isolamento, persistência e revisão humana do OCR. Combina testes de regras, integração Fastify/Prisma com PostgreSQL real isolado, Cypress para jornadas, Playwright para cenários complementares, auditoria de acessibilidade automatizada e ensaio de recuperação.
 
-**Rodada formal de QA** na versão publicada, commit `3096192`, em 21/12/2026, com bancos isolados e dados sintéticos.
+**Rodada formal de QA** na versão publicada, commit `3c32692`, em 21/12/2026, com bancos isolados e dados sintéticos.
 
 | Indicador | Resultado |
 | --- | ---: |

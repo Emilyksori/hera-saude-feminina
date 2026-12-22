@@ -17,3 +17,5 @@ A pasta ignorada `qa/evidencias/hera-quality-assurance/` está disponível no am
 | Produção, somente leitura | `rodada-2/producao/smoke.log` |
 
 As evidências da rodada `9ba1ace` permanecem em `baseline/` e `lab-retest/`. O [relatório](historico/9ba1ace-RELATORIO_EXECUCAO.md) e o [resultado](historico/9ba1ace-resultado.json) daquela rodada ficam no histórico.
+
+A release instalada na VPS usa o nome `3096192`. Ela corresponde ao commit `3c32692`, com os mesmos arquivos. O histórico foi reescrito depois da publicação apenas para ajustar mensagens de commit.

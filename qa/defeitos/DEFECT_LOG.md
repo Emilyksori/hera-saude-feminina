@@ -2,7 +2,7 @@
 
 ## BUG-HERA-001 · O domínio solicitado não resolve na sonda de QA
 
-Produção · Acesso externo de leitura · 3096192356dc · S2 · P0 · CLOSED
+Produção · Acesso externo de leitura · 3c326926f8f0 · S2 · P0 · CLOSED
 
 Pré-condição. Resolvedor do ambiente de QA e acesso HTTPS.
 
@@ -22,7 +22,7 @@ RNF-DISP-002 · CT-PROD · Evidência `rodada-2/producao/smoke.log`
 
 ## BUG-HERA-002 · A segunda aba mantém o rótulo Ciclo ao selecionar outra fase
 
-Perfil · Cypress Electron em QA local · 3096192356dc · S3 · P2 · CLOSED
+Perfil · Cypress Electron em QA local · 3c326926f8f0 · S3 · P2 · CLOSED
 
 Pré-condição. Titular sintética com configurações acessíveis.
 
@@ -42,7 +42,7 @@ RF-PERFIL-002 · CT-FASE-NAV · Evidência `rodada-2/navegador/phases-13111f7459
 
 ## BUG-HERA-003 · Advisory alto em dependência transitiva da CLI do Prisma
 
-Segurança · npm audit local · 3096192356dc · S4 · P2 · CONFIRMED
+Segurança · npm audit local · 3c326926f8f0 · S4 · P2 · CONFIRMED
 
 Pré-condição. Lockfile da versão avaliada.
 
