@@ -90,3 +90,7 @@ O [Ministério da Saúde](https://www.gov.br/saude/pt-br/canais-de-atendimento/o
 ### Relato para a Ouvidoria
 
 Uma etapa em espera ou com barreira registrada permite preparar um texto editável. O rascunho usa o tipo de pedido, a especialidade, a unidade, a data, os dias de espera, as barreiras e o prazo informativo quando disponível. A observação privada da etapa só entra na cópia por escolha explícita. As notas gerais da jornada e o diário ficam fora do relato. A HERA monta o texto no navegador e a usuária decide se copia ou envia por um canal oficial. Canais conferidos em 21/12/2026. [OuvSUS e 136](https://www.gov.br/saude/pt-br/canais-de-atendimento/ouvsus) · [Fala.BR](https://falabr.cgu.gov.br/)
+
+### Lembrete no calendário
+
+Etapas pendentes com agendamento ou lembrete pessoal de hoje em diante oferecem **Adicionar ao calendário**. O navegador gera um arquivo `.ics` com horário opcional e alarme configurável, sem envio à API. Sem horário, o evento dura o dia todo e o alarme toca às 9h. O título é sempre "Compromisso de saúde — HERA". Especialidade e unidade só entram por escolha, em caixas desmarcadas por padrão. Nome da etapa e observações ficam fora do arquivo. O calendário do aparelho pode sincronizar o evento com serviços de nuvem. Remarcar uma etapa na HERA não altera um evento já importado.

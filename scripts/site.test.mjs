@@ -15,6 +15,7 @@ test('Scripts da interface têm sintaxe válida', async () => {
     'sus',
     'localiza',
     'jornada',
+    'calendario',
     'visao',
     'support',
     'network',

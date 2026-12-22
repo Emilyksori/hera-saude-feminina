@@ -411,3 +411,9 @@ No banco isolado, crie uma jornada, registre um exame sintético antigo e marque
 ### Relato para a Ouvidoria
 
 No Cypress da Jornada SUS, registre um exame e uma barreira sintética. Confira o texto editável, os canais oficiais e a cópia com e sem a observação privada marcada. Valide o diálogo com fonte ampliada em 360 e 390 px.
+
+### Lembrete por arquivo de calendário
+
+`npm test` confere data civil, fuso `America/Sao_Paulo`, escape, CRLF e limite de 75 octetos por linha. O Cypress da Jornada SUS confere que o evento é genérico por padrão e que a unidade só entra por escolha.
+
+**Pendência manual:** abrir o arquivo `.ics` no Safari de um iPhone, com e sem horário, e conferir data, alarme e título no Calendário. Ainda não verificado.

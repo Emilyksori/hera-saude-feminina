@@ -42,6 +42,7 @@ for (const f of [
   'app.js',
   'sus.js',
   'jornada.js',
+  'calendario.js',
   'localiza.js',
   'gestao.js',
   'barreiras.js',

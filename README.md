@@ -82,7 +82,7 @@ As fases são escolhas da usuária. Os registros podem atravessar mudanças de f
 | **Portal do acompanhante** | Oferece uma navegação própria com pedidos, orientações e preferências permitidas. Pessoas com vínculos diferentes podem oferecer ajuda sem precisar de acesso ao diário privado. | [Portal](docs/assets/showcase/acompanhante.webp) |
 | **HERA Alerta** | O pedido manual registra um aviso entre pessoas vinculadas. O laboratório simula cenários educativos com aceite e rótulo sintético. Atualizações entre sessões usam polling. | [Simulação no laboratório](docs/assets/showcase/alerta.webp) |
 | **HERA Bloom** | Conecta declarações de contribuições e ações de cuidado a um jardim virtual com espécies brasileiras, inventário e coleção. Uma declaração registra a informação inserida pela usuária, sem confirmação institucional ou transação financeira. | [Jardim](docs/assets/showcase/bloom.webp) |
-| **Jornada SUS e Localiza** | Organiza solicitações, etapas, esperas informadas, retornos e barreiras. A titular pode acompanhar prazos legais e preparar um relato editável para a Ouvidoria. A busca usa um recorte de estabelecimentos do CNES e permite consultar referências por município. | [Minha espera](docs/assets/showcase/sus.webp) |
+| **Jornada SUS e Localiza** | Organiza solicitações, etapas, esperas informadas, retornos e barreiras. A titular pode acompanhar prazos legais e preparar um relato editável para a Ouvidoria e baixar um lembrete de calendário. A busca usa um recorte de estabelecimentos do CNES e permite consultar referências por município. | [Minha espera](docs/assets/showcase/sus.webp) |
 | **HERA Insights e Barreiras** | A titular pode informar dificuldades e autorizar finalidades específicas. O perfil de gestão acessa agregados com regras de supressão. O painel público é uma demonstração independente com dados sintéticos. | [Observatório público](docs/assets/showcase/insights.webp) · [Guia](docs/HERA_INSIGHTS.md) |
 | **HERA Experience** | Aplica seis temas, ajustes de leitura e movimento, modo Essencial e atalhos personalizados. O manifesto permite adicionar a aplicação à tela inicial em navegadores compatíveis. | [Temas](docs/assets/showcase/temas.webp) · [Modo Essencial](docs/assets/showcase/essencial.webp) |
 | **HERA AI** | Em instalação local configurada, gera rascunhos a partir de uma seleção explícita para resumo e preparação de consulta. O Care apresenta resumos determinísticos na instância publicada. | [Painel para análise e resumo no Care](docs/assets/showcase/ai.webp) |
@@ -329,7 +329,7 @@ infrastructure/   Inicialização do PostgreSQL
 
 ## Limitações atuais
 
-Os avisos de prazo da Jornada SUS usam os registros da titular. A equipe de saúde orienta sobre a aplicação ao caso e o andamento do atendimento. O relato para a Ouvidoria é preparado no navegador para revisão e cópia pela titular.
+Os avisos de prazo da Jornada SUS usam os registros da titular. A equipe de saúde orienta sobre a aplicação ao caso e o andamento do atendimento. O relato para a Ouvidoria é preparado no navegador para revisão e cópia pela titular. O lembrete de calendário é um arquivo `.ics` gerado no navegador. A HERA não atualiza eventos já importados, e a abertura no iPhone aguarda verificação manual.
 
 
 - **Uso em saúde.** A HERA não substitui avaliação, diagnóstico, tratamento ou atendimento médico profissional. As estimativas menstruais não são método contraceptivo. Pedidos de ajuda e alertas de treinamento não acionam serviços de emergência.

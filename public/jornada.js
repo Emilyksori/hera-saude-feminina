@@ -414,6 +414,7 @@ function susTimeline(j) {
                   susStepDates(v) +
                   barrierButton(v.id) +
                   susReportButton(v, active) +
+                  calendarButton(v, active) +
                   (active && !v.closed && !v.attended
                     ? ['appointment', 'request', 'task']
                         .map((k, i) =>
@@ -858,6 +859,7 @@ function loadWaits(page = 1) {
                   susStepDates(v) +
                   barrierButton(v.id) +
                   susReportButton(v, true) +
+                  calendarButton(v, true) +
                   (!v.closed && !v.attended
                     ? ['appointment', 'request', 'task']
                         .map((k, i) =>
