@@ -4,17 +4,16 @@ A pasta ignorada `qa/evidencias/hera-quality-assurance/` está disponível no am
 
 | Grupo | Referência local |
 | --- | --- |
-| Build, lint, tipos, Node/Vitest, integrações e auditoria | `baseline/automacao/` |
-| Cypress, JUnit, falhas e PDFs gerados | `baseline/navegador/` |
-| Interface, paletas e axe | `baseline/navegador/experience.log` e `baseline/navegador/experience/` |
-| Rede, parâmetros de simulação e revogação | `baseline/navegador/support.log` |
-| OCR Chromium e reteste WebKit | `baseline/navegador/ocr-chromium.log` e `baseline/navegador/ocr-webkit-retest.log` |
-| Devices isolado, visores e medidas | `lab-retest/navegador/devices-lab.log` e `lab-retest/navegador/devices-lab/` |
-| Bloom isolado | `baseline/navegador/bloom-lab.log` |
-| Desempenho | `baseline/navegador/perf-insights.log` e `baseline/navegador/web-vitals.log` |
-| Migrations, reinício e restauração | `baseline/infra/` e `baseline/navegador/{persistence-restart,restore}.log` |
-| Disponibilidade em produção | `baseline/producao/health.log` |
+| Build, lint, tipos, Node/Vitest, integrações e auditoria | `rodada-2/automacao/` |
+| Cypress e JUnit | `rodada-2/navegador/` |
+| Interface, paletas e axe | `rodada-2/navegador/experience.log` e `rodada-2/navegador/experience-reteste/` |
+| Tentativa anterior do Experience, com expectativa desatualizada | `rodada-2/navegador/experience-tentativa-1.log` |
+| Axe de prazo, Ouvidoria e calendário | `rodada-2/navegador/sus-axe.log` |
+| Rede, parâmetros de simulação e revogação | `rodada-2/navegador/support.log` |
+| OCR Chromium e WebKit | `rodada-2/navegador/ocr-chromium.log` e `rodada-2/labs/navegador/ocr-webkit-retest.log` |
+| Devices e Bloom isolados | `rodada-2/labs/navegador/` |
+| Desempenho | `rodada-2/navegador/perf-insights.log` e `rodada-2/navegador/web-vitals.log` |
+| Reinício e restauração | `rodada-2/infra/` e `rodada-2/navegador/{persistence-restart,restore}.log` |
+| Produção, somente leitura | `rodada-2/producao/smoke.log` |
 
-Amostras representativas para revisão visual: login a 390 px e galeria em `experience/`, estado de apoio após revogação em `support/`, posição preservada em `bloom-lab/persistencia.png` e os arquivos de falha do JUnit correspondente. O manifesto do dump registra o checksum anterior à limpeza do arquivo temporário.
-
-O reteste do dashboard está em `baseline/navegador/dashboard-retest.log`.
+As evidências da rodada `9ba1ace` permanecem em `baseline/` e `lab-retest/`. O [relatório](historico/9ba1ace-RELATORIO_EXECUCAO.md) e o [resultado](historico/9ba1ace-resultado.json) daquela rodada ficam no histórico.

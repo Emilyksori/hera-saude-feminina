@@ -1,28 +1,29 @@
 {
   "data": "2026-12-21",
-  "commit": "9ba1acedfce396fa1b67d71844ea6d7c10b4ba7a",
+  "commit": "3096192356dc2c2e728d4d6178a38e40d687460c",
   "ambiente": "Linux x86_64 · Node 24.19.0 · PostgreSQL 17 descartável",
-  "gate": "REJECTED",
-  "parecer": "O hostname de produção solicitado ficou indisponível na etapa obrigatória de smoke. Os resultados locais sustentam uma demonstração isolada com dados sintéticos. O parecer não libera publicação nesse hostname.",
+  "gate": "NOT EVALUATED",
+  "parecer": "Nenhuma verificação executada terminou reprovada e os dois defeitos da rodada anterior foram encerrados. O caso crítico CT-PROD-SMOKE ficou incompleto, pois as telas autenticadas em produção dependem de uma conta demonstrativa autorizada. Pelo critério do Quality Gate, a evidência ainda não permite aprovação. A rodada anterior, no commit 9ba1ace, está em [histórico](historico/9ba1ace-RELATORIO_EXECUCAO.md).",
   "coberturaCodigo": "Cobertura de código não medida. O projeto não instala o provedor Vitest de cobertura.",
   "automacao": [
-    "Build, lint, verificação de tipos, 126 verificações da suíte principal (3 servidor, 24 Devices e 99 Vitest) e 102 testes de integração aprovados.",
-    "Cypress Electron: 2 smoke, 27 regressões e 1 fallback offline no reteste com specPattern explícito.",
+    "Build, lint, verificação de tipos, 132 verificações da suíte principal (8 servidor e calendário, 24 Devices e 100 Vitest) e 102 testes de integração aprovados.",
+    "Cypress Electron: 2 smoke, 32 regressões, 3 fases, 1 compatibilidade e 1 fallback offline aprovados. A compatibilidade também passou em Firefox.",
     "Experience, Support, Devices e Bloom concluíram nos ambientes compatíveis. OCR aprovou cinco imagens em Chromium e as mesmas cinco em WebKit Linux.",
-    "O GitHub Actions foi configurado para PR e disparo manual. A execução remota não foi disparada nesta rodada.",
-    "Ambientes complementares Playwright Node 26.15.1 no contêiner e Node 24.19.0 na compilação e nas suítes principais.",
-    "Cypress adicional de fases: 3 de 3 casos funcionais aprovados; a divergência de rótulo tem evidência e resultado próprios.",
-    "Dashboard conferido em Chromium a 360, 390 e 1440 px, incluindo filtro FAIL e resposta 404 para arquivo de configuração."
+    "A primeira execução do Experience falhou porque o roteiro ainda esperava o rótulo antigo, descrito em BUG-HERA-002. A expectativa foi alinhada ao requisito e o roteiro completo passou no reteste.",
+    "Playwright com Node 26.15.1 no contêiner e Node 24.19.0 na compilação e nas suítes principais.",
+    "O workflow do GitHub Actions não foi disparado nesta rodada."
   ],
   "seguranca": [
-    "Testes de autorização e origem no Fastify/Prisma confirmaram isolamento nos cenários exercitados. A cobertura de cabeçalhos foi ampliada para erros de leituras privadas.",
+    "Testes de autorização e origem no Fastify/Prisma confirmaram isolamento nos cenários exercitados.",
     "Amostra com conta autorizada, sem autorização e após revogação. Agregados de Insights foram verificados no limiar e sob revogação.",
-    "Zero avisos no npm audit da data e nenhum padrão de segredo encontrado na busca limitada à árvore versionada. Revisão estática de CSP/headers, sem teste invasivo.",
+    "npm audit registrou um advisory alto em mysql2, trazido pela CLI do Prisma. A HERA usa PostgreSQL pelo driver pg e não configura MySQL. Nenhum padrão de segredo foi encontrado na busca limitada à árvore versionada.",
+    "O relato para a Ouvidoria e o calendário são gerados no navegador, com dados opcionais desmarcados por padrão.",
     "A saída opcional de IA foi testada com mocks e fallback. A simulação de alerta é local; OCR exige confirmação humana. Avaliações clínica, legal e adversarial ampla permanecem fora do escopo."
   ],
   "acessibilidade": [
-    "axe-core 4.14.1 em 18 superfícies do Experience, zero ocorrências das regras executadas. O roteiro cobriu teclado, foco, Essencial e movimento reduzido.",
-    "Seis temas selecionáveis observados: Eclipse, Amora, Aurora, Pérola, Íris e Terracota. IDs antigos são mapeados. Os pares amostrados não representam auditoria integral de contraste ou WCAG."
+    "axe-core em 18 superfícies do Experience e nas telas de prazo, Ouvidoria e calendário, zero ocorrências das regras executadas. O roteiro cobriu teclado, foco, Essencial e movimento reduzido.",
+    "80 combinações de titular e 15 de acompanhante, com seis temas selecionáveis. Os pares amostrados não representam auditoria integral de contraste ou WCAG.",
+    "O cartão destacado do Insights público foi medido em produção entre 5,18:1 e 12,96:1 nos seis temas."
   ],
   "navegadores": [
     "Electron 138 · smoke, regressão e fallback offline.",
@@ -32,16 +33,16 @@
     "Chrome e Edge de marca e Safari físico não executados."
   ],
   "desempenho": [
-    "Insights com 10.000 participantes sintéticas, semente 707, 20 amostras após aquecimento. Consulta mensal p50 21,36 ms / p95 26,59 ms. Painel p50 139,34 ms / p95 145,85 ms. Pico do processo 351,7 MiB.",
-    "Entrada em Chromium, 390×844, cinco contextos novos em loopback. LCP 24–48 ms (p50 36 ms), CLS 0 na janela curta, carga p50 37,9 ms e 595.697 bytes codificados de recursos. Long tasks excedentes ficaram em 0 ms na janela observada.",
-    "Os ensaios compartilharam a máquina Linux de 16 CPUs lógicas e cerca de 15 GiB de RAM, sem limitação de rede. INP, TBT do Lighthouse, percentis de campo e carga em produção não foram medidos."
+    "Insights com 10.000 participantes sintéticas e 20 amostras após aquecimento: consulta mensal p50 19,14 ms, p95 25,2 ms; painel de seis meses p50 136,2 ms, p95 141,66 ms. Pico do processo 349,5 MiB.",
+    "Entrada em Chromium, 390×844, cinco contextos novos em loopback. LCP 28–44 ms (p50 36 ms), CLS 0 na janela curta e cerca de 614.651 bytes codificados de recursos.",
+    "Os ensaios compartilharam a máquina com outras suítes em paralelo, sem limitação de rede. INP, percentis de campo e carga em produção não foram medidos."
   ],
   "persistencia": [
     "Releitura de registros e sessão após reinício da API local, com novo login. O PID foi registrado e o banco continuou ativo.",
     "Restauração de dump exclusivamente sintético em banco distinto dentro do PostgreSQL descartável. SHA-256, leitura integral, 12 migrations e conteúdo coincidentes.",
     "Restart do contêiner PostgreSQL com volume persistente, conexão intermitente ao banco e atualização de uma base antiga ficam pendentes."
   ],
-  "producao": "A leitura de https://herasaude.tech/healthz retornou falha de resolução DNS no ambiente de QA (curl 6, HTTP 000). Nenhum acesso autenticado, escrita, carga ou alteração da VPS foi realizado. Disponibilidade, TLS, fluxos autenticados e OCR publicados ficaram bloqueados após a sonda de DNS.",
+  "producao": "Leituras em https://herasaude.duckdns.org confirmaram TLS válido, redirecionamento HTTPS, CSP, nosniff, API, banco e 59 ativos iguais aos da versão avaliada. Swagger e API de demonstração não foram expostos na amostra. Nenhuma conta, escrita ou carga foi criada na VPS durante a rodada. Telas autenticadas e OCR publicados seguem bloqueados.",
   "defeitos": [
     {
       "id": "BUG-HERA-001",
@@ -53,12 +54,12 @@
       "precondicoes": "Resolvedor do ambiente de QA e acesso HTTPS.",
       "reproducao": "Resolver herasaude.tech e solicitar /healthz por HTTPS.",
       "esperado": "Domínio resolve e endpoint responde HTTP 200.",
-      "obtido": "curl retornou código 6 e não houve resposta HTTP.",
+      "obtido": "Na rodada 9ba1ace, curl retornou código 6. O endereço oficial passou a ser herasaude.duckdns.org, que respondeu HTTP 200 nesta rodada. O hostname herasaude.tech continua sem resposta e não é usado.",
       "frequencia": "1 de 1 sonda da rodada atual.",
-      "evidencia": "baseline/producao/health.log",
+      "evidencia": "rodada-2/producao/smoke.log",
       "requisito": "RNF-DISP-002",
       "caso": "CT-PROD",
-      "status": "CONFIRMED",
+      "status": "CLOSED",
       "impacto": "Impede validar e acessar a release pelo endereço solicitado; não caracteriza o estado de outros domínios.",
       "sugestao": "Confirmar o hostname autorizado e validar DNS e certificado em uma janela de operação apropriada."
     },
@@ -72,50 +73,69 @@
       "precondicoes": "Titular sintética com configurações acessíveis.",
       "reproducao": "Em Configurações, selecionar Gestação, Pós-parto ou Menopausa e observar a segunda aba.",
       "esperado": "A segunda aba apresenta a fase atual conforme HERA_EXPERIENCE.md.",
-      "obtido": "A barra mantém Ciclo; o código da navegação usa o rótulo fixo. A jornada da fase foi avaliada em caso distinto.",
+      "obtido": "Na rodada 9ba1ace, a barra mantinha Ciclo. No reteste, as três fases apareceram na segunda aba.",
       "frequencia": "3 de 3 fases distintas na tentativa com oráculo de rótulo.",
-      "evidencia": "baseline/navegador/phases-retest.log",
+      "evidencia": "rodada-2/navegador/phases-13111f7459e89babac9269d2ae127032.xml",
       "requisito": "RF-PERFIL-002",
       "caso": "CT-FASE-NAV",
-      "status": "CONFIRMED",
+      "status": "CLOSED",
       "impacto": "O rótulo pode induzir a titular a procurar a jornada em outro local.",
       "sugestao": "Alinhar o texto da barra à fase ativa ou revisar o requisito de navegação e a documentação com o produto."
+    },
+    {
+      "id": "BUG-HERA-003",
+      "titulo": "Advisory alto em dependência transitiva da CLI do Prisma",
+      "modulo": "Segurança",
+      "ambiente": "npm audit local",
+      "severidade": "S4",
+      "prioridade": "P2",
+      "precondicoes": "Lockfile da versão avaliada.",
+      "reproducao": "Executar npm audit.",
+      "esperado": "Nenhum advisory alto ou crítico.",
+      "obtido": "mysql2 até 3.24.6, GHSA-f763-mv98-7rv9, trazido por prisma. O npm conta os dois pacotes.",
+      "frequencia": "1 de 1 execução.",
+      "evidencia": "rodada-2/automacao/npm-audit.json",
+      "requisito": "RNF-SEG-002",
+      "caso": "CT-SEG-REVIEW",
+      "status": "CONFIRMED",
+      "impacto": "Baixa exposição estimada. A falha exige um servidor MySQL e a HERA usa PostgreSQL pelo driver pg.",
+      "sugestao": "Atualizar o Prisma quando houver versão corrigida ou fixar uma versão corrigida de mysql2, com nova regressão. Evitar npm audit fix --force, que propõe voltar à versão 6."
     }
   ],
   "limitacoes": [
-    "A implementação foi inventariada por requisitos agrupados. Casos de inspeção clínica contextual, campos de autenticação no navegador, guia de sugestão, documento longo e uso físico permanecem abertos para execução.",
-    "Trate as três omissões do OCR de visores como limite da amostra sintética. A proporção observada não estima acurácia clínica, e produção segue sem reteste.",
-    "Testes de acessibilidade emulando tamanhos e motores não substituem teclado móvel, VoiceOver, zoom em dispositivo físico nem revisão completa de WCAG.",
-    "A primeira tentativa dos laboratórios fora da origem fixa, a seleção incorreta do spec offline e a escrita indevida de visores gerados em fixtures foram incidentes da infraestrutura; os retestes correspondentes estão preservados."
+    "Casos de formulário de autenticação, estimativa de ciclo, guia de sugestão, documento longo e inspeção clínica contextual permanecem sem execução.",
+    "Trate as três omissões do OCR de visores como limite da amostra sintética. A proporção observada não estima acurácia clínica.",
+    "Testes que emulam tamanhos e motores não substituem teclado móvel, VoiceOver, zoom em dispositivo físico nem revisão completa de WCAG.",
+    "Reinício do contêiner PostgreSQL, conexão intermitente ao banco e atualização de uma base antiga ficam pendentes."
   ],
-  "conclusao": "A próxima avaliação deve resolver o endereço publicado e retestar o OCR nesse alvo sob autorização controlada. Priorize leitura assistiva e câmera em aparelho físico, revisão de relatórios extensos e o rótulo da fase na barra. O parecer é interno e não implica certificação normativa ou validação médica.",
+  "conclusao": "Para concluir o parecer, execute CT-PROD-SMOKE com uma conta sintética autorizada em produção. Em seguida, priorize o calendário e a câmera no iPhone, os cinco casos ainda não executados e a atualização da dependência de BUG-HERA-003. O parecer é interno e não implica certificação normativa ou validação médica.",
   "casos": {
     "CT-BUILD": {
       "status": "PASS",
       "obtido": "Instalação, setup, Prisma generate, compilação, lint e typecheck concluíram.",
       "ambiente": "Local",
-      "evidencia": "baseline/automacao/build.log",
+      "evidencia": "rodada-2/automacao/build.log",
       "defeito": null
     },
     "CT-SMOKE": {
-      "status": "PASS",
-      "obtido": "API de teste saudável e 58 ativos verificados por SHA-256, com MIME do WASM.",
       "ambiente": "Local",
-      "evidencia": "baseline/navegador/smoke-files.log",
-      "defeito": null
+      "defeito": null,
+      "status": "PASS",
+      "obtido": "API de teste saudável e 59 ativos verificados por SHA-256, com MIME do WASM.",
+      "evidencia": "rodada-2/navegador/smoke-files.log"
     },
     "CT-AUTH": {
       "status": "PASS",
       "obtido": "Cadastro, recuperação por token de uso único e invalidação de sessões passaram.",
       "ambiente": "PostgreSQL 17 descartável",
-      "evidencia": "baseline/automacao/integration-retest.log",
+      "evidencia": "rodada-2/automacao/integration.log",
       "defeito": null
     },
     "CT-AUTH-UI": {
       "status": "PASS",
       "obtido": "Titular e acompanhante completaram os fluxos principais no Cypress. Seed e painel das duas contas foram conferidos também pelo roteiro final.",
       "ambiente": "Cypress em loopback",
-      "evidencia": "baseline/navegador/smoke-core.log",
+      "evidencia": "rodada-2/navegador/smoke-core.log",
       "defeito": null
     },
     "CT-AUTH-FORM": {
@@ -129,28 +149,28 @@
       "status": "PASS",
       "obtido": "Isolamento entre titulares, sessões, papéis, CSRF e anexos passaram, com no-store, nosniff e resposta de erro sem campos internos.",
       "ambiente": "PostgreSQL 17 descartável",
-      "evidencia": "baseline/automacao/integration-retest.log",
+      "evidencia": "rodada-2/automacao/integration.log",
       "defeito": null
     },
     "CT-SEG-REVIEW": {
-      "status": "PASS",
-      "obtido": "npm audit registrou zero avisos para este lockfile. A busca heurística por chaves e arquivos privados não apontou correspondência na árvore versionada.",
       "ambiente": "Local",
-      "evidencia": "baseline/automacao/security-review.log",
-      "defeito": null
+      "defeito": "BUG-HERA-003",
+      "status": "PASS",
+      "obtido": "Nenhum padrão de segredo na árvore versionada. npm audit registrou um advisory alto em mysql2, dependência transitiva da CLI do Prisma, contado em dois pacotes. Registrado como BUG-HERA-003.",
+      "evidencia": "rodada-2/automacao/security-review.log"
     },
     "CT-DASH": {
       "status": "PASS",
       "obtido": "Preferências, salvamento, reordenação de atalhos, Essencial e limites do layout exercitados no Experience.",
       "ambiente": "Local",
-      "evidencia": "baseline/navegador/experience.log",
+      "evidencia": "rodada-2/navegador/experience.log",
       "defeito": null
     },
     "CT-CICLO": {
       "status": "PASS",
       "obtido": "Fluxo, sintomas, PDF e retorno após login passaram no cenário central.",
       "ambiente": "Cypress em loopback",
-      "evidencia": "baseline/navegador/smoke-core.log",
+      "evidencia": "rodada-2/navegador/smoke-core.log",
       "defeito": null
     },
     "CT-CICLO-EST": {
@@ -161,94 +181,94 @@
       "defeito": null
     },
     "CT-GEST": {
+      "ambiente": "Local",
+      "defeito": null,
       "status": "PASS",
       "obtido": "A seção da fase foi aberta após confirmação do PATCH e nova leitura do estado em Cypress.",
-      "ambiente": "Local",
-      "evidencia": "baseline/navegador/phases-functional-1100b2899bd2ad7b9a334f0e96604426.xml",
-      "defeito": null
+      "evidencia": "rodada-2/navegador/phases-13111f7459e89babac9269d2ae127032.xml"
     },
     "CT-POS": {
+      "ambiente": "Local",
+      "defeito": null,
       "status": "PASS",
       "obtido": "A seção da fase foi aberta após confirmação do PATCH e nova leitura do estado em Cypress.",
-      "ambiente": "Local",
-      "evidencia": "baseline/navegador/phases-functional-1100b2899bd2ad7b9a334f0e96604426.xml",
-      "defeito": null
+      "evidencia": "rodada-2/navegador/phases-13111f7459e89babac9269d2ae127032.xml"
     },
     "CT-MENO": {
+      "ambiente": "Local",
+      "defeito": null,
       "status": "PASS",
       "obtido": "A seção da fase foi aberta após confirmação do PATCH e nova leitura do estado em Cypress.",
-      "ambiente": "Local",
-      "evidencia": "baseline/navegador/phases-functional-1100b2899bd2ad7b9a334f0e96604426.xml",
-      "defeito": null
+      "evidencia": "rodada-2/navegador/phases-13111f7459e89babac9269d2ae127032.xml"
     },
     "CT-FEEL": {
       "status": "PASS",
       "obtido": "Dez personagens, transição interrompível e histórico privado exercitados.",
       "ambiente": "Local",
-      "evidencia": "baseline/navegador/experience.log",
+      "evidencia": "rodada-2/navegador/experience.log",
       "defeito": null
     },
     "CT-CARE": {
       "status": "PASS",
       "obtido": "Limites 0/10, médias, pares, filtros, janelas e comparação com unidades passaram.",
       "ambiente": "Local",
-      "evidencia": "baseline/automacao/unit.log",
+      "evidencia": "rodada-2/automacao/unit.log",
       "defeito": null
     },
     "CT-MAPA": {
       "status": "PASS",
       "obtido": "Seleção de regiões, frequência e persistência conferidas no navegador.",
       "ambiente": "Local",
-      "evidencia": "baseline/navegador/experience.log",
+      "evidencia": "rodada-2/navegador/experience.log",
       "defeito": null
     },
     "CT-VISION": {
+      "ambiente": "Cypress em loopback",
+      "defeito": null,
       "status": "PASS",
       "obtido": "Seis cenários Cypress de exame, revisão, limites, histórico e Passaporte aprovados.",
-      "ambiente": "Cypress em loopback",
-      "evidencia": "baseline/navegador/regression-3614da8ce2646a6989931ce92b22845e.xml",
-      "defeito": null
+      "evidencia": "rodada-2/navegador/regression-2c34a3d5786c6223e3814984018a462d.xml"
     },
     "CT-OCR": {
       "status": "PASS",
       "obtido": "Cinco JPEGs sintéticos em Chromium. Pressão, glicose, termômetro, oxímetro e laudo preservaram revisão manual.",
       "ambiente": "Local",
-      "evidencia": "baseline/navegador/ocr-chromium.log",
+      "evidencia": "rodada-2/navegador/ocr-chromium.log",
       "defeito": null
     },
     "CT-OCR-WK": {
       "status": "PASS",
       "obtido": "Cinco JPEGs passaram em WebKit no contêiner Linux. A primeira tentativa no host não carregou libicudata.so.74.",
       "ambiente": "Contêiner Linux Playwright, PostgreSQL descartável",
-      "evidencia": "baseline/navegador/ocr-webkit-retest.log",
+      "evidencia": "rodada-2/labs/navegador/ocr-webkit-retest.log",
       "defeito": null
     },
     "CT-DEV": {
       "status": "PASS",
       "obtido": "Limites e parsers aprovados na suíte principal de 24 testes de Devices e na integração real.",
       "ambiente": "PostgreSQL 17 descartável",
-      "evidencia": "baseline/automacao/integration-retest.log",
+      "evidencia": "rodada-2/automacao/integration.log",
       "defeito": null
     },
     "CT-DEV-UI": {
       "status": "PASS",
       "obtido": "Cadastro, histórico, PDF, CSV/XML, atualização e simulação sem escrita clínica passaram. Na amostra de visores, 26 campos exatos e 3 ausentes.",
       "ambiente": "Contêiner Linux Playwright, PostgreSQL descartável",
-      "evidencia": "lab-retest/navegador/devices-lab.log",
+      "evidencia": "rodada-2/labs/navegador/devices-lab.log",
       "defeito": null
     },
     "CT-REDE": {
       "status": "PASS",
       "obtido": "Escopos, revogação e isolamento aprovados. Os fluxos bilaterais com três contextos também passaram em Playwright.",
       "ambiente": "PostgreSQL 17 descartável",
-      "evidencia": "baseline/automacao/integration-retest.log",
+      "evidencia": "rodada-2/automacao/integration.log",
       "defeito": null
     },
     "CT-APOIO": {
       "status": "PASS",
       "obtido": "Convite, seleção mínima, aceite, resposta e revogação aprovados em duas contas.",
       "ambiente": "Cypress em loopback",
-      "evidencia": "baseline/navegador/smoke-core.log",
+      "evidencia": "rodada-2/navegador/smoke-core.log",
       "defeito": null
     },
     "CT-APOIO-GUIA": {
@@ -262,64 +282,64 @@
       "status": "PASS",
       "obtido": "Simulação bilateral separada das medições reais e filtragem por escopo confirmadas na integração e no laboratório.",
       "ambiente": "PostgreSQL 17 descartável",
-      "evidencia": "baseline/automacao/integration-retest.log",
+      "evidencia": "rodada-2/automacao/integration.log",
       "defeito": null
     },
     "CT-BLOOM": {
       "status": "PASS",
       "obtido": "Idempotência, versões, movimentação, evolução, regras de empresa e isolamento passaram.",
       "ambiente": "PostgreSQL 17 descartável",
-      "evidencia": "baseline/automacao/integration-retest.log",
+      "evidencia": "rodada-2/automacao/integration.log",
       "defeito": null
     },
     "CT-BLOOM-UI": {
       "status": "PASS",
       "obtido": "Jardim, coleção, noite, PNG, Sorocaba, 50 contribuições sintéticas e larguras exercitados no laboratório.",
       "ambiente": "Contêiner Linux Playwright, PostgreSQL descartável",
-      "evidencia": "baseline/navegador/bloom-lab.log",
+      "evidencia": "rodada-2/labs/navegador/bloom-lab.log",
       "defeito": null
     },
     "CT-SUS": {
-      "status": "PASS",
-      "obtido": "Seis casos de catálogo, direitos, espera, consulta, PDF e jornada aprovados.",
       "ambiente": "Cypress em loopback",
-      "evidencia": "baseline/navegador/regression-b00b3c659cdaaa7bcd230ecbfbda7577.xml",
-      "defeito": null
+      "defeito": null,
+      "status": "PASS",
+      "obtido": "Catálogo, direitos, espera, consulta, PDF, jornada e marcador da linha do tempo aprovados.",
+      "evidencia": "rodada-2/navegador/regression-a1641c94bce84d8a4c42cdddd7b98ca2.xml"
     },
     "CT-BAR": {
+      "ambiente": "Cypress em loopback",
+      "defeito": null,
       "status": "PASS",
       "obtido": "Três casos de barreiras, respostas opcionais, edição e revogação aprovados.",
-      "ambiente": "Cypress em loopback",
-      "evidencia": "baseline/navegador/regression-ade854441b694f8a5f9bf8d30c5f14c7.xml",
-      "defeito": null
+      "evidencia": "rodada-2/navegador/regression-ae5f5af789700b3a62102680ae1f0fcf.xml"
     },
     "CT-MED": {
       "status": "PASS",
       "obtido": "Legado, histórico de retirada e isolamento aprovados. A interface também passou no cenário final privado.",
       "ambiente": "PostgreSQL 17 descartável",
-      "evidencia": "baseline/automacao/integration-retest.log",
+      "evidencia": "rodada-2/automacao/integration.log",
       "defeito": null
     },
     "CT-INS": {
       "status": "PASS",
       "obtido": "Autorização vigente, grupos pequenos e complementos suprimidos no motor e no PostgreSQL.",
       "ambiente": "PostgreSQL 17 descartável",
-      "evidencia": "baseline/automacao/integration-retest.log",
+      "evidencia": "rodada-2/automacao/integration.log",
       "defeito": null
     },
     "CT-INS-DEMO": {
+      "ambiente": "Cypress em loopback",
+      "defeito": null,
       "status": "PASS",
       "obtido": "Cinco casos com filtros, mapa, recuperação e exportações marcadas como sintéticas aprovados.",
-      "ambiente": "Cypress em loopback",
-      "evidencia": "baseline/navegador/regression-cb9b40c5cbcad74d89df5048b21b5779.xml",
-      "defeito": null
+      "evidencia": "rodada-2/navegador/regression-17e3c7d8c0275921670e0147cf812708.xml"
     },
     "CT-PDF": {
+      "ambiente": "Cypress em loopback",
+      "defeito": null,
       "status": "PASS",
       "obtido": "Arquivos de Passaporte foram abertos e inspecionados por extração de texto nos cenários Vision e SUS.",
-      "ambiente": "Cypress em loopback",
-      "evidencia": "baseline/navegador/regression-3614da8ce2646a6989931ce92b22845e.xml",
-      "defeito": null
+      "evidencia": "rodada-2/navegador/regression-2c34a3d5786c6223e3814984018a462d.xml"
     },
     "CT-PDF-LAYOUT": {
       "status": "NOT RUN",
@@ -332,21 +352,21 @@
       "status": "PASS",
       "obtido": "Perfil, preferências e releitura da própria conta aprovados no cenário central.",
       "ambiente": "Cypress em loopback",
-      "evidencia": "baseline/navegador/smoke-core.log",
+      "evidencia": "rodada-2/navegador/smoke-core.log",
       "defeito": null
     },
     "CT-AI-OFF": {
       "status": "PASS",
       "obtido": "Fallback por regras aprovado após corrigir a seleção do spec Cypress. Sem chamadas a modelo real.",
       "ambiente": "Cypress em loopback",
-      "evidencia": "baseline/navegador/offline-retest.log",
+      "evidencia": "rodada-2/navegador/offline-retest.log",
       "defeito": null
     },
     "CT-CLIN": {
       "status": "PASS",
       "obtido": "Regras existentes rejeitaram saídas com conduta, dose, urgência e fatos inventados em testes determinísticos.",
       "ambiente": "Local",
-      "evidencia": "baseline/automacao/unit.log",
+      "evidencia": "rodada-2/automacao/unit.log",
       "defeito": null
     },
     "CT-CLIN-UX": {
@@ -360,78 +380,78 @@
       "status": "PASS",
       "obtido": "Manifesto e ausência de Cache Storage verificados no cenário Experience. Instalação física e offline integral fora desta prova.",
       "ambiente": "Local",
-      "evidencia": "baseline/navegador/experience.log",
+      "evidencia": "rodada-2/navegador/experience.log",
       "defeito": null
     },
     "CT-MOBILE": {
       "status": "BLOCKED",
       "obtido": "iPhone físico e leitor de tela não estavam disponíveis. WebKit Linux ficou coberto pelo caso próprio.",
       "ambiente": "Dispositivo físico",
-      "evidencia": "baseline/navegador/ocr-webkit-retest.log",
+      "evidencia": "rodada-2/labs/navegador/ocr-webkit-retest.log",
       "defeito": null
     },
     "CT-ACC": {
-      "status": "PASS",
-      "obtido": "18 superfícies com zero ocorrências nas regras axe A/AA executadas. Fluxos do roteiro incluíram foco, teclado, seleção e movimento reduzido.",
       "ambiente": "Local",
-      "evidencia": "baseline/navegador/experience.log",
-      "defeito": null
+      "defeito": null,
+      "status": "PASS",
+      "obtido": "18 superfícies com zero ocorrências nas regras axe A/AA executadas. Formulário, aviso de prazo, relato e calendário também sem ocorrências em 360 e 390 px, com fonte de 150% nos diálogos.",
+      "evidencia": "rodada-2/navegador/experience.log"
     },
     "CT-LAYOUT": {
       "status": "PASS",
       "obtido": "80 combinações titular/tela/largura e 15 de acompanhante, seis paletas selecionáveis. Verificação pontual dos pares de contraste.",
       "ambiente": "Local",
-      "evidencia": "baseline/navegador/experience.log",
+      "evidencia": "rodada-2/navegador/experience.log",
       "defeito": null
     },
     "CT-LAYOUT-EXT": {
       "status": "PASS",
       "obtido": "Entrada e formulário passaram em 375 e 1920 px em Electron e Firefox. Edge e Chrome de marca não foram executados.",
       "ambiente": "Cypress em loopback",
-      "evidencia": "baseline/navegador/compat-electron.log",
+      "evidencia": "rodada-2/navegador/compat-electron.log",
       "defeito": null
     },
     "CT-PERF": {
-      "status": "PASS",
-      "obtido": "20 amostras após aquecimento. Consulta mensal p50 21,36 ms, p95 26,59 ms; painel p50 139,34 ms, p95 145,85 ms.",
       "ambiente": "Local",
-      "evidencia": "baseline/navegador/perf-insights.log",
-      "defeito": null
+      "defeito": null,
+      "status": "PASS",
+      "obtido": "20 amostras após aquecimento. consulta mensal p50 19,14 ms, p95 25,2 ms; painel de seis meses p50 136,2 ms, p95 141,66 ms.",
+      "evidencia": "rodada-2/navegador/perf-insights.log"
     },
     "CT-WEBPERF": {
-      "status": "PASS",
-      "obtido": "Cinco navegações locais sem rede limitada. LCP p50 36 ms, CLS 0 na janela curta, 595.697 bytes de recursos codificados em cada amostra.",
       "ambiente": "Local",
-      "evidencia": "baseline/navegador/web-vitals.log",
-      "defeito": null
+      "defeito": null,
+      "status": "PASS",
+      "obtido": "Cinco navegações locais sem rede limitada. LCP p50 36 ms, CLS 0 na janela curta e cerca de 614.651 bytes de recursos codificados.",
+      "evidencia": "rodada-2/navegador/web-vitals.log"
     },
     "CT-PERSIST": {
       "status": "PASS",
       "obtido": "PID do backend isolado mudou durante a espera. O teste confirmou dados na mesma sessão e após novo login; PostgreSQL continuou em execução.",
       "ambiente": "PostgreSQL 17 descartável",
-      "evidencia": "baseline/navegador/persistence-restart.log",
+      "evidencia": "rodada-2/navegador/persistence-restart.log",
       "defeito": null
     },
     "CT-RESTORE": {
       "status": "PASS",
       "obtido": "Dump customizado conferido por SHA-256 e restaurado em banco distinto. Hashes de dados e 12 migrations coincidiram.",
       "ambiente": "PostgreSQL 17 descartável",
-      "evidencia": "baseline/navegador/restore.log",
+      "evidencia": "rodada-2/navegador/restore.log",
       "defeito": null
     },
     "CT-PROD": {
-      "status": "FAIL",
-      "obtido": "curl retornou código 6 e não houve resposta HTTP.",
-      "ambiente": "Acesso externo de leitura",
-      "evidencia": "baseline/producao/health.log",
-      "defeito": "BUG-HERA-001"
+      "ambiente": "Produção · leitura",
+      "defeito": null,
+      "status": "PASS",
+      "obtido": "herasaude.duckdns.org respondeu HTTP 200 em /healthz com TLS válido e redirecionamento 308 de HTTP. BUG-HERA-001 encerrado pela definição do endereço oficial.",
+      "evidencia": "rodada-2/producao/smoke.log"
     },
     "CT-PROD-OCR": {
-      "status": "BLOCKED",
-      "obtido": "O alvo não resolveu. OCR local não comprova o comportamento publicado.",
       "ambiente": "Produção",
-      "evidencia": "baseline/producao/health.log",
-      "defeito": null
+      "defeito": null,
+      "status": "BLOCKED",
+      "obtido": "Requer sessão demonstrativa autorizada em produção. O OCR passou nos ambientes locais em Chromium e WebKit.",
+      "evidencia": "rodada-2/producao/smoke.log"
     },
     "CT-SYNC": {
       "status": "NOT APPLICABLE",
@@ -441,18 +461,53 @@
       "defeito": null
     },
     "CT-FASE-NAV": {
-      "status": "FAIL",
-      "obtido": "A barra mantém Ciclo; o código da navegação usa o rótulo fixo. A jornada da fase foi avaliada em caso distinto.",
-      "ambiente": "Cypress Electron em QA local",
-      "evidencia": "baseline/navegador/phases-retest.log",
-      "defeito": "BUG-HERA-002"
+      "ambiente": "Cypress em loopback",
+      "defeito": null,
+      "status": "PASS",
+      "obtido": "A segunda aba apresentou Gestação, Pós-parto e Menopausa. BUG-HERA-002 retestado e encerrado.",
+      "evidencia": "rodada-2/navegador/phases-13111f7459e89babac9269d2ae127032.xml"
     },
     "CT-PROD-SMOKE": {
+      "ambiente": "Produção · leitura",
+      "defeito": null,
       "status": "BLOCKED",
-      "obtido": "DNS indisponível bloqueou HTTPS, navegação, login, cache e API no domínio solicitado.",
-      "ambiente": "Produção",
-      "evidencia": "baseline/producao/health.log",
-      "defeito": null
+      "obtido": "HTTPS, headers, API, banco e 59 ativos conferidos. Login inválido retornou 401, origem estranha 403 e leitura sem sessão 401 com no-store. As telas autenticadas aguardam conta demonstrativa autorizada.",
+      "evidencia": "rodada-2/producao/smoke.log"
+    },
+    "CT-SUS-PRAZO": {
+      "ambiente": "Cypress em loopback e Vitest",
+      "defeito": null,
+      "status": "PASS",
+      "evidencia": "rodada-2/navegador/regression-a1641c94bce84d8a4c42cdddd7b98ca2.xml",
+      "obtido": "Limites de 30/31 e 60/61 dias, virada de mês e ano, etapa concluída e sem data passaram no motor. O aviso apareceu na etapa e em Minha espera."
+    },
+    "CT-SUS-OUV": {
+      "ambiente": "Cypress em loopback",
+      "defeito": null,
+      "status": "PASS",
+      "evidencia": "rodada-2/navegador/regression-a1641c94bce84d8a4c42cdddd7b98ca2.xml",
+      "obtido": "Texto editado foi copiado. A observação privada ficou fora por padrão e entrou só depois de marcada."
+    },
+    "CT-SUS-ICS": {
+      "ambiente": "Cypress em loopback e Node",
+      "defeito": null,
+      "status": "PASS",
+      "evidencia": "rodada-2/navegador/regression-a1641c94bce84d8a4c42cdddd7b98ca2.xml",
+      "obtido": "Data civil, fuso, escape, CRLF, 75 octetos e alarme passaram. Evento genérico por padrão e unidade apenas por escolha."
+    },
+    "CT-SUS-ICS-IOS": {
+      "ambiente": "iPhone físico",
+      "defeito": null,
+      "status": "BLOCKED",
+      "evidencia": "rodada-2/navegador/regression-a1641c94bce84d8a4c42cdddd7b98ca2.xml",
+      "obtido": "iPhone indisponível no ambiente de QA. O conteúdo do arquivo foi conferido no caso CT-SUS-ICS."
+    },
+    "CT-FARM": {
+      "ambiente": "Cypress em loopback",
+      "defeito": null,
+      "status": "PASS",
+      "evidencia": "rodada-2/navegador/regression-07d00077ac49dd86641f419fbc0bc5e6.xml",
+      "obtido": "Consulta por estado, município e bairro aprovada."
     }
   }
 }

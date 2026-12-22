@@ -48,7 +48,7 @@ if [[ "${HERA_QA_SMOKE_ONLY:-0}" == 1 ]]; then
   awk -F '\t' 'NR > 1 && $2 != 0 {failed=1} END {exit failed}' "$qa_base/browser-results.tsv"
   exit
 fi
-cypress_run regression 'cypress/e2e/{ai,barreiras,care,insights,sus,vision}.cy.js'
+cypress_run regression 'cypress/e2e/{ai,barreiras,care,insights,qa-national,sus,vision}.cy.js'
 cypress_run offline cypress/real/offline.cy.js
 cypress_run phases cypress/e2e/qa-phases.cy.js
 for name in support experience; do

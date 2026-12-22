@@ -268,37 +268,28 @@ Na rodada de QA, o axe não apontou ocorrências nas regras executadas em **18 s
 
 A estratégia prioriza autorização, consentimento, isolamento, persistência e revisão humana do OCR. Combina testes de regras, integração Fastify/Prisma com PostgreSQL real isolado, Cypress para jornadas, Playwright para cenários complementares, auditoria de acessibilidade automatizada e ensaio de recuperação.
 
-**Regressão automatizada da versão atual**, commit `3096192`, em 21/12/2026, com bancos isolados e dados sintéticos.
+**Rodada formal de QA** na versão publicada, commit `3096192`, em 21/12/2026, com bancos isolados e dados sintéticos.
 
-| Suíte | Resultado |
+| Indicador | Resultado |
 | --- | ---: |
+| Requisitos e casos mapeados | **57**, com 1 fora do escopo |
+| Casos com veredito | **47** · 47 PASS e 0 FAIL |
+| Bloqueados / não executados | **4 / 5** |
+| Cobertura funcional observada | **47/56 · 83,9%** |
+| Casos com automação | **46/48 elegíveis · 95,8%** |
 | Regras, servidor, arquivos e calendário | **132 aprovados** |
 | Integração com PostgreSQL 17 | **102 aprovados** |
-| Navegador, 10 arquivos Cypress | **38 aprovados** |
-| Build, lint e typecheck | **Aprovados** |
+| Cypress | **39 aprovados** |
+| Axe nas superfícies avaliadas | **Nenhuma ocorrência** |
+| Cobertura de código | Não medida |
+| Quality Gate | **NOT EVALUATED** |
 
-Na primeira execução paralela dos testes de navegador, quatro arquivos falharam por limite de cadastros por minuto e por tempo de espera. Todos passaram ao repetir com menos paralelismo.
+Nenhum caso executado foi reprovado. O parecer ainda não é de aprovação porque um caso crítico, a navegação autenticada no domínio publicado, depende de uma conta demonstrativa autorizada. iPhone, leitor de tela e câmera física também seguem pendentes.
 
-A última **rodada formal de QA**, no commit `9ba1ace`, terminou com Quality Gate **reprovado**, e uma nova rodada formal ainda não foi realizada. A regressão acima não substitui esse parecer. Dos dois defeitos confirmados, o rótulo da fase na navegação foi corrigido e o endereço oficial passou a ser o domínio DuckDNS.
+Os dois defeitos da rodada anterior foram encerrados. Permanece aberto o BUG-HERA-003, um aviso de segurança em uma dependência indireta da ferramenta Prisma, com baixa exposição estimada, pois a HERA não usa MySQL. A [rodada anterior](qa/relatorios/historico/9ba1ace-RELATORIO_EXECUCAO.md), no commit `9ba1ace`, havia terminado como **REJECTED** e continua disponível no histórico.
 
 <details>
-<summary>Ver os números da rodada formal no commit 9ba1ace</summary>
-
-| Indicador | Execução de QA em 21/12/2026 |
-| --- | ---: |
-| Requisitos mapeados | **52** |
-| Casos planejados | **51** e 1 não aplicável |
-| Casos com veredito | **43** · 41 PASS e 2 FAIL |
-| Bloqueados / não executados | **3 / 5** |
-| Cobertura funcional observada | **43/51 · 84,3%** |
-| Casos com automação | **41/44 elegíveis · 93,2%** |
-| Suíte principal / integrações aprovadas | **126 / 102** |
-| Cobertura de código | Não medida |
-| Defeitos confirmados na rodada de QA | **2** |
-| Correções de produto confirmadas na rodada | Nenhuma |
-| Quality Gate da rodada | **REJECTED** |
-
-A rodada avaliou o commit `9ba1acedfce396fa1b67d71844ea6d7c10b4ba7a`. O Gate original reprovou o smoke no hostname então solicitado, `herasaude.tech`. A homologação posterior confirmou a URL DuckDNS e fez novos retestes, mantendo um parecer independente. Os números de casos e de testes automatizados têm granularidades diferentes.
+<summary>Ver o dashboard da rodada</summary>
 
 ![Dashboard da execução de QA com a cobertura dos requisitos, os casos executados e o estado do Quality Gate](docs/assets/showcase/quality-dashboard.webp)
 
@@ -379,7 +370,7 @@ infrastructure/   Inicialização do PostgreSQL
 | Estado | Direção |
 | --- | --- |
 | **Implementado** | Jornadas e histórico, Vision com revisão, Devices com importação, Passaporte, Support, Bloom e Insights sintético e por gestão autorizada. Na Jornada SUS, prazos legais informativos, relato para a Ouvidoria, lembrete por arquivo de calendário e consulta do Farmácia Popular por município. |
-| **Em evolução** | Calendário educativo de rastreamento e checklist de pré-natal com regras conferidas em fontes oficiais, robustez do OCR, validação em aparelhos físicos, demonstração segregada e nova rodada formal de QA. |
+| **Em evolução** | Calendário educativo de rastreamento e checklist de pré-natal com regras conferidas em fontes oficiais, robustez do OCR, validação em aparelhos físicos, demonstração segregada e conclusão da validação autenticada em produção. |
 | **Futuro em avaliação** | Notificações Web Push, estudos de usabilidade com usuárias e profissionais, conteúdos educativos ampliados, opções de acessibilidade por voz e integração autorizada com dispositivos ou sistemas de saúde. A expansão depende de avaliação técnica, de privacidade e de viabilidade. |
 
 ## Hackathon e autoria

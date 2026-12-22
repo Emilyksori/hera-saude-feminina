@@ -1,10 +1,10 @@
 # Execução e prontidão da release
 
-**REJECTED** · 2026-12-21
+**NOT EVALUATED** · 2026-12-21
 
-Commit `9ba1acedfce396fa1b67d71844ea6d7c10b4ba7a` · Linux x86_64 · Node 24.19.0 · PostgreSQL 17 descartável
+Commit `3096192356dc2c2e728d4d6178a38e40d687460c` · Linux x86_64 · Node 24.19.0 · PostgreSQL 17 descartável
 
-O hostname de produção solicitado ficou indisponível na etapa obrigatória de smoke. Os resultados locais sustentam uma demonstração isolada com dados sintéticos. O parecer não libera publicação nesse hostname.
+Nenhuma verificação executada terminou reprovada e os dois defeitos da rodada anterior foram encerrados. O caso crítico CT-PROD-SMOKE ficou incompleto, pois as telas autenticadas em produção dependem de uma conta demonstrativa autorizada. Pelo critério do Quality Gate, a evidência ainda não permite aprovação. A rodada anterior, no commit 9ba1ace, está em [histórico](historico/9ba1ace-RELATORIO_EXECUCAO.md).
 
 ## Método e escopo
 
@@ -12,22 +12,21 @@ Inventário de contratos e casos por risco, regressão existente e verificaçõe
 
 ## Métricas
 
-- Execução 43/51 (84,3%). Planejados excluem 1 caso(s) fora de escopo.
-- Aprovação 41/43 (95,3%). Denominador inclui apenas PASS e FAIL.
-- Cobertura funcional observada 43/51 (84,3%). Numerador conta requisitos com veredito observável; planejados ficam fora do denominador.
-- Automação 41/44 (93,2%). Denominador exclui casos manuais e fora do escopo.
-- 41 aprovados, 2 reprovados, 3 bloqueados, 5 não executados, 0 ignorados, 1 não aplicáveis.
+- Execução 47/56 (83,9%). Planejados excluem 1 caso(s) fora de escopo.
+- Aprovação 47/47 (100,0%). Denominador inclui apenas PASS e FAIL.
+- Cobertura funcional observada 47/56 (83,9%). Numerador conta requisitos com veredito observável; planejados ficam fora do denominador.
+- Automação 46/48 (95,8%). Denominador exclui casos manuais e fora do escopo.
+- 47 aprovados, 0 reprovados, 4 bloqueados, 5 não executados, 0 ignorados, 1 não aplicáveis.
 - Cobertura de código não medida. O projeto não instala o provedor Vitest de cobertura.
 
 ## Automação
 
-- Build, lint, verificação de tipos, 126 verificações da suíte principal (3 servidor, 24 Devices e 99 Vitest) e 102 testes de integração aprovados.
-- Cypress Electron: 2 smoke, 27 regressões e 1 fallback offline no reteste com specPattern explícito.
+- Build, lint, verificação de tipos, 132 verificações da suíte principal (8 servidor e calendário, 24 Devices e 100 Vitest) e 102 testes de integração aprovados.
+- Cypress Electron: 2 smoke, 32 regressões, 3 fases, 1 compatibilidade e 1 fallback offline aprovados. A compatibilidade também passou em Firefox.
 - Experience, Support, Devices e Bloom concluíram nos ambientes compatíveis. OCR aprovou cinco imagens em Chromium e as mesmas cinco em WebKit Linux.
-- O GitHub Actions foi configurado para PR e disparo manual. A execução remota não foi disparada nesta rodada.
-- Ambientes complementares Playwright Node 26.15.1 no contêiner e Node 24.19.0 na compilação e nas suítes principais.
-- Cypress adicional de fases: 3 de 3 casos funcionais aprovados; a divergência de rótulo tem evidência e resultado próprios.
-- Dashboard conferido em Chromium a 360, 390 e 1440 px, incluindo filtro FAIL e resposta 404 para arquivo de configuração.
+- A primeira execução do Experience falhou porque o roteiro ainda esperava o rótulo antigo, descrito em BUG-HERA-002. A expectativa foi alinhada ao requisito e o roteiro completo passou no reteste.
+- Playwright com Node 26.15.1 no contêiner e Node 24.19.0 na compilação e nas suítes principais.
+- O workflow do GitHub Actions não foi disparado nesta rodada.
 
 ## Módulos
 
@@ -53,15 +52,15 @@ Inventário de contratos e casos por risco, regressão existente e verificaçõe
 | Insights | 2 | 0 | 0 | 0 | 0 | 0 |
 | Medicamentos | 1 | 0 | 0 | 0 | 0 | 0 |
 | PWA | 1 | 0 | 0 | 0 | 0 | 0 |
-| Perfil | 1 | 1 | 0 | 0 | 0 | 0 |
+| Perfil | 2 | 0 | 0 | 0 | 0 | 0 |
 | Persistência | 1 | 0 | 0 | 0 | 0 | 0 |
-| Produção | 0 | 1 | 2 | 0 | 0 | 0 |
+| Produção | 1 | 0 | 2 | 0 | 0 | 0 |
 | Pós-parto | 1 | 0 | 0 | 0 | 0 | 0 |
 | Recuperação | 1 | 0 | 0 | 0 | 0 | 0 |
 | Rede de apoio | 1 | 0 | 0 | 0 | 0 | 0 |
 | Relatórios | 1 | 0 | 0 | 1 | 0 | 0 |
 | Responsividade | 1 | 0 | 0 | 0 | 0 | 0 |
-| SUS | 2 | 0 | 0 | 0 | 0 | 0 |
+| SUS | 6 | 0 | 1 | 0 | 0 | 0 |
 | Segurança | 2 | 0 | 0 | 0 | 0 | 0 |
 | Segurança das informações | 1 | 0 | 0 | 1 | 0 | 0 |
 | Vision | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -71,29 +70,31 @@ Inventário de contratos e casos por risco, regressão existente e verificaçõe
 | Suíte | PASS | FAIL | BLOCKED | NOT RUN | SKIPPED | N/A |
 | --- | --- | --- | --- | --- | --- | --- |
 | Accessibility | 5 | 0 | 1 | 0 | 0 | 0 |
-| Compatibility | 5 | 0 | 3 | 0 | 0 | 0 |
-| Exploratory | 0 | 1 | 0 | 5 | 0 | 0 |
-| Functional | 22 | 1 | 0 | 4 | 0 | 1 |
+| Compatibility | 5 | 0 | 4 | 0 | 0 | 0 |
+| Exploratory | 1 | 0 | 0 | 5 | 0 | 0 |
+| Functional | 27 | 0 | 0 | 4 | 0 | 1 |
 | Integration | 13 | 0 | 0 | 0 | 0 | 0 |
 | Performance | 2 | 0 | 0 | 0 | 0 | 0 |
-| Regression | 11 | 0 | 0 | 0 | 0 | 0 |
+| Regression | 15 | 0 | 0 | 0 | 0 | 0 |
 | Sanity | 2 | 0 | 1 | 0 | 0 | 0 |
 | Security | 11 | 0 | 0 | 0 | 0 | 0 |
-| Smoke | 4 | 1 | 1 | 0 | 0 | 0 |
+| Smoke | 5 | 0 | 1 | 0 | 0 | 0 |
 
 Um caso pode pertencer a mais de uma suíte. Os totais dessa tabela não devem ser somados.
 
 ## Segurança, privacidade e saúde
 
-- Testes de autorização e origem no Fastify/Prisma confirmaram isolamento nos cenários exercitados. A cobertura de cabeçalhos foi ampliada para erros de leituras privadas.
+- Testes de autorização e origem no Fastify/Prisma confirmaram isolamento nos cenários exercitados.
 - Amostra com conta autorizada, sem autorização e após revogação. Agregados de Insights foram verificados no limiar e sob revogação.
-- Zero avisos no npm audit da data e nenhum padrão de segredo encontrado na busca limitada à árvore versionada. Revisão estática de CSP/headers, sem teste invasivo.
+- npm audit registrou um advisory alto em mysql2, trazido pela CLI do Prisma. A HERA usa PostgreSQL pelo driver pg e não configura MySQL. Nenhum padrão de segredo foi encontrado na busca limitada à árvore versionada.
+- O relato para a Ouvidoria e o calendário são gerados no navegador, com dados opcionais desmarcados por padrão.
 - A saída opcional de IA foi testada com mocks e fallback. A simulação de alerta é local; OCR exige confirmação humana. Avaliações clínica, legal e adversarial ampla permanecem fora do escopo.
 
 ## Acessibilidade
 
-- axe-core 4.14.1 em 18 superfícies do Experience, zero ocorrências das regras executadas. O roteiro cobriu teclado, foco, Essencial e movimento reduzido.
-- Seis temas selecionáveis observados: Eclipse, Amora, Aurora, Pérola, Íris e Terracota. IDs antigos são mapeados. Os pares amostrados não representam auditoria integral de contraste ou WCAG.
+- axe-core em 18 superfícies do Experience e nas telas de prazo, Ouvidoria e calendário, zero ocorrências das regras executadas. O roteiro cobriu teclado, foco, Essencial e movimento reduzido.
+- 80 combinações de titular e 15 de acompanhante, com seis temas selecionáveis. Os pares amostrados não representam auditoria integral de contraste ou WCAG.
+- O cartão destacado do Insights público foi medido em produção entre 5,18:1 e 12,96:1 nos seis temas.
 
 ## Compatibilidade
 
@@ -105,9 +106,9 @@ Um caso pode pertencer a mais de uma suíte. Os totais dessa tabela não devem s
 
 ## Desempenho
 
-- Insights com 10.000 participantes sintéticas, semente 707, 20 amostras após aquecimento. Consulta mensal p50 21,36 ms / p95 26,59 ms. Painel p50 139,34 ms / p95 145,85 ms. Pico do processo 351,7 MiB.
-- Entrada em Chromium, 390×844, cinco contextos novos em loopback. LCP 24–48 ms (p50 36 ms), CLS 0 na janela curta, carga p50 37,9 ms e 595.697 bytes codificados de recursos. Long tasks excedentes ficaram em 0 ms na janela observada.
-- Os ensaios compartilharam a máquina Linux de 16 CPUs lógicas e cerca de 15 GiB de RAM, sem limitação de rede. INP, TBT do Lighthouse, percentis de campo e carga em produção não foram medidos.
+- Insights com 10.000 participantes sintéticas e 20 amostras após aquecimento: consulta mensal p50 19,14 ms, p95 25,2 ms; painel de seis meses p50 136,2 ms, p95 141,66 ms. Pico do processo 349,5 MiB.
+- Entrada em Chromium, 390×844, cinco contextos novos em loopback. LCP 28–44 ms (p50 36 ms), CLS 0 na janela curta e cerca de 614.651 bytes codificados de recursos.
+- Os ensaios compartilharam a máquina com outras suítes em paralelo, sem limitação de rede. INP, percentis de campo e carga em produção não foram medidos.
 
 ## Persistência e recuperação
 
@@ -117,20 +118,21 @@ Um caso pode pertencer a mais de uma suíte. Os totais dessa tabela não devem s
 
 ## Produção
 
-A leitura de https://herasaude.tech/healthz retornou falha de resolução DNS no ambiente de QA (curl 6, HTTP 000). Nenhum acesso autenticado, escrita, carga ou alteração da VPS foi realizado. Disponibilidade, TLS, fluxos autenticados e OCR publicados ficaram bloqueados após a sonda de DNS.
+Leituras em https://herasaude.duckdns.org confirmaram TLS válido, redirecionamento HTTPS, CSP, nosniff, API, banco e 59 ativos iguais aos da versão avaliada. Swagger e API de demonstração não foram expostos na amostra. Nenhuma conta, escrita ou carga foi criada na VPS durante a rodada. Telas autenticadas e OCR publicados seguem bloqueados.
 
 ## Defeitos e riscos residuais
 
-- BUG-HERA-001 · S2/P0 · O domínio solicitado não resolve na sonda de QA · CONFIRMED
-- BUG-HERA-002 · S3/P2 · A segunda aba mantém o rótulo Ciclo ao selecionar outra fase · CONFIRMED
+- BUG-HERA-001 · S2/P0 · O domínio solicitado não resolve na sonda de QA · CLOSED
+- BUG-HERA-002 · S3/P2 · A segunda aba mantém o rótulo Ciclo ao selecionar outra fase · CLOSED
+- BUG-HERA-003 · S4/P2 · Advisory alto em dependência transitiva da CLI do Prisma · CONFIRMED
 
-- A implementação foi inventariada por requisitos agrupados. Casos de inspeção clínica contextual, campos de autenticação no navegador, guia de sugestão, documento longo e uso físico permanecem abertos para execução.
-- Trate as três omissões do OCR de visores como limite da amostra sintética. A proporção observada não estima acurácia clínica, e produção segue sem reteste.
-- Testes de acessibilidade emulando tamanhos e motores não substituem teclado móvel, VoiceOver, zoom em dispositivo físico nem revisão completa de WCAG.
-- A primeira tentativa dos laboratórios fora da origem fixa, a seleção incorreta do spec offline e a escrita indevida de visores gerados em fixtures foram incidentes da infraestrutura; os retestes correspondentes estão preservados.
+- Casos de formulário de autenticação, estimativa de ciclo, guia de sugestão, documento longo e inspeção clínica contextual permanecem sem execução.
+- Trate as três omissões do OCR de visores como limite da amostra sintética. A proporção observada não estima acurácia clínica.
+- Testes que emulam tamanhos e motores não substituem teclado móvel, VoiceOver, zoom em dispositivo físico nem revisão completa de WCAG.
+- Reinício do contêiner PostgreSQL, conexão intermitente ao banco e atualização de uma base antiga ficam pendentes.
 
 [Coleção de casos](../casos-de-teste/CASOS_DE_TESTE.md) · [Matriz CSV](../requisitos/MATRIZ_DE_RASTREABILIDADE.csv) · [Registro de defeitos](../defeitos/DEFECT_LOG.md)
 
 ## Conclusão
 
-A próxima avaliação deve resolver o endereço publicado e retestar o OCR nesse alvo sob autorização controlada. Priorize leitura assistiva e câmera em aparelho físico, revisão de relatórios extensos e o rótulo da fase na barra. O parecer é interno e não implica certificação normativa ou validação médica.
+Para concluir o parecer, execute CT-PROD-SMOKE com uma conta sintética autorizada em produção. Em seguida, priorize o calendário e a câmera no iPhone, os cinco casos ainda não executados e a atualização da dependência de BUG-HERA-003. O parecer é interno e não implica certificação normativa ou validação médica.

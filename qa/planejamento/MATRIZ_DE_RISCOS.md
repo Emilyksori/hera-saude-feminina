@@ -17,3 +17,5 @@ Probabilidade (P) e impacto (I) em escala de 1 a 4. Produto 12–16 crítico, 8�
 | Barreira de teclado, foco, contraste ou layout | 3 | 3 | Alto | CT-ACC, CT-LAYOUT, CT-MOBILE |
 | Regressão de latência ou consumo | 2 | 3 | Médio | CT-PERF |
 | Instalação, atualização ou privacidade do cache | 2 | 3 | Médio | CT-PWA, CT-MOBILE |
+| Aviso de prazo indevido ou interpretado como diagnóstico | 2 | 4 | Alto | CT-SUS-PRAZO, CT-CLIN |
+| Relato ou calendário com dado não autorizado | 2 | 4 | Alto | CT-SUS-OUV, CT-SUS-ICS |

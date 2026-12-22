@@ -17,5 +17,5 @@
 | RNF-PERF-002 | Desempenho | Medições LCP, CLS e latência caracterizam o carregamento observado. | IMPLEMENTADO |
 | RNF-INT-001 | Persistência | Novo login conserva documentos, fase, medições e edição do OCR. | IMPLEMENTADO |
 | RNF-INT-002 | Recuperação | Dump sintético restaurado deve conservar as migrations e os dados de domínio. | IMPLEMENTADO |
-| RNF-DISP-002 | Produção | Hostname solicitado precisa resolver e responder por HTTPS antes dos demais smokes. | IMPLEMENTADO |
+| RNF-DISP-002 | Produção | O endereço oficial precisa resolver e responder por HTTPS antes dos demais smokes. | IMPLEMENTADO |
 | RNF-DISP-003 | Produção | O alvo publicado deve abrir rotas, navegação e recursos essenciais com HTTPS. | IMPLEMENTADO |

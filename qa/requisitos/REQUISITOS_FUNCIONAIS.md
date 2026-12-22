@@ -25,6 +25,11 @@
 | RF-BLOOM-001 | Bloom | Doação declarada é registro pessoal; cancelamento e empresas não recebem recompensa pessoal. | IMPLEMENTADO |
 | RF-BLOOM-002 | Bloom | Jardim e catálogo municipal mantêm as ações disponíveis em tema claro e escuro. | IMPLEMENTADO |
 | RF-SUS-001 | SUS | Datas são informadas e catálogo parcial não equivale a fila ou agendamento. | IMPLEMENTADO |
+| RF-SUS-003 | SUS | O aviso usa só datas e escolhas da titular, depois de 30 dias para exames com suspeita indicada e 60 dias para o primeiro tratamento. | IMPLEMENTADO |
+| RF-SUS-004 | SUS | O texto é montado no navegador, revisado pela titular e nunca enviado pela HERA. A observação privada só entra por escolha. | IMPLEMENTADO |
+| RF-SUS-005 | SUS | O arquivo é gerado no navegador, com título genérico. Especialidade e unidade só entram por escolha. | IMPLEMENTADO |
+| RF-SUS-006 | SUS | O Calendário do iPhone deve importar data, horário e alarme do arquivo. | IMPLEMENTADO |
+| RF-SUS-007 | SUS | A consulta usa a lista pública com data fixa e indica que a disponibilidade precisa ser confirmada. | IMPLEMENTADO |
 | RF-SUS-002 | SUS | Respostas são opcionais e permanecem privadas por padrão. | IMPLEMENTADO |
 | RF-MED-001 | Medicamentos | Horários e retiradas são registros informados; referências a receita não prescrevem. | IMPLEMENTADO |
 | RF-INS-001 | Insights | Gestão recebe somente agregados autorizados, inclusive supressão complementar. | IMPLEMENTADO |

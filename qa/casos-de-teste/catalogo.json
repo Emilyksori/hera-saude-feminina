@@ -764,6 +764,146 @@
     "elegivel": true
   },
   {
+    "id": "CT-SUS-PRAZO",
+    "requisito": "RF-SUS-003",
+    "modulo": "SUS",
+    "titulo": "Prazos legais informativos na etapa e em Minha espera",
+    "regra": "O aviso usa só datas e escolhas da titular, depois de 30 dias para exames com suspeita indicada e 60 dias para o primeiro tratamento.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Regression"
+    ],
+    "tecnica": "Valor limite e partições",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "execucao": "cypress:sus",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true,
+    "automacao": [
+      "backend/tests/sus.test.ts",
+      "backend/tests/integration.test.ts",
+      "cypress/e2e/sus.cy.js"
+    ],
+    "passos": [
+      "Registrar exame com a opção de suspeita marcada e pedido antigo",
+      "Conferir o aviso na etapa e em Minha espera",
+      "Conferir no motor os dias 30, 31, 60 e 61, etapa concluída e etapa sem data"
+    ],
+    "esperado": "O aviso surge somente após o limite, com link da lei e canais, e desaparece com a etapa concluída."
+  },
+  {
+    "id": "CT-SUS-OUV",
+    "requisito": "RF-SUS-004",
+    "modulo": "SUS",
+    "titulo": "Relato editável para a Ouvidoria",
+    "regra": "O texto é montado no navegador, revisado pela titular e nunca enviado pela HERA. A observação privada só entra por escolha.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Regression"
+    ],
+    "tecnica": "Privacidade por padrão",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "execucao": "cypress:sus",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true,
+    "automacao": [
+      "cypress/e2e/sus.cy.js"
+    ],
+    "passos": [
+      "Registrar etapa com observação e barreira",
+      "Abrir e editar o relato",
+      "Copiar com e sem a observação marcada"
+    ],
+    "esperado": "A cópia contém a edição e só inclui a observação quando marcada."
+  },
+  {
+    "id": "CT-SUS-ICS",
+    "requisito": "RF-SUS-005",
+    "modulo": "SUS",
+    "titulo": "Lembrete por arquivo de calendário",
+    "regra": "O arquivo é gerado no navegador, com título genérico. Especialidade e unidade só entram por escolha.",
+    "criticidade": "Alta",
+    "prioridade": "P1",
+    "suites": [
+      "Functional",
+      "Regression"
+    ],
+    "tecnica": "Valor limite e partições",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "execucao": "cypress:sus",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true,
+    "automacao": [
+      "scripts/calendar.test.mjs",
+      "cypress/e2e/sus.cy.js"
+    ],
+    "passos": [
+      "Gerar evento de dia inteiro e com horário",
+      "Conferir fuso, escape, CRLF e limite de linha",
+      "Marcar a unidade e gerar novamente"
+    ],
+    "esperado": "Arquivo iCalendar com data civil de São Paulo, alarme escolhido e sem dados não autorizados."
+  },
+  {
+    "id": "CT-SUS-ICS-IOS",
+    "requisito": "RF-SUS-006",
+    "modulo": "SUS",
+    "titulo": "Abertura do calendário no iPhone",
+    "regra": "O Calendário do iPhone deve importar data, horário e alarme do arquivo.",
+    "criticidade": "Média",
+    "prioridade": "P2",
+    "suites": [
+      "Compatibility"
+    ],
+    "tecnica": "Inspeção manual",
+    "precondicoes": "iPhone físico com Safari e conta sintética.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "execucao": "manual",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": false,
+    "automacao": [],
+    "passos": [
+      "Baixar o arquivo no Safari com e sem horário",
+      "Adicionar ao Calendário",
+      "Conferir título, data e alarme"
+    ],
+    "esperado": "Evento importado com data e alarme corretos."
+  },
+  {
+    "id": "CT-FARM",
+    "requisito": "RF-SUS-007",
+    "modulo": "SUS",
+    "titulo": "Farmácia Popular por município",
+    "regra": "A consulta usa a lista pública com data fixa e indica que a disponibilidade precisa ser confirmada.",
+    "criticidade": "Média",
+    "prioridade": "P2",
+    "suites": [
+      "Functional",
+      "Regression"
+    ],
+    "tecnica": "Partições",
+    "precondicoes": "Interface local em modo de teste, em contexto de navegador isolado.",
+    "massa": "Dados sintéticos do caso, fixtures ou seed local.",
+    "execucao": "cypress:qa-national",
+    "implementacao": "IMPLEMENTADO",
+    "elegivel": true,
+    "automacao": [
+      "cypress/e2e/qa-national.cy.js"
+    ],
+    "passos": [
+      "Escolher estado e município",
+      "Filtrar por bairro",
+      "Conferir a data da fonte"
+    ],
+    "esperado": "Endereços do recorte e aviso de confirmação."
+  },
+  {
     "id": "CT-BAR",
     "requisito": "RF-SUS-002",
     "modulo": "SUS",
@@ -1103,7 +1243,8 @@
     ],
     "esperado": "Sem violação automática nas regras executadas e sem bloqueio de teclado no roteiro.",
     "automacao": [
-      "scripts/experience-e2e.mjs"
+      "scripts/experience-e2e.mjs",
+      "scripts/sus-axe-e2e.mjs"
     ],
     "execucao": "experience",
     "implementacao": "IMPLEMENTADO",
@@ -1274,7 +1415,7 @@
     "requisito": "RNF-DISP-002",
     "modulo": "Produção",
     "titulo": "Disponibilidade do domínio informado",
-    "regra": "Hostname solicitado precisa resolver e responder por HTTPS antes dos demais smokes.",
+    "regra": "O endereço oficial precisa resolver e responder por HTTPS antes dos demais smokes.",
     "criticidade": "Crítica",
     "prioridade": "P0",
     "suites": [
@@ -1284,7 +1425,7 @@
     "precondicoes": "Acesso a DNS e HTTPS público, somente leitura.",
     "massa": "Dados sintéticos do caso, fixtures ou seed local.",
     "passos": [
-      "Resolver herasaude.tech",
+      "Resolver herasaude.duckdns.org",
       "Solicitar /healthz sem escrita"
     ],
     "esperado": "Hostname resolve e retorna HTTP 200 com TLS válido.",
@@ -1364,7 +1505,10 @@
       "Conferir o rótulo da segunda aba antes de abrir a jornada."
     ],
     "esperado": "A navegação apresenta a fase selecionada.",
-    "automacao": [],
+    "automacao": [
+      "cypress/e2e/qa-phases.cy.js",
+      "scripts/experience-e2e.mjs"
+    ],
     "execucao": null,
     "implementacao": "PARCIAL",
     "elegivel": true

@@ -260,7 +260,7 @@ try {
   await owner.locator('.exAccountPanel').getByRole('button', { name: 'Configurações', exact: true }).click()
   await expect(owner.getByRole('heading', { name: 'Perfil e configurações' })).toBeVisible()
   await saving(owner, () => button(owner, 'Gestação').click())
-  await expect(nav.getByRole('button')).toHaveText(['Início', 'Ciclo', 'SUS', 'Exames', 'Bloom'])
+  await expect(nav.getByRole('button')).toHaveText(['Início', 'Gestação', 'SUS', 'Exames', 'Bloom'])
   await saving(owner, () => button(owner.locator('#prefs'), 'Ciclo').click())
   await tab('Ciclo').click()
   await expect(tab('Ciclo')).toHaveAttribute('aria-current', 'page')

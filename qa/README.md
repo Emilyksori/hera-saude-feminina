@@ -32,7 +32,7 @@ O runner browser admite `postgresql://postgres@127.0.0.1:<porta>/hera_experience
 
 ## Resultados e apresentação
 
-A pasta local `qa/evidencias/hera-quality-assurance/baseline/` contém logs, JUnit, capturas, PDFs de teste e evidência de restauração. O Git ignora os artefatos brutos. O [registro consolidado](relatorios/resultado.json) e o [índice de evidências](relatorios/EVIDENCIAS.md) guardam métricas e referências da rodada, sem credenciais, e é usado pelo dashboard e pelos exportadores. A CI anexa resultados sintéticos de teste por sete dias.
+A pasta local `qa/evidencias/hera-quality-assurance/rodada-2/` contém logs, JUnit, capturas, PDFs de teste e evidência de restauração. O Git ignora os artefatos brutos. O [registro consolidado](relatorios/resultado.json) e o [índice de evidências](relatorios/EVIDENCIAS.md) guardam métricas e referências da rodada, sem credenciais, e é usado pelo dashboard e pelos exportadores. A CI anexa resultados sintéticos de teste por sete dias.
 
 Para abrir o dashboard, execute na raiz:
 

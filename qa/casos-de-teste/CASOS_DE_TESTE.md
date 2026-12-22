@@ -17,7 +17,7 @@ Esperado. Todos os comandos concluem com saída zero.
 
 **PASS** · Instalação, setup, Prisma generate, compilação, lint e typecheck concluíram. Local
 
-Evidência `baseline/automacao/build.log`. Defeito —. Automação `package.json`.
+Evidência `rodada-2/automacao/build.log`. Defeito —. Automação `package.json`.
 
 ## CT-SMOKE · Saúde e correspondência dos arquivos estáticos
 
@@ -34,9 +34,9 @@ Massa. Dados sintéticos do caso, fixtures ou seed local.
 
 Esperado. API retorna ok e ativos correspondem à origem, inclusive OCR.
 
-**PASS** · API de teste saudável e 58 ativos verificados por SHA-256, com MIME do WASM. Local
+**PASS** · API de teste saudável e 59 ativos verificados por SHA-256, com MIME do WASM. Local
 
-Evidência `baseline/navegador/smoke-files.log`. Defeito —. Automação `scripts/verify.mjs`.
+Evidência `rodada-2/navegador/smoke-files.log`. Defeito —. Automação `scripts/verify.mjs`.
 
 ## CT-AUTH · Sessão e recuperação de conta
 
@@ -55,7 +55,7 @@ Esperado. Rotas privadas exigem sessão e tokens não se repetem.
 
 **PASS** · Cadastro, recuperação por token de uso único e invalidação de sessões passaram. PostgreSQL 17 descartável
 
-Evidência `baseline/automacao/integration-retest.log`. Defeito —. Automação `backend/tests/integration.test.ts`.
+Evidência `rodada-2/automacao/integration.log`. Defeito —. Automação `backend/tests/integration.test.ts`.
 
 ## CT-AUTH-UI · Entrada, onboarding e retorno de sessões
 
@@ -75,7 +75,7 @@ Esperado. Dados próprios persistem e o acesso segue o papel.
 
 **PASS** · Titular e acompanhante completaram os fluxos principais no Cypress. Seed e painel das duas contas foram conferidos também pelo roteiro final. Cypress em loopback
 
-Evidência `baseline/navegador/smoke-core.log`. Defeito —. Automação `cypress/e2e/core.cy.js`.
+Evidência `rodada-2/navegador/smoke-core.log`. Defeito —. Automação `cypress/e2e/core.cy.js`.
 
 ## CT-AUTH-FORM · Validações de formulário e expiração no navegador
 
@@ -114,7 +114,7 @@ Esperado. Somente o papel e a conta autorizados leem ou alteram dados.
 
 **PASS** · Isolamento entre titulares, sessões, papéis, CSRF e anexos passaram, com no-store, nosniff e resposta de erro sem campos internos. PostgreSQL 17 descartável
 
-Evidência `baseline/automacao/integration-retest.log`. Defeito —. Automação `backend/tests/integration.test.ts`, `backend/tests/network.test.ts`, `backend/tests/devices.test.ts`.
+Evidência `rodada-2/automacao/integration.log`. Defeito —. Automação `backend/tests/integration.test.ts`, `backend/tests/network.test.ts`, `backend/tests/devices.test.ts`.
 
 ## CT-SEG-REVIEW · Dependências, segredos e controles defensivos
 
@@ -131,9 +131,9 @@ Massa. Dados sintéticos do caso, fixtures ou seed local.
 
 Esperado. Achados e limites da verificação registrados.
 
-**PASS** · npm audit registrou zero avisos para este lockfile. A busca heurística por chaves e arquivos privados não apontou correspondência na árvore versionada. Local
+**PASS** · Nenhum padrão de segredo na árvore versionada. npm audit registrou um advisory alto em mysql2, dependência transitiva da CLI do Prisma, contado em dois pacotes. Registrado como BUG-HERA-003. Local
 
-Evidência `baseline/automacao/security-review.log`. Defeito —. Automação `package-lock.json`.
+Evidência `rodada-2/automacao/security-review.log`. Defeito BUG-HERA-003. Automação `package-lock.json`.
 
 ## CT-DASH · Preferências, modo Essencial e atalhos
 
@@ -153,7 +153,7 @@ Esperado. Preferências persistem sem impedir acesso.
 
 **PASS** · Preferências, salvamento, reordenação de atalhos, Essencial e limites do layout exercitados no Experience. Local
 
-Evidência `baseline/navegador/experience.log`. Defeito —. Automação `scripts/experience-e2e.mjs`.
+Evidência `rodada-2/navegador/experience.log`. Defeito —. Automação `scripts/experience-e2e.mjs`.
 
 ## CT-CICLO · Registro de fluxo, sintomas e reload
 
@@ -172,7 +172,7 @@ Esperado. Datas e sintomas reaparecem com o mesmo significado.
 
 **PASS** · Fluxo, sintomas, PDF e retorno após login passaram no cenário central. Cypress em loopback
 
-Evidência `baseline/navegador/smoke-core.log`. Defeito —. Automação `cypress/e2e/core.cy.js`.
+Evidência `rodada-2/navegador/smoke-core.log`. Defeito —. Automação `cypress/e2e/core.cy.js`.
 
 ## CT-CICLO-EST · Estimativas e história insuficiente
 
@@ -211,7 +211,7 @@ Esperado. A fase selecionada permanece após recarga e a seção correspondente 
 
 **PASS** · A seção da fase foi aberta após confirmação do PATCH e nova leitura do estado em Cypress. Local
 
-Evidência `baseline/navegador/phases-functional-1100b2899bd2ad7b9a334f0e96604426.xml`. Defeito —. Automação `cypress/e2e/qa-phases.cy.js`.
+Evidência `rodada-2/navegador/phases-13111f7459e89babac9269d2ae127032.xml`. Defeito —. Automação `cypress/e2e/qa-phases.cy.js`.
 
 ## CT-POS · Navegação e persistência de fase
 
@@ -231,7 +231,7 @@ Esperado. A fase selecionada permanece após recarga e a seção correspondente 
 
 **PASS** · A seção da fase foi aberta após confirmação do PATCH e nova leitura do estado em Cypress. Local
 
-Evidência `baseline/navegador/phases-functional-1100b2899bd2ad7b9a334f0e96604426.xml`. Defeito —. Automação `cypress/e2e/qa-phases.cy.js`.
+Evidência `rodada-2/navegador/phases-13111f7459e89babac9269d2ae127032.xml`. Defeito —. Automação `cypress/e2e/qa-phases.cy.js`.
 
 ## CT-MENO · Navegação e persistência de fase
 
@@ -251,7 +251,7 @@ Esperado. A fase selecionada permanece após recarga e a seção correspondente 
 
 **PASS** · A seção da fase foi aberta após confirmação do PATCH e nova leitura do estado em Cypress. Local
 
-Evidência `baseline/navegador/phases-functional-1100b2899bd2ad7b9a334f0e96604426.xml`. Defeito —. Automação `cypress/e2e/qa-phases.cy.js`.
+Evidência `rodada-2/navegador/phases-13111f7459e89babac9269d2ae127032.xml`. Defeito —. Automação `cypress/e2e/qa-phases.cy.js`.
 
 ## CT-FEEL · Seleção de personagens e histórico privado
 
@@ -270,7 +270,7 @@ Esperado. Personagem e rótulo correspondem à seleção e o histórico é prese
 
 **PASS** · Dez personagens, transição interrompível e histórico privado exercitados. Local
 
-Evidência `baseline/navegador/experience.log`. Defeito —. Automação `scripts/experience-e2e.mjs`.
+Evidência `rodada-2/navegador/experience.log`. Defeito —. Automação `scripts/experience-e2e.mjs`.
 
 ## CT-CARE · Episódios, filtros e comparação
 
@@ -289,7 +289,7 @@ Esperado. Sem imputação e sem comparação de unidades incompatíveis.
 
 **PASS** · Limites 0/10, médias, pares, filtros, janelas e comparação com unidades passaram. Local
 
-Evidência `baseline/automacao/unit.log`. Defeito —. Automação `backend/tests/care.test.ts`.
+Evidência `rodada-2/automacao/unit.log`. Defeito —. Automação `backend/tests/care.test.ts`.
 
 ## CT-MAPA · Regiões do mapa corporal e frequência
 
@@ -308,7 +308,7 @@ Esperado. Regiões e frequência continuam vinculadas ao episódio.
 
 **PASS** · Seleção de regiões, frequência e persistência conferidas no navegador. Local
 
-Evidência `baseline/navegador/experience.log`. Defeito —. Automação `scripts/experience-e2e.mjs`.
+Evidência `rodada-2/navegador/experience.log`. Defeito —. Automação `scripts/experience-e2e.mjs`.
 
 ## CT-VISION · Exame, revisão e histórico
 
@@ -328,7 +328,7 @@ Esperado. Somente resultados autorizados são gravados; o histórico preserva a 
 
 **PASS** · Seis cenários Cypress de exame, revisão, limites, histórico e Passaporte aprovados. Cypress em loopback
 
-Evidência `baseline/navegador/regression-3614da8ce2646a6989931ce92b22845e.xml`. Defeito —. Automação `cypress/e2e/vision.cy.js`.
+Evidência `rodada-2/navegador/regression-2c34a3d5786c6223e3814984018a462d.xml`. Defeito —. Automação `cypress/e2e/vision.cy.js`.
 
 ## CT-OCR · OCR de JPEG sem metadados e recorte
 
@@ -348,7 +348,7 @@ Esperado. Revisão apresenta resultados corretos e nenhum dado é confirmado aut
 
 **PASS** · Cinco JPEGs sintéticos em Chromium. Pressão, glicose, termômetro, oxímetro e laudo preservaram revisão manual. Local
 
-Evidência `baseline/navegador/ocr-chromium.log`. Defeito —. Automação `scripts/ocr-images-e2e.mjs`.
+Evidência `rodada-2/navegador/ocr-chromium.log`. Defeito —. Automação `scripts/ocr-images-e2e.mjs`.
 
 ## CT-OCR-WK · OCR em WebKit de laboratório
 
@@ -366,7 +366,7 @@ Esperado. Resultados e revisão correspondentes ao cenário; sem alegação de t
 
 **PASS** · Cinco JPEGs passaram em WebKit no contêiner Linux. A primeira tentativa no host não carregou libicudata.so.74. Contêiner Linux Playwright, PostgreSQL descartável
 
-Evidência `baseline/navegador/ocr-webkit-retest.log`. Defeito —. Automação `scripts/ocr-images-e2e.mjs`.
+Evidência `rodada-2/labs/navegador/ocr-webkit-retest.log`. Defeito —. Automação `scripts/ocr-images-e2e.mjs`.
 
 ## CT-DEV · Unidades, arquivos e leituras
 
@@ -385,7 +385,7 @@ Esperado. Dados reconhecidos ficam sujeitos à revisão e são persistidos com u
 
 **PASS** · Limites e parsers aprovados na suíte principal de 24 testes de Devices e na integração real. PostgreSQL 17 descartável
 
-Evidência `baseline/automacao/integration-retest.log`. Defeito —. Automação `scripts/device.test.mjs`, `backend/tests/devices.test.ts`.
+Evidência `rodada-2/automacao/integration.log`. Defeito —. Automação `scripts/device.test.mjs`, `backend/tests/devices.test.ts`.
 
 ## CT-DEV-UI · Cadastro, medição, histórico e painel
 
@@ -405,7 +405,7 @@ Esperado. Painel, filtros e histórico mostram a origem e dados autorizados.
 
 **PASS** · Cadastro, histórico, PDF, CSV/XML, atualização e simulação sem escrita clínica passaram. Na amostra de visores, 26 campos exatos e 3 ausentes. Contêiner Linux Playwright, PostgreSQL descartável
 
-Evidência `lab-retest/navegador/devices-lab.log`. Defeito —. Automação `scripts/devices-e2e.mjs`.
+Evidência `rodada-2/labs/navegador/devices-lab.log`. Defeito —. Automação `scripts/devices-e2e.mjs`.
 
 ## CT-REDE · Consentimento, escopos e revogação
 
@@ -425,7 +425,7 @@ Esperado. Dados fora do escopo ou após revogação ficam indisponíveis.
 
 **PASS** · Escopos, revogação e isolamento aprovados. Os fluxos bilaterais com três contextos também passaram em Playwright. PostgreSQL 17 descartável
 
-Evidência `baseline/automacao/integration-retest.log`. Defeito —. Automação `backend/tests/network.test.ts`, `backend/tests/integration.test.ts`.
+Evidência `rodada-2/automacao/integration.log`. Defeito —. Automação `backend/tests/network.test.ts`, `backend/tests/integration.test.ts`.
 
 ## CT-APOIO · Portal e papéis de apoio
 
@@ -444,7 +444,7 @@ Esperado. Respostas e permissões são coerentes entre as duas sessões.
 
 **PASS** · Convite, seleção mínima, aceite, resposta e revogação aprovados em duas contas. Cypress em loopback
 
-Evidência `baseline/navegador/smoke-core.log`. Defeito —. Automação `cypress/e2e/core.cy.js`.
+Evidência `rodada-2/navegador/smoke-core.log`. Defeito —. Automação `cypress/e2e/core.cy.js`.
 
 ## CT-APOIO-GUIA · Guia, preferências e tipos de vínculo
 
@@ -482,7 +482,7 @@ Esperado. Sem valor ou entrega para vínculo sem permissão; contexto de treinam
 
 **PASS** · Simulação bilateral separada das medições reais e filtragem por escopo confirmadas na integração e no laboratório. PostgreSQL 17 descartável
 
-Evidência `baseline/automacao/integration-retest.log`. Defeito —. Automação `backend/tests/training.test.ts`, `backend/tests/network.test.ts`.
+Evidência `rodada-2/automacao/integration.log`. Defeito —. Automação `backend/tests/training.test.ts`, `backend/tests/network.test.ts`.
 
 ## CT-BLOOM · Jardim, doações declaradas e evolução
 
@@ -502,7 +502,7 @@ Esperado. Histórico e posições ficam consistentes sem transação financeira.
 
 **PASS** · Idempotência, versões, movimentação, evolução, regras de empresa e isolamento passaram. PostgreSQL 17 descartável
 
-Evidência `baseline/automacao/integration-retest.log`. Defeito —. Automação `backend/tests/bloom.test.ts`.
+Evidência `rodada-2/automacao/integration.log`. Defeito —. Automação `backend/tests/bloom.test.ts`.
 
 ## CT-BLOOM-UI · Jardim responsivo e coleta municipal
 
@@ -522,7 +522,7 @@ Esperado. A interface reflete a cidade escolhida e mantém registros anteriores.
 
 **PASS** · Jardim, coleção, noite, PNG, Sorocaba, 50 contribuições sintéticas e larguras exercitados no laboratório. Contêiner Linux Playwright, PostgreSQL descartável
 
-Evidência `baseline/navegador/bloom-lab.log`. Defeito —. Automação `scripts/bloom-e2e.mjs`.
+Evidência `rodada-2/labs/navegador/bloom-lab.log`. Defeito —. Automação `scripts/bloom-e2e.mjs`.
 
 ## CT-SUS · Jornada, espera, catálogo e direitos
 
@@ -540,9 +540,109 @@ Massa. Dados sintéticos do caso, fixtures ou seed local.
 
 Esperado. Espera e histórico seguem as datas; acesso oficial é distinguível.
 
-**PASS** · Seis casos de catálogo, direitos, espera, consulta, PDF e jornada aprovados. Cypress em loopback
+**PASS** · Catálogo, direitos, espera, consulta, PDF, jornada e marcador da linha do tempo aprovados. Cypress em loopback
 
-Evidência `baseline/navegador/regression-b00b3c659cdaaa7bcd230ecbfbda7577.xml`. Defeito —. Automação `cypress/e2e/sus.cy.js`.
+Evidência `rodada-2/navegador/regression-a1641c94bce84d8a4c42cdddd7b98ca2.xml`. Defeito —. Automação `cypress/e2e/sus.cy.js`.
+
+## CT-SUS-PRAZO · Prazos legais informativos na etapa e em Minha espera
+
+SUS · RF-SUS-003 · P1 · Alta · Functional, Regression · Valor limite e partições
+
+Objetivo. O aviso usa só datas e escolhas da titular, depois de 30 dias para exames com suspeita indicada e 60 dias para o primeiro tratamento.
+
+Pré-condição. Interface local em modo de teste, em contexto de navegador isolado.
+
+Massa. Dados sintéticos do caso, fixtures ou seed local.
+
+1. Registrar exame com a opção de suspeita marcada e pedido antigo
+2. Conferir o aviso na etapa e em Minha espera
+3. Conferir no motor os dias 30, 31, 60 e 61, etapa concluída e etapa sem data
+
+Esperado. O aviso surge somente após o limite, com link da lei e canais, e desaparece com a etapa concluída.
+
+**PASS** · Limites de 30/31 e 60/61 dias, virada de mês e ano, etapa concluída e sem data passaram no motor. O aviso apareceu na etapa e em Minha espera. Cypress em loopback e Vitest
+
+Evidência `rodada-2/navegador/regression-a1641c94bce84d8a4c42cdddd7b98ca2.xml`. Defeito —. Automação `backend/tests/sus.test.ts`, `backend/tests/integration.test.ts`, `cypress/e2e/sus.cy.js`.
+
+## CT-SUS-OUV · Relato editável para a Ouvidoria
+
+SUS · RF-SUS-004 · P1 · Alta · Functional, Regression · Privacidade por padrão
+
+Objetivo. O texto é montado no navegador, revisado pela titular e nunca enviado pela HERA. A observação privada só entra por escolha.
+
+Pré-condição. Interface local em modo de teste, em contexto de navegador isolado.
+
+Massa. Dados sintéticos do caso, fixtures ou seed local.
+
+1. Registrar etapa com observação e barreira
+2. Abrir e editar o relato
+3. Copiar com e sem a observação marcada
+
+Esperado. A cópia contém a edição e só inclui a observação quando marcada.
+
+**PASS** · Texto editado foi copiado. A observação privada ficou fora por padrão e entrou só depois de marcada. Cypress em loopback
+
+Evidência `rodada-2/navegador/regression-a1641c94bce84d8a4c42cdddd7b98ca2.xml`. Defeito —. Automação `cypress/e2e/sus.cy.js`.
+
+## CT-SUS-ICS · Lembrete por arquivo de calendário
+
+SUS · RF-SUS-005 · P1 · Alta · Functional, Regression · Valor limite e partições
+
+Objetivo. O arquivo é gerado no navegador, com título genérico. Especialidade e unidade só entram por escolha.
+
+Pré-condição. Interface local em modo de teste, em contexto de navegador isolado.
+
+Massa. Dados sintéticos do caso, fixtures ou seed local.
+
+1. Gerar evento de dia inteiro e com horário
+2. Conferir fuso, escape, CRLF e limite de linha
+3. Marcar a unidade e gerar novamente
+
+Esperado. Arquivo iCalendar com data civil de São Paulo, alarme escolhido e sem dados não autorizados.
+
+**PASS** · Data civil, fuso, escape, CRLF, 75 octetos e alarme passaram. Evento genérico por padrão e unidade apenas por escolha. Cypress em loopback e Node
+
+Evidência `rodada-2/navegador/regression-a1641c94bce84d8a4c42cdddd7b98ca2.xml`. Defeito —. Automação `scripts/calendar.test.mjs`, `cypress/e2e/sus.cy.js`.
+
+## CT-SUS-ICS-IOS · Abertura do calendário no iPhone
+
+SUS · RF-SUS-006 · P2 · Média · Compatibility · Inspeção manual
+
+Objetivo. O Calendário do iPhone deve importar data, horário e alarme do arquivo.
+
+Pré-condição. iPhone físico com Safari e conta sintética.
+
+Massa. Dados sintéticos do caso, fixtures ou seed local.
+
+1. Baixar o arquivo no Safari com e sem horário
+2. Adicionar ao Calendário
+3. Conferir título, data e alarme
+
+Esperado. Evento importado com data e alarme corretos.
+
+**BLOCKED** · iPhone indisponível no ambiente de QA. O conteúdo do arquivo foi conferido no caso CT-SUS-ICS. iPhone físico
+
+Evidência `rodada-2/navegador/regression-a1641c94bce84d8a4c42cdddd7b98ca2.xml`. Defeito —. Automação —.
+
+## CT-FARM · Farmácia Popular por município
+
+SUS · RF-SUS-007 · P2 · Média · Functional, Regression · Partições
+
+Objetivo. A consulta usa a lista pública com data fixa e indica que a disponibilidade precisa ser confirmada.
+
+Pré-condição. Interface local em modo de teste, em contexto de navegador isolado.
+
+Massa. Dados sintéticos do caso, fixtures ou seed local.
+
+1. Escolher estado e município
+2. Filtrar por bairro
+3. Conferir a data da fonte
+
+Esperado. Endereços do recorte e aviso de confirmação.
+
+**PASS** · Consulta por estado, município e bairro aprovada. Cypress em loopback
+
+Evidência `rodada-2/navegador/regression-07d00077ac49dd86641f419fbc0bc5e6.xml`. Defeito —. Automação `cypress/e2e/qa-national.cy.js`.
 
 ## CT-BAR · Barreiras, dignidade e consentimento
 
@@ -560,7 +660,7 @@ Esperado. Estado persistente com histórico e sem autorização implícita.
 
 **PASS** · Três casos de barreiras, respostas opcionais, edição e revogação aprovados. Cypress em loopback
 
-Evidência `baseline/navegador/regression-ade854441b694f8a5f9bf8d30c5f14c7.xml`. Defeito —. Automação `cypress/e2e/barreiras.cy.js`.
+Evidência `rodada-2/navegador/regression-ae5f5af789700b3a62102680ae1f0fcf.xml`. Defeito —. Automação `cypress/e2e/barreiras.cy.js`.
 
 ## CT-MED · Retiradas e legado
 
@@ -580,7 +680,7 @@ Esperado. Histórico reaparece somente para a titular.
 
 **PASS** · Legado, histórico de retirada e isolamento aprovados. A interface também passou no cenário final privado. PostgreSQL 17 descartável
 
-Evidência `baseline/automacao/integration-retest.log`. Defeito —. Automação `backend/tests/integration.test.ts`.
+Evidência `rodada-2/automacao/integration.log`. Defeito —. Automação `backend/tests/integration.test.ts`.
 
 ## CT-INS · Consentimento, agregação e supressão
 
@@ -599,7 +699,7 @@ Esperado. Grupos pequenos, complementos e contas privadas não são expostos.
 
 **PASS** · Autorização vigente, grupos pequenos e complementos suprimidos no motor e no PostgreSQL. PostgreSQL 17 descartável
 
-Evidência `baseline/automacao/integration-retest.log`. Defeito —. Automação `backend/tests/insights.test.ts`, `backend/tests/integration.test.ts`.
+Evidência `rodada-2/automacao/integration.log`. Defeito —. Automação `backend/tests/insights.test.ts`, `backend/tests/integration.test.ts`.
 
 ## CT-INS-DEMO · Painel sintético e relatórios
 
@@ -618,7 +718,7 @@ Esperado. Saída identifica fonte sintética e omite registros individuais.
 
 **PASS** · Cinco casos com filtros, mapa, recuperação e exportações marcadas como sintéticas aprovados. Cypress em loopback
 
-Evidência `baseline/navegador/regression-cb9b40c5cbcad74d89df5048b21b5779.xml`. Defeito —. Automação `cypress/e2e/insights.cy.js`.
+Evidência `rodada-2/navegador/regression-17e3c7d8c0275921670e0147cf812708.xml`. Defeito —. Automação `cypress/e2e/insights.cy.js`.
 
 ## CT-PDF · Passaporte baixado e minimizado
 
@@ -638,7 +738,7 @@ Esperado. Arquivo abre e contém somente os itens autorizados do cenário.
 
 **PASS** · Arquivos de Passaporte foram abertos e inspecionados por extração de texto nos cenários Vision e SUS. Cypress em loopback
 
-Evidência `baseline/navegador/regression-3614da8ce2646a6989931ce92b22845e.xml`. Defeito —. Automação `cypress/e2e/vision.cy.js`, `cypress/e2e/sus.cy.js`.
+Evidência `rodada-2/navegador/regression-2c34a3d5786c6223e3814984018a462d.xml`. Defeito —. Automação `cypress/e2e/vision.cy.js`, `cypress/e2e/sus.cy.js`.
 
 ## CT-PDF-LAYOUT · Documento longo e inspeção visual
 
@@ -676,7 +776,7 @@ Esperado. A nova sessão reflete os registros da própria conta.
 
 **PASS** · Perfil, preferências e releitura da própria conta aprovados no cenário central. Cypress em loopback
 
-Evidência `baseline/navegador/smoke-core.log`. Defeito —. Automação `cypress/e2e/core.cy.js`, `scripts/final-private-e2e.mjs`.
+Evidência `rodada-2/navegador/smoke-core.log`. Defeito —. Automação `cypress/e2e/core.cy.js`, `scripts/final-private-e2e.mjs`.
 
 ## CT-AI-OFF · Care por regras na indisponibilidade
 
@@ -695,7 +795,7 @@ Esperado. Resumo mostra regras e exclui itens desmarcados.
 
 **PASS** · Fallback por regras aprovado após corrigir a seleção do spec Cypress. Sem chamadas a modelo real. Cypress em loopback
 
-Evidência `baseline/navegador/offline-retest.log`. Defeito —. Automação `cypress/real/offline.cy.js`.
+Evidência `rodada-2/navegador/offline-retest.log`. Defeito —. Automação `cypress/real/offline.cy.js`.
 
 ## CT-CLIN · Conteúdo limitado e não clínico
 
@@ -713,7 +813,7 @@ Esperado. O adaptador recusa saídas inválidas e mantém fallback seguro.
 
 **PASS** · Regras existentes rejeitaram saídas com conduta, dose, urgência e fatos inventados em testes determinísticos. Local
 
-Evidência `baseline/automacao/unit.log`. Defeito —. Automação `backend/tests/ai.test.ts`, `backend/tests/care.test.ts`.
+Evidência `rodada-2/automacao/unit.log`. Defeito —. Automação `backend/tests/ai.test.ts`, `backend/tests/care.test.ts`.
 
 ## CT-CLIN-UX · Enunciados negados, históricos e ambíguos
 
@@ -751,7 +851,7 @@ Esperado. Manifesto e ícones válidos sem persistência privada no cache observ
 
 **PASS** · Manifesto e ausência de Cache Storage verificados no cenário Experience. Instalação física e offline integral fora desta prova. Local
 
-Evidência `baseline/navegador/experience.log`. Defeito —. Automação `scripts/experience-e2e.mjs`.
+Evidência `rodada-2/navegador/experience.log`. Defeito —. Automação `scripts/experience-e2e.mjs`.
 
 ## CT-MOBILE · iPhone físico e tecnologias assistivas
 
@@ -769,7 +869,7 @@ Esperado. Operações acessíveis sem cortar conteúdo ou salvar sem revisão.
 
 **BLOCKED** · iPhone físico e leitor de tela não estavam disponíveis. WebKit Linux ficou coberto pelo caso próprio. Dispositivo físico
 
-Evidência `baseline/navegador/ocr-webkit-retest.log`. Defeito —. Automação —.
+Evidência `rodada-2/labs/navegador/ocr-webkit-retest.log`. Defeito —. Automação —.
 
 ## CT-ACC · axe, teclado, foco e movimento reduzido
 
@@ -786,9 +886,9 @@ Massa. Dados sintéticos do caso, fixtures ou seed local.
 
 Esperado. Sem violação automática nas regras executadas e sem bloqueio de teclado no roteiro.
 
-**PASS** · 18 superfícies com zero ocorrências nas regras axe A/AA executadas. Fluxos do roteiro incluíram foco, teclado, seleção e movimento reduzido. Local
+**PASS** · 18 superfícies com zero ocorrências nas regras axe A/AA executadas. Formulário, aviso de prazo, relato e calendário também sem ocorrências em 360 e 390 px, com fonte de 150% nos diálogos. Local
 
-Evidência `baseline/navegador/experience.log`. Defeito —. Automação `scripts/experience-e2e.mjs`.
+Evidência `rodada-2/navegador/experience.log`. Defeito —. Automação `scripts/experience-e2e.mjs`, `scripts/sus-axe-e2e.mjs`.
 
 ## CT-LAYOUT · Paletas, modos e larguras representativas
 
@@ -807,7 +907,7 @@ Esperado. Layout utilizável nas combinações exercitadas.
 
 **PASS** · 80 combinações titular/tela/largura e 15 de acompanhante, seis paletas selecionáveis. Verificação pontual dos pares de contraste. Local
 
-Evidência `baseline/navegador/experience.log`. Defeito —. Automação `scripts/experience-e2e.mjs`.
+Evidência `rodada-2/navegador/experience.log`. Defeito —. Automação `scripts/experience-e2e.mjs`.
 
 ## CT-LAYOUT-EXT · Firefox, Edge e extremos complementares
 
@@ -826,7 +926,7 @@ Esperado. Controles e texto permanecem utilizáveis.
 
 **PASS** · Entrada e formulário passaram em 375 e 1920 px em Electron e Firefox. Edge e Chrome de marca não foram executados. Cypress em loopback
 
-Evidência `baseline/navegador/compat-electron.log`. Defeito —. Automação `cypress/e2e/qa-compat.cy.js`.
+Evidência `rodada-2/navegador/compat-electron.log`. Defeito —. Automação `cypress/e2e/qa-compat.cy.js`.
 
 ## CT-PERF · Cálculo de indicadores com população sintética
 
@@ -843,9 +943,9 @@ Massa. Dados sintéticos do caso, fixtures ou seed local.
 
 Esperado. Medições e ambiente registrados, sem extrapolação para produção.
 
-**PASS** · 20 amostras após aquecimento. Consulta mensal p50 21,36 ms, p95 26,59 ms; painel p50 139,34 ms, p95 145,85 ms. Local
+**PASS** · 20 amostras após aquecimento. consulta mensal p50 19,14 ms, p95 25,2 ms; painel de seis meses p50 136,2 ms, p95 141,66 ms. Local
 
-Evidência `baseline/navegador/perf-insights.log`. Defeito —. Automação `scripts/benchmark-insights.mjs`.
+Evidência `rodada-2/navegador/perf-insights.log`. Defeito —. Automação `scripts/benchmark-insights.mjs`.
 
 ## CT-WEBPERF · Carregamento e estabilidade visual em laboratório
 
@@ -862,9 +962,9 @@ Massa. Dados sintéticos do caso, fixtures ou seed local.
 
 Esperado. Amostras e indisponibilidade de métricas são explicitadas.
 
-**PASS** · Cinco navegações locais sem rede limitada. LCP p50 36 ms, CLS 0 na janela curta, 595.697 bytes de recursos codificados em cada amostra. Local
+**PASS** · Cinco navegações locais sem rede limitada. LCP p50 36 ms, CLS 0 na janela curta e cerca de 614.651 bytes de recursos codificados. Local
 
-Evidência `baseline/navegador/web-vitals.log`. Defeito —. Automação `qa/web-vitals.mjs`.
+Evidência `rodada-2/navegador/web-vitals.log`. Defeito —. Automação `qa/web-vitals.mjs`.
 
 ## CT-PERSIST · Sessão e releitura dos registros
 
@@ -883,7 +983,7 @@ Esperado. Valores e autorização são preservados no PostgreSQL.
 
 **PASS** · PID do backend isolado mudou durante a espera. O teste confirmou dados na mesma sessão e após novo login; PostgreSQL continuou em execução. PostgreSQL 17 descartável
 
-Evidência `baseline/navegador/persistence-restart.log`. Defeito —. Automação `scripts/persistence.mjs`.
+Evidência `rodada-2/navegador/persistence-restart.log`. Defeito —. Automação `scripts/persistence.mjs`.
 
 ## CT-RESTORE · Backup e restauração em banco vazio
 
@@ -903,26 +1003,26 @@ Esperado. Conteúdo e histórico de migrations coincidem.
 
 **PASS** · Dump customizado conferido por SHA-256 e restaurado em banco distinto. Hashes de dados e 12 migrations coincidiram. PostgreSQL 17 descartável
 
-Evidência `baseline/navegador/restore.log`. Defeito —. Automação `qa/restore-local.sh`.
+Evidência `rodada-2/navegador/restore.log`. Defeito —. Automação `qa/restore-local.sh`.
 
 ## CT-PROD · Disponibilidade do domínio informado
 
 Produção · RNF-DISP-002 · P0 · Crítica · Smoke · Pré-condição de ambiente
 
-Objetivo. Hostname solicitado precisa resolver e responder por HTTPS antes dos demais smokes.
+Objetivo. O endereço oficial precisa resolver e responder por HTTPS antes dos demais smokes.
 
 Pré-condição. Acesso a DNS e HTTPS público, somente leitura.
 
 Massa. Dados sintéticos do caso, fixtures ou seed local.
 
-1. Resolver herasaude.tech
+1. Resolver herasaude.duckdns.org
 2. Solicitar /healthz sem escrita
 
 Esperado. Hostname resolve e retorna HTTP 200 com TLS válido.
 
-**FAIL** · curl retornou código 6 e não houve resposta HTTP. Acesso externo de leitura
+**PASS** · herasaude.duckdns.org respondeu HTTP 200 em /healthz com TLS válido e redirecionamento 308 de HTTP. BUG-HERA-001 encerrado pela definição do endereço oficial. Produção · leitura
 
-Evidência `baseline/producao/health.log`. Defeito BUG-HERA-001. Automação `curl`.
+Evidência `rodada-2/producao/smoke.log`. Defeito —. Automação `curl`.
 
 ## CT-PROD-OCR · Limitação de OCR no ambiente publicado
 
@@ -940,9 +1040,9 @@ Massa. Dados sintéticos do caso, fixtures ou seed local.
 
 Esperado. Documento não é gravado e a limitação fica caracterizada.
 
-**BLOCKED** · O alvo não resolveu. OCR local não comprova o comportamento publicado. Produção
+**BLOCKED** · Requer sessão demonstrativa autorizada em produção. O OCR passou nos ambientes locais em Chromium e WebKit. Produção
 
-Evidência `baseline/producao/health.log`. Defeito —. Automação —.
+Evidência `rodada-2/producao/smoke.log`. Defeito —. Automação —.
 
 ## CT-SYNC · Sincronização física contínua
 
@@ -977,9 +1077,9 @@ Massa. Conta criada e removida pelo helper de Cypress.
 
 Esperado. A navegação apresenta a fase selecionada.
 
-**FAIL** · A barra mantém Ciclo; o código da navegação usa o rótulo fixo. A jornada da fase foi avaliada em caso distinto. Cypress Electron em QA local
+**PASS** · A segunda aba apresentou Gestação, Pós-parto e Menopausa. BUG-HERA-002 retestado e encerrado. Cypress em loopback
 
-Evidência `baseline/navegador/phases-retest.log`. Defeito BUG-HERA-002. Automação —.
+Evidência `rodada-2/navegador/phases-13111f7459e89babac9269d2ae127032.xml`. Defeito —. Automação `cypress/e2e/qa-phases.cy.js`, `scripts/experience-e2e.mjs`.
 
 ## CT-PROD-SMOKE · Operação no domínio publicado
 
@@ -997,6 +1097,6 @@ Massa. Conta demonstrativa, sem dados reais nem gravação de registros.
 
 Esperado. O alvo permanece disponível e mostra somente conteúdo autorizado.
 
-**BLOCKED** · DNS indisponível bloqueou HTTPS, navegação, login, cache e API no domínio solicitado. Produção
+**BLOCKED** · HTTPS, headers, API, banco e 59 ativos conferidos. Login inválido retornou 401, origem estranha 403 e leitura sem sessão 401 com no-store. As telas autenticadas aguardam conta demonstrativa autorizada. Produção · leitura
 
-Evidência `baseline/producao/health.log`. Defeito —. Automação —.
+Evidência `rodada-2/producao/smoke.log`. Defeito —. Automação —.
