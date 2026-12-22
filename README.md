@@ -25,7 +25,7 @@ O [painel sintético público](https://herasaude.duckdns.org/#demo) abre sem cad
 | --- | --- |
 | [O problema e a proposta](#o-problema-e-a-proposta) · [Para quem](#para-quem) · [Jornadas](#jornadas-de-saúde) | [Recursos inteligentes](#inteligência-artificial-e-visão-computacional) · [Arquitetura](#arquitetura-e-tecnologias) · [Dados](#modelagem-e-persistência) |
 | [Ecossistema](#ecossistema-hera) · [Agir no SUS](#agir-na-jornada-sus) · [Galeria](#galeria-da-aplicação) · [Uma consulta na prática](#uma-consulta-na-prática) | [Privacidade](#segurança-e-privacidade) · [Acessibilidade](#acessibilidade-e-inclusão) · [QA](#engenharia-de-qualidade) · [Homologação](#homologação) |
-| [Impacto e sustentabilidade](#impacto-social-e-sustentabilidade) · [Roadmap](#roadmap) | [Infraestrutura](#infraestrutura-e-publicação) · [Instalação](#instalação-e-execução-local) · [Limitações](#limitações-atuais) · [Autoria](#hackathon-e-autoria) · [Referências](#referências) |
+| [Impacto e sustentabilidade](#impacto-social-e-sustentabilidade) · [Roadmap](#roadmap) | [Infraestrutura](#infraestrutura-e-publicação) · [Instalação](#instalação-e-execução-local) · [Limitações](#limitações-atuais) · [Autoria](#hackathon-e-autoria) · [Licença](#licença) · [Referências](#referências) |
 
 ## O problema e a proposta
 
@@ -378,6 +378,10 @@ infrastructure/   Inicialização do PostgreSQL
 A HERA foi desenvolvida individualmente para o **Hackathon Tech Girls**, com o tema **Saúde Pública no Brasil**. A entrega reúne a aplicação web hospedada na HostGator VPS, o código, a documentação de engenharia e este README como apresentação para avaliação. [Anúncio da Tech Girls](https://pt.linkedin.com/posts/bytech-girls_lan%C3%A7amos-o-primeiro-hackathon-tech-girls-activity-7536480735306719232-WuCW)
 
 **Emily Kaori Uehara Soares** é graduanda em Engenharia da Computação pela FACENS, com atuação em Quality Assurance e experiência em desenvolvimento, automação de testes, inteligência artificial e visão computacional. Sua contribuição abrangeu pesquisa, concepção, identidade visual, arquitetura, frontend, backend, banco, OCR e IA, qualidade, infraestrutura, deploy e documentação. Ferramentas de assistência apoiaram o desenvolvimento e a revisão. A autoria e a responsabilidade pelas decisões do projeto são individuais. [GitHub da autora](https://github.com/Emilyksori)
+
+## Licença
+
+O código da HERA está sob a [licença MIT](LICENSE). Componentes de terceiros mantêm as próprias licenças, incluindo as fontes [Manrope](public/manrope-OFL.txt), [Sora](public/sora-OFL.txt) e [Cormorant Garamond](public/cormorant-garamond-OFL.txt) e os [componentes de OCR e PDF](public/ocr/). Dados públicos seguem os termos dos órgãos de origem.
 
 ## Referências
 
