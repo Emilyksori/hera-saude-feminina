@@ -24,6 +24,7 @@ const addStep = () => {
   field('kind').select('Consulta')
   field('name').type('Minha consulta')
   dateField('requested').clear().type('28/02/2024')
+  cy.contains('dialog summary', 'Já agendou').click()
   dateField('scheduled').clear().type('01/03/2024')
   dateField('reminder').clear().type('29/02/2024')
   save()
@@ -315,4 +316,20 @@ it('Ouvidoria · revisa, copia e exclui observações por padrão', () => {
   cy.get('@copyReport').its('lastCall.args.0').should('include', 'OBSERVAÇÃO PRIVADA')
   cy.contains('a', 'Fala.BR').should('have.attr', 'href', 'https://falabr.cgu.gov.br/')
   fits()
+})
+
+it('Prazos SUS · marcador da linha do tempo é uma bolinha', () => {
+  cy.viewport(390, 850)
+  enter()
+  newJourney()
+  save()
+  click('Registrar etapa')
+  field('kind').select('Exame')
+  field('name').type('Exame sintético')
+  save()
+  cy.get('.susLine li > .icon').then(($icon) => {
+    const { width, height } = $icon[0].getBoundingClientRect()
+    expect(width).to.eq(14)
+    expect(height).to.eq(14)
+  })
 })

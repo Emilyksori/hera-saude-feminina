@@ -79,7 +79,9 @@ const susNote =
   '<small>Registros pessoais atualizados por você. Não há sincronização com o SUS, posição oficial na fila ou previsão de atendimento.</small>'
 function homeJourney() {
   return card(
-    '<div class="homeSusMotif" aria-hidden="true"><span></span><span></span><span></span>' + ic(22) + '</div>' +
+    '<div class="homeSusMotif" aria-hidden="true"><span></span><span></span><span></span>' +
+      ic(22) +
+      '</div>' +
       '<div class="stack homeSusText"><h2>Jornada SUS</h2>' +
       '<div id="homeJourneyStatus" aria-live="polite"><p>Consultando suas jornadas…</p></div>' +
       '<div class="row wrap homeSusActions">' +
@@ -97,7 +99,9 @@ async function loadHomeJourney() {
     if (!status.isConnected) return
     const latest = items[0]
     status.innerHTML = latest
-      ? '<p><strong>' + esc(latest.title) + '</strong></p><p>' +
+      ? '<p><strong>' +
+        esc(latest.title) +
+        '</strong></p><p>' +
         esc(latest.detail.next || latest.upcoming?.name || 'Registre o próximo passo') +
         '</p><small>Informações registradas por você</small>'
       : '<p>Nenhuma jornada ativa. Abra a Jornada SUS para registrar seu próximo passo.</p>'
@@ -186,19 +190,18 @@ function susPager({ page, size, total }, fn) {
     : ''
 }
 function loadJourneys(filter = 0, p = 1) {
-  return susLoad(
-    'journeys?page=' + p + '&status=' + susStates[filter],
-    (data) => {
-      const intro = card(
-        '<div class="susHero"><div class="stack mini"><h2>Organize seu atendimento</h2><p>Acompanhe consultas, exames e encaminhamentos em uma linha do tempo.</p>' +
-          btn('Nova jornada', 'journeyEditor(false)', 'btn', 7) +
-          '</div>' +
-          img('pasta', 'susArt') +
-          '</div>' +
-          susNote,
-        'stack susIntro',
-      )
-      return (data.items.length ? '' : intro) +
+  return susLoad('journeys?page=' + p + '&status=' + susStates[filter], (data) => {
+    const intro = card(
+      '<div class="susHero"><div class="stack mini"><h2>Organize seu atendimento</h2><p>Acompanhe consultas, exames e encaminhamentos em uma linha do tempo.</p>' +
+        btn('Nova jornada', 'journeyEditor(false)', 'btn', 7) +
+        '</div>' +
+        img('pasta', 'susArt') +
+        '</div>' +
+        susNote,
+      'stack susIntro',
+    )
+    return (
+      (data.items.length ? '' : intro) +
       '<div class="between wrap"><h2>Minhas jornadas</h2>' +
       tabs(['Ativas', 'Finalizadas', 'Arquivadas'], filter, 'loadJourneys') +
       '</div>' +
@@ -256,8 +259,8 @@ function loadJourneys(filter = 0, p = 1) {
           )) +
       susPager(data, (n) => 'loadJourneys(' + filter + ',' + n + ')') +
       (data.items.length ? intro : '')
-    },
-  )
+    )
+  })
 }
 const currentSus = () => $('#susContent')?.current
 const susVersion = (j) => ({ id: j.id, version: j.version })
@@ -621,6 +624,7 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
   const after = v?.detail.after || {},
     source = parent?.detail.after
   const when = parent?.attended || v?.requested || today
+  const scheduledAt = v?.scheduled || (kind === 'Retorno' ? source?.returnDate : '') || ''
   const title =
     v?.name ||
     ({ Exame: source?.exams, Encaminhamento: source?.referral, Retorno: 'Retorno' }[kind] || '').slice(0, 100)
@@ -635,13 +639,26 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
       field('Descrição', 'name', title, 'text', 'required maxlength="100"') +
       field('Especialidade', 'specialty', base.specialty, 'text', 'maxlength="100"') +
       field('Unidade', 'unit', base.unit, 'text', 'maxlength="160"') +
-      field('Data da necessidade ou solicitação', 'requested', when, 'date', 'required max="' + today + '"') +
+      field('Data do pedido', 'requested', when, 'date', 'required max="' + today + '"') +
+      '<fieldset class="stack" id="susLegal"><legend>Prazos legais no SUS</legend>' +
+      '<small>Preencha apenas com informações do seu pedido ou laudo. A HERA usa as datas que você informa. A orientação oficial vem da equipe de saúde.</small>' +
+      '<label><input type="checkbox" name="oncologyRequest"' +
+      (v?.detail.legal?.oncologyRequest ? ' checked' : '') +
+      '> O pedido médico fundamentado indica suspeita principal de câncer e solicita exames para esclarecer o diagnóstico.</label>' +
       field(
-        'Agendamento informado',
-        'scheduled',
-        v?.scheduled || (kind === 'Retorno' ? source?.returnDate : '') || '',
+        'Data do diagnóstico no laudo patológico, para o primeiro tratamento',
+        'pathologyDate',
+        v?.detail.legal?.pathologyDate || '',
         'date',
+        'max="' + today + '"',
       ) +
+      '</fieldset>' +
+      field('Lembrete pessoal', 'reminder', v?.reminder || '', 'date') +
+      '<small>O lembrete aparece na jornada.</small>' +
+      '<details class="stack" id="susProgress"' +
+      (post || scheduledAt || v?.attended || v?.closed ? ' open' : '') +
+      '><summary>Já agendou, realizou ou encerrou?</summary>' +
+      field('Agendamento informado', 'scheduled', scheduledAt, 'date') +
       field(
         'Data de realização',
         'attended',
@@ -656,21 +673,8 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
         post ? 'Não se aplica' : v?.outcome,
       ) +
       field('Data de encerramento', 'closed', v?.closed || '', 'date', 'max="' + today + '"') +
-      field('Próximo lembrete pessoal', 'reminder', v?.reminder || '', 'date') +
-      '<small>Preencha a realização somente depois do atendimento. Ela encerra a espera e retira o lembrete. Lembretes aparecem na jornada.</small>' +
-      '<fieldset class="stack" id="susLegal"><legend>Prazos legais no SUS</legend>' +
-      '<small>Preencha apenas com informações do seu pedido ou laudo. A HERA usa as datas que você informa. A orientação oficial vem da equipe de saúde.</small>' +
-      '<label><input type="checkbox" name="oncologyRequest"' +
-      (v?.detail.legal?.oncologyRequest ? ' checked' : '') +
-      '> O pedido médico fundamentado indica suspeita principal de câncer e solicita exames para esclarecer o diagnóstico.</label>' +
-      field(
-        'Data do diagnóstico no laudo patológico, para o primeiro tratamento',
-        'pathologyDate',
-        v?.detail.legal?.pathologyDate || '',
-        'date',
-        'max="' + today + '"',
-      ) +
-      '</fieldset>' +
+      '<small>Preencha a realização somente depois do atendimento. Ela encerra a espera e retira o lembrete.</small>' +
+      '</details>' +
       susArea('Observações privadas', 'note', v?.detail.note) +
       '<fieldset class="stack" id="afterCare"><legend>Após a consulta</legend><small>Registre somente o que recebeu da equipe. A HERA não gera prescrições.</small>' +
       susArea('Orientações recebidas', 'guidance', after.guidance) +
@@ -744,8 +748,11 @@ function stepEditor(index = -1, post = false, origin = -1, kind = 'Necessidade')
 function susReportButton(step, active) {
   const waiting = active && step.days !== null && !step.closed && !step.attended
   return (
-    '<button type="button" class="pill" data-sus-report="' + esc(step.id) +
-    '" data-waiting="' + waiting + '" onclick="openSusReport(this)"' +
+    '<button type="button" class="pill" data-sus-report="' +
+    esc(step.id) +
+    '" data-waiting="' +
+    waiting +
+    '" onclick="openSusReport(this)"' +
     (waiting || step.hasBarrier ? '' : ' hidden') +
     '>Preparar relato para a ouvidoria</button>'
   )
@@ -771,20 +778,29 @@ async function openSusReport(button) {
       step.days !== null && 'Espera registrada: ' + careQty(step.days, 'dia'),
       choices.length && 'Barreiras informadas: ' + choices.map((i) => barrierChoices[i]).join(', '),
       rule && 'Prazo de referência: ' + rule.description + ' Fonte: ' + rule.source,
-    ].filter(Boolean).join('\n')
+    ]
+      .filter(Boolean)
+      .join('\n')
     const note = step.detail?.note
     pop(
       'Preparar relato para a ouvidoria',
       '<div class="stack" id="susReport"><p>Revise as informações que você registrou e edite o relato antes de copiar. A HERA não envia o texto.</p>' +
-      susArea('Relato editável', 'report', draft, 8000) +
-      (note ? check('Incluir observação privada desta etapa', 'includeReportNote', false) +
-        '<div id="susReportNote" hidden>' + susArea('Observação opcional', 'reportNote', note) + '</div>' : '') +
-      '<button type="button" class="btn" id="copySusReport">Copiar texto</button><p role="status"></p>' +
-      '<p><a href="tel:136">Disque Saúde 136</a> · <a href="https://falabr.cgu.gov.br/" target="_blank" rel="noopener noreferrer">Fala.BR</a></p></div>',
+        susArea('Relato editável', 'report', draft, 8000) +
+        (note
+          ? check('Incluir observação privada desta etapa', 'includeReportNote', false) +
+            '<div id="susReportNote" hidden>' +
+            susArea('Observação opcional', 'reportNote', note) +
+            '</div>'
+          : '') +
+        '<button type="button" class="btn" id="copySusReport">Copiar texto</button><p role="status"></p>' +
+        '<p><a href="tel:136">Disque Saúde 136</a> · <a href="https://falabr.cgu.gov.br/" target="_blank" rel="noopener noreferrer">Fala.BR</a></p></div>',
     )
     const report = $('#susReport')
     const optional = report.querySelector('[name=includeReportNote]')
-    if (optional) optional.onchange = () => { $('#susReportNote').hidden = !optional.checked }
+    if (optional)
+      optional.onchange = () => {
+        $('#susReportNote').hidden = !optional.checked
+      }
     $('#copySusReport').onclick = async () => {
       const area = report.querySelector('[name=report]')
       const extra = optional?.checked ? report.querySelector('[name=reportNote]').value.trim() : ''
